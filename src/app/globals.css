@@ -46,3 +46,8 @@ summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) { a,button,summary { transition: background-color .15s, color .15s, border-color .15s; } }
 
 .planning-form fieldset label { display: flex; flex-direction: column; justify-content: flex-end; }
+
+/* Phase 5 follows the clay reference with restrained framing. */
+.chip { border-radius: 10px; min-height: 48px; }
+.equipment-art { border-radius: 12px; }
+@media (min-width: 768px) { .chip-strip { flex-wrap: wrap; } }

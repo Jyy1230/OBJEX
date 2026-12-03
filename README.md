@@ -53,3 +53,7 @@ See [Phase 4 deployment and manual rebranding](docs/PHASE_4.md). Phase 4 is merg
 Phase 4.1 refreshes the mobile presentation, imagery and progressive disclosure while preserving fit, persistence, uploads and AR processing. See [UI polish review notes](docs/PHASE_4_1.md). Local generated artwork is conceptual, not verified product photography. Texture options are in Advanced Settings; model/AR technical details are expandable. Production supplied for this phase: https://ruang-homecare.vercel.app.
 
 Repository: https://github.com/Jyy1230/RUANG · Existing Vercel project: **ruang**. The rename is verified; earlier Phase 4 manual rename notes are historical.
+
+## Phase 5 — clay visual identity
+
+The supplied three-screen reference guides a simpler Home layout, a caregiver-and-parent clay hero, four individual clay equipment illustrations, a prominent catalogue import action, and compact detail/viewer controls. See [Phase 5 verification and release notes](docs/PHASE_5.md). The artwork is conceptual and does not replace interactive GLB models or establish physical dimensions. All Phase 4 and 4.1 functionality is retained. The user has authorised merging the tested Phase 5 branch into main and deployment to the existing production domain.

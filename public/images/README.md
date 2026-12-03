@@ -6,3 +6,7 @@ Original image-generation artwork created for the Phase 4.1 UI request. These im
 - `bed.webp`, `wheelchair.webp`, `walker.webp`, `commode.webp`: four coordinated conceptual equipment illustrations, 640×640px. Extracted from the generated contact sheet without changing the depicted objects, then WebP compressed. Approximately 13–35KB each.
 
 Original generated PNGs are retained in the execution workspace; deployable optimised images are committed here. Use Next Image with accurate sizes for responsive delivery. Do not present these as verified supplier products or matching GLB assets.
+
+## Phase 5 clay assets
+
+New `clay-family.webp` is a standalone caregiver/elderly parent illustration; `clay-bed.webp`, `clay-wheelchair.webp`, `clay-walker.webp` and `clay-commode.webp` are individual square matte clay illustrations. All were generated for the supplied reference direction, not cropped from the UI screenshot. They are local optimised WebP images with conceptual alt text. They carry no supplier, calibration or product-verification claims. Older artwork is retained unchanged.

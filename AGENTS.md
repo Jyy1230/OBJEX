@@ -6,13 +6,13 @@ The current user request governs implementation. Phase 4 pivots the existing app
 ## Requirements
 - Continue Next.js App Router, TypeScript, Tailwind, Lucide and Google Model Viewer. No new application, accounts, payments, supplier APIs, automated scanning, collision detection or AI recommendations.
 - Mobile-first, 3 primary links: Home, Equipment, My Plan. Contextual import, preview, fit and comparison routes.
-- Use shared src/styles/tokens.css: Deep Teal #205D60, Seafoam #D5E7E3, Linen #F7F5EF, Ink #203B3D, Sand #D9C0A2, white surfaces, Inter, 48px controls, visible focus and safe areas.
+- Use shared src/styles/tokens.css: Deep Teal #205D60, Seafoam #D5E7E3, Linen #F7F5EF, Ink #203B3D, Sand #D9C0A2, white surfaces, decorative Terracotta #BB7259 and Soft Peach #F1DDD2, Inter, 48px controls, visible focus and safe areas.
 - Sample equipment is conceptual, with no invented verified dimensions, prices, availability or suppliers. The sample chair is a separate regression asset, never a substitute for uploaded equipment.
 - User-entered centimetre measurements drive an indicative rectangle footprint check. Never equate this to clinical safety, access assessment or calibrated AR. Clearance applies on each side; compare original and 90° rectangle orientations without modifying 3D geometry. Require user confirmation of physical equipment dimensions; unknown or legacy-unconfirmed sizes remain visual-only.
 - Keep a single GlbUpload and existing ModelViewer. Preserve geometry, texture optimisation, proportions and uniform pinch scaling. Local files use WebXR/Quick Look, never blob URLs in native Scene Viewer.
 - Do not make live Hi3D requests or consume credits. Keep HI3D_MOCK_MODE=true; credentials server-only. Generation testing is retained at /tools/generation, away from the primary journey.
 - Keep legacy OBJEX_LIVE_ACCESS_TOKEN, x-objex headers, task storage keys and Blob paths compatible.
-- Git identity: Joan Yee <joanyee2003@gmail.com>. Phase 4.1 work uses feature/ruang-ui-polish from the latest main; push for review but do not merge main or rewrite history. Preserve teammate branches.
+- Git identity: Joan Yee <joanyee2003@gmail.com>. Phase 5 uses feature/ruang-ui-enhancement from latest main and preserves the earlier feature/ruang-ui-polish work. The user authorises a normal main merge and production deployment only after required checks pass; never force push or rewrite history. Preserve teammate branches.
 - Preserve existing repository visibility and deployment infrastructure. Do not create duplicate repositories/projects or buy domains/plans.
 
 ## Boundaries and security
