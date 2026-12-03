@@ -1,0 +1,56 @@
+/* OBJEX Product & Design System, sections 05–07. */
+:root {
+  color-scheme: dark;
+  --background: #17181c;
+  --surface: #25262d;
+  --foreground: #f7f7fa;
+  --accent: #c5bcff;
+  --accent-light-mode: #7560d9;
+  --muted: #a7a8b3;
+  --success: #42c992;
+  --warning: #f1b75c;
+  --error: #ee707b;
+  --border: #3d3e48;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --control-height: 48px;
+  --shadow-soft: 0 8px 24px rgb(0 0 0 / 0.12);
+  --text-display: 40px;
+  --text-h1: 32px;
+  --text-h2: 24px;
+  --text-h3: 20px;
+  --text-body: 16px;
+  --text-small: 14px;
+  --text-caption: 12px;
+}
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-iris: var(--accent-light-mode);
+  --color-muted: var(--muted);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-border: var(--border);
+  --font-sans: "Inter", sans-serif;
+  --font-heading: "Space Grotesk", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --text-display: var(--text-display);
+  --text-h1: var(--text-h1);
+  --text-h2: var(--text-h2);
+  --text-h3: var(--text-h3);
+  --text-body: var(--text-body);
+  --text-small: var(--text-small);
+  --text-caption: var(--text-caption);
+}

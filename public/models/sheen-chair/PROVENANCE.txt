@@ -1,0 +1,10 @@
+Sheen Chair — unmodified sample furniture GLB
+Source: https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/SheenChair/glTF-Binary/SheenChair.glb
+Source documentation: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair
+Copyright: 2020 Wayfair, LLC
+Creator credit: Eric Chadwick
+Licence: CC0 1.0 Universal (see LICENSE.txt and original SOURCE.md)
+Downloaded: 2026-12-03
+Bytes: 4125648
+SHA-256: f0af2a2b102d28d540236306ae19f8fb36842df76bd38cf76f063f9bd2853399
+This is a sample model, not an OBJEX/Hi3D generation or a verified real product.

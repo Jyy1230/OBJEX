@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: "Inter", sans-serif; font-size: var(--text-body); }
+h1, h2, h3 { font-family: "Space Grotesk", sans-serif; }
+button, input, select { font: inherit; }
+a, button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+::selection { background: var(--accent); color: var(--background); }
+.stage-grid { background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 40px 40px; }
+
+/* Only actual WebXR session state reveals the surface-finding prompt. */
+.objex-ar-prompt { display: none; position: absolute; bottom: 24px; left: 20px; right: 20px; padding: 12px; border-radius: var(--radius-control); background: var(--background); color: var(--foreground); text-align: center; font-size: var(--text-small); }
+model-viewer[ar-status="session-started"] .objex-ar-prompt { display: block; }
