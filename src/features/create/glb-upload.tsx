@@ -55,8 +55,8 @@ export function GlbUpload() {
 
   return <section aria-labelledby="glb-heading" className="mt-12 space-y-6 border-t border-border pt-10">
     <div className="max-w-xl">
-      <h2 id="glb-heading" className="text-h2 font-semibold">Already made a model in Hi3D?</h2>
-      <p className="mt-3 leading-relaxed text-muted">Generate your object on the Hi3D platform, download it as a .glb file, and import it here to explore it in 3D and AR. The file stays in this browser and is not uploaded to a server.</p>
+      <h2 id="glb-heading" className="text-h2 font-semibold">Bring your equipment into view</h2>
+      <p className="mt-3 leading-relaxed text-muted">Export a .glb from Hi3D or request a model from your supplier, then import it here to explore it in 3D and AR. The file stays in this browser and is not uploaded to a server.</p>
     </div>
     <label className="flex min-h-12 items-center gap-3 text-small text-muted"><input type="checkbox" checked={optimise} disabled={preparing} onChange={event => setOptimise(event.target.checked)} />Optimise large textures for mobile (2048px maximum)</label>
     <div className={`max-w-xl rounded-card border bg-surface p-5 ${dragging ? "border-accent" : "border-border"}`} onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setDragging(true); }} onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }} onDrop={event => { event.preventDefault(); void choose(event.dataTransfer.files[0], event.dataTransfer.files.length); }}>
