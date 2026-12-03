@@ -32,13 +32,16 @@ function ViewerSession({ src, alt, sample = true, onModelError, retryToken, onRe
   useEffect(() => {
     let disposed = false;
     let element: ModelViewerElement | null = null;
-    const fail = () => {
+    const fail = (event?: Event) => {
       if (disposed) return;
       setPhase("error");
       errorCallback.current?.();
       setDimensions(null);
       setArAvailable(false);
-      setError("The 3D model could not be loaded. Check your connection and WebGL support, then retry.");
+      const contextLost = (event as CustomEvent<{ type?: string }> | undefined)?.detail?.type === "webglcontextlost";
+      setError(contextLost
+        ? "Your device ran out of graphics memory showing this model. Reload the page and try a smaller or lower-resolution model."
+        : "The 3D model could not be loaded. Check your connection and WebGL support, then retry.");
     };
     const updateAvailability = () => {
       if (!disposed) {
@@ -99,7 +102,8 @@ function ViewerSession({ src, alt, sample = true, onModelError, retryToken, onRe
       // model-viewer caches failed/empty GLTF loads too. Retry must use a fresh
       // request URL rather than reusing that cache entry.
       const modelUrl = new URL(src, document.baseURI);
-      if (retryToken > 0 && modelUrl.origin === location.origin) modelUrl.searchParams.set("objex-retry", String(retryToken));
+      // Object URLs (local uploads) cannot take query parameters.
+      if (retryToken > 0 && modelUrl.origin === location.origin && modelUrl.protocol !== "blob:") modelUrl.searchParams.set("objex-retry", String(retryToken));
       element.src = modelUrl.href;
       host.current.append(element);
     }).catch(fail);
