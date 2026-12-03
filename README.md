@@ -4,19 +4,21 @@ Imagine. Generate. Experience.
 
 AI-powered 3D creation and AR visualisation, designed as a mobile-first web app for a 48-hour hackathon. Furniture and interior design are the primary competition use case; the planned creation pipeline also supports other object categories.
 
-## Phase 2: functional sample viewer and AR proof of concept
+## Phase 3: image upload and mock/live generation
 
-The Phase 1 foundation uses Next.js App Router, strict TypeScript, Tailwind CSS, Lucide icons, locally bundled fonts and reusable OBJEX design tokens. Phase 2 adds a client-only, reusable `ModelViewer` component with a real bundled furniture GLB and genuine model-viewer AR entry points. No API keys or paid services are used.
+Phases 1 and 2 provide the mobile-first Next.js App Router/TypeScript/Tailwind foundation, OBJEX design tokens, and a functional model-viewer with AR. Phase 3 adds validated image upload, image preview/replacement, task submission/polling, and completed results in the same viewer.
+
+**Mock Mode is the default and uses no API credits.** It returns a clearly labelled licensed sample chair, not a model generated from the uploaded image. Live Mode is integrated against official Hi3D documentation but stays locked without explicit server configuration and operator access. No live generation was submitted during implementation.
 
 | Screen | Route | Current behavior |
 | --- | --- | --- |
 | Home | `/` | Brand introduction and navigation |
-| Create | `/create` | Upload/generation placeholder |
-| 3D Preview | `/preview` | Sample chair, rotation/zoom, reset, auto-rotation, model dimensions and AR launch on supported devices |
+| Create | `/create` | Image selection/preview/replacement, validation, mock/live task workflow |
+| 3D Preview | `/preview` | Original sample viewer; `/preview?task=...` loads the task result with the same controls and AR |
 | Space Fit | `/space-fit` | Placeholder only |
 | Compare | `/compare` | Placeholder only |
 
-The home cube remains a labelled static illustration. The Preview chair is a licensed sample, not an OBJEX/Hi3D generation.
+See [Phase 3 configuration, security and API details](docs/PHASE_3.md) for the complete workflow, safeguards and limitations.
 
 ## Run locally
 
@@ -28,9 +30,10 @@ npm ci
 npm run dev -- --hostname 0.0.0.0
 ```
 
-On your own machine, use your checkout path in place of `/workspace/objex`, then open `http://localhost:3000`. Cloud runs require the environment's authenticated HTTP preview link. No environment variables or API keys are needed. Open `/preview` for the sample viewer.
+On your own machine, use your checkout path in place of `/workspace/objex`, then open `http://localhost:3000`. Cloud runs require the environment's authenticated HTTP preview link. No environment variables or API keys are needed. Open `/create` for Mock Mode or `/preview` for the original sample viewer.
 
 ```sh
+npm test
 npm run lint
 npm run typecheck
 npm run build
@@ -44,18 +47,20 @@ npm start -- --hostname 0.0.0.0
 ```text
 src/
   app/                    App Router pages, metadata and global styles
-    create/               Create placeholder
-    preview/              3D Preview placeholder
+    create/               Image upload and generation workspace
+    preview/              Sample/task result viewer
     space-fit/            Space Fit placeholder
     compare/              Compare placeholder
+    api/generation/       Server-side submit/status route
   components/
     three/                Reusable client-only model-viewer lifecycle and controls
     layout/               Shared app shell and active-route navigation
     ui/                   Buttons and static empty stage
   config/                 Navigation definitions
-  features/preview/       Sample viewer page composition
+  features/create/        Image upload and generation workflow
+  features/preview/       Sample/generated viewer composition
   features/workspace/     Remaining placeholder content and composition
-  lib/                    Shared utility and future integration guidance
+  lib/generation/         Server-only Hi3D, validation, access and task safeguards
   styles/tokens.css       Design-system source of truth
 ```
 
@@ -71,23 +76,19 @@ Based on the supplied `OBJEX_Final_Product_and_Design_System.docx`, sections 05â
 - Reusable CSS variables and Tailwind theme mappings cover color, typography, spacing, radii and control sizing. Dark mode is the implemented theme; Electric Iris is reserved for future light mode.
 - 48px controls, 12px control radii, 20px cards, 20px mobile gutters, visible keyboard focus and safe-area-aware navigation.
 
-## Credentials and future integration
+## Credentials and generation safeguards
 
-`.env.example` reserves an empty `HI3D_API_KEY` variable. Only when the next phase is authorised, copy it to `.env.local` and verify the actual credential names, authentication scheme, endpoints and task lifecycle against official Hi3D documentation. This is an app configuration placeholder, not a verified API contract.
+`.env.example` documents `HI3D_ACCESS_KEY`, `HI3D_SECRET_KEY` and `HI3D_MOCK_MODE=true`. No variables are needed to try Mock Mode. Keep Mock Mode enabled with the current zero-credit balance.
 
-Never prefix secrets with `NEXT_PUBLIC_`, commit `.env.local`, log credentials, or send keys to client components. Future Hi3D calls belong in a server-only module behind an App Router route handler. No API route or Hi3D/paid API calls are implemented.
+Live submission additionally requires a random `OBJEX_LIVE_ACCESS_TOKEN` and a private Vercel Blob store configured through `BLOB_READ_WRITE_TOKEN`. These protect paid requests and coordinate duplicates across serverless instances. No store is created or used by Mock Mode. Never prefix secrets with `NEXT_PUBLIC_`, commit real environment files or persist operator credentials in browser storage.
 
-## Development rules and limits
+See [Phase 3 details](docs/PHASE_3.md) before enabling Live. No account system, database, Space Fit or Comparison is added. The code contains no API credentials and makes no paid request until an authorised operator explicitly enables and submits Live Mode.
 
-Read AGENTS.md before making changes. Prioritise a functional 48-hour MVP with small, modular features. No authentication or database. Local Storage is the intended later persistence layer; nothing is persisted yet.
-
-Upload, Hi3D generation/polling/retry, product dimension inputs, fit calculations, comparison, Local Storage persistence and downloads remain outside Phase 2. No authentication or database is implemented.
-
-For GitHub/Vercel setup, see [deployment instructions](docs/DEPLOYMENT.md). Import the repository root (`./`), select the Next.js preset and run `npm run build`. No Vercel deployment is performed as part of repository preparation.
+For GitHub/Vercel setup, see [deployment instructions](docs/DEPLOYMENT.md). Import the repository root (`./`), select Next.js and use `npm run build`. The user reports the existing Vercel deployment and Phase 2 AR viewer passed physical iPhone testing. New Live Hi3D generation and generated-model AR still require separately authorised testing with available credits.
 
 ## Viewer and sample asset
 
-`src/components/three/model-viewer.tsx` dynamically imports model-viewer inside a client effect, registers listeners before setting the source, and cleans up the element/listeners/timers on unmount. Source changes and Retry create fresh viewer sessions. Retry adds an `objex-retry` query parameter to bypass cached failed GLTF loads; sources must permit that parameter (the bundled local asset does). Loading times out after 60 seconds with a retry action; failed model imports/fetches or rendering errors get a visible error. The controls stay disabled until load succeeds.
+`src/components/three/model-viewer.tsx` dynamically imports model-viewer inside a client effect, registers listeners before setting the source, and cleans up the element/listeners/timers on unmount. Source changes and Retry create fresh viewer sessions. Retry adds an `objex-retry` parameter only for same-origin assets. Remote signed URLs are preserved; task results can refresh their link by querying the original task. Loading times out after 60 seconds with a retry action; failed model imports/fetches or rendering errors get a visible error. The controls stay disabled until load succeeds.
 
 - Drag/touch/arrow keys rotate; pinch/scroll and explicit buttons zoom.
 - Auto-rotation starts off. Reset stops it and restores turntable, orbit, target and field of view.
@@ -103,6 +104,6 @@ See [AR testing instructions](docs/AR_TESTING.md) and [model-viewer documentatio
 
 ## Verification and remaining limits
 
-`npm run lint`, `npm run typecheck` and `npm run build` are required checks. Browser results for Phase 2 are recorded in `docs/AR_TESTING.md`. Physical Android/iOS AR is not verified by desktop testing or mobile viewport emulation. No AR results are simulated.
+`npm test`, `npm run lint`, `npm run typecheck` and `npm run build` are required checks. Tests use fixture provider responses and do not contact Hi3D or Blob. Browser checks cover the Mock Mode workflow and the existing viewer. Physical mobile testing of live generated models is separate; no live AR results are simulated.
 
 Tooling follow-up inherited from Phase 1: ESLint 9 matches the peer ranges of Next.jsâ€™s bundled lint plugins, but npm marks that major as unsupported. Upgrade alongside compatible plugins in a future maintenance pass.

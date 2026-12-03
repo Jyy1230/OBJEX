@@ -5,7 +5,7 @@ import type { ModelViewerElement } from "@google/model-viewer";
 import { Maximize, Pause, Play, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-type Props = { src: string; alt: string };
+type Props = { src: string; alt: string; sample?: boolean; onModelError?: () => void };
 type Dimensions = { x: number; y: number; z: number };
 const INITIAL_ORBIT = "30deg 75deg 105%";
 const controlClass = "inline-flex min-h-12 items-center justify-center gap-2 rounded-control border border-border px-3 text-small disabled:cursor-not-allowed disabled:opacity-40 hover:enabled:bg-surface";
@@ -16,9 +16,11 @@ export function ModelViewer(props: Props) {
   return <ViewerSession key={`${props.src}:${attempt}`} {...props} retryToken={attempt} onRetry={() => setAttempt(value => value + 1)} />;
 }
 
-function ViewerSession({ src, alt, retryToken, onRetry }: Props & { retryToken: number; onRetry: () => void }) {
+function ViewerSession({ src, alt, sample = true, onModelError, retryToken, onRetry }: Props & { retryToken: number; onRetry: () => void }) {
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<ModelViewerElement | null>(null);
+  const errorCallback = useRef(onModelError);
+  useEffect(() => { errorCallback.current = onModelError; }, [onModelError]);
   const [phase, setPhase] = useState<"loading" | "ready" | "error">("loading");
   const [dimensions, setDimensions] = useState<Dimensions | null>(null);
   const [autoRotate, setAutoRotate] = useState(false);
@@ -33,6 +35,7 @@ function ViewerSession({ src, alt, retryToken, onRetry }: Props & { retryToken: 
     const fail = () => {
       if (disposed) return;
       setPhase("error");
+      errorCallback.current?.();
       setDimensions(null);
       setArAvailable(false);
       setError("The 3D model could not be loaded. Check your connection and WebGL support, then retry.");
@@ -56,7 +59,7 @@ function ViewerSession({ src, alt, retryToken, onRetry }: Props & { retryToken: 
     const statusChanged = (event: Event) => {
       const status = (event as CustomEvent<{ status: string }>).detail.status;
       const messages: Record<string, string> = {
-        "session-started": "Move your phone slowly to find a horizontal surface, then place the chair.",
+        "session-started": "Move your phone slowly to find a horizontal surface, then place the object.",
         "object-placed": "Object placed. Use the viewer gestures to move, rotate and uniformly scale it.",
         "not-presenting": "AR session ended. You can continue exploring in 3D.",
         failed: "AR could not start. Check device support and camera permission, or continue in 3D.",
@@ -96,7 +99,7 @@ function ViewerSession({ src, alt, retryToken, onRetry }: Props & { retryToken: 
       // model-viewer caches failed/empty GLTF loads too. Retry must use a fresh
       // request URL rather than reusing that cache entry.
       const modelUrl = new URL(src, document.baseURI);
-      if (retryToken > 0) modelUrl.searchParams.set("objex-retry", String(retryToken));
+      if (retryToken > 0 && modelUrl.origin === location.origin) modelUrl.searchParams.set("objex-retry", String(retryToken));
       element.src = modelUrl.href;
       host.current.append(element);
     }).catch(fail);
@@ -155,7 +158,7 @@ function ViewerSession({ src, alt, retryToken, onRetry }: Props & { retryToken: 
   return <section aria-label="Interactive 3D model viewer" className="space-y-6">
     <div className="relative overflow-hidden rounded-card border border-border bg-surface">
       <div ref={host} data-testid="viewer-host" aria-busy={phase === "loading"} className={phase === "error" ? "invisible" : undefined} style={{ height: "clamp(300px, 55svh, 520px)" }} />
-      {phase === "loading" && <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-surface/90 p-6"><p role="status" className="text-small text-muted">Loading sample chair…</p></div>}
+      {phase === "loading" && <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-surface/90 p-6"><p role="status" className="text-small text-muted">Loading 3D model…</p></div>}
       {phase === "error" && <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center"><p role="alert" className="max-w-md text-small text-error">{error}</p><Button onClick={onRetry}>Retry loading model</Button></div>}
     </div>
     <p className="text-small text-muted">Drag or use arrow keys to rotate. Pinch, scroll or use the zoom buttons to zoom.</p>
@@ -170,7 +173,7 @@ function ViewerSession({ src, alt, retryToken, onRetry }: Props & { retryToken: 
       <dl className="my-4 grid grid-cols-3 gap-3">{[
         ["Width (X)", dimensions?.x], ["Depth (Z)", dimensions?.z], ["Height (Y)", dimensions?.y],
       ].map(([label, value]) => <div key={label}><dt className="text-caption text-muted">{label}</dt><dd className="mt-2 font-mono text-small">{typeof value === "number" ? `${(value * 100).toFixed(1)} cm` : "—"}</dd></div>)}</dl>
-      <p className="text-small leading-relaxed text-muted">Geometry dimensions in the GLB’s metre-based coordinate system. These are not verified physical product dimensions. This sample is not a real product; confirm actual size with a seller or your own measurements. AR resizing does not change these values.</p>
+      <p className="text-small leading-relaxed text-muted">Geometry dimensions in the GLB’s metre-based coordinate system. These are not verified physical product dimensions. {sample ? "This sample is not a real product; confirm actual size with a seller or your own measurements." : "Generated geometry cannot establish physical size; confirm dimensions with a seller or your own measurements."} AR resizing does not change these values.</p>
       {ready && !dimensions && <p role="status" className="mt-3 text-small text-warning">Bounding box dimensions are unavailable for this model.</p>}
     </section>
     <section aria-labelledby="ar-heading" className="space-y-4">

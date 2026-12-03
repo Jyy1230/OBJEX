@@ -1,6 +1,6 @@
 # GitHub and Vercel deployment
 
-This repository contains the OBJEX app directly at its root. It includes Phase 1 and Phase 2 only; Hi3D, authentication, databases, Space Fit and Comparison are not implemented.
+This repository contains the OBJEX app directly at its root. It includes Phases 1–3: validated image upload, default Mock Mode, gated server-only Hi3D integration and the existing viewer/AR. Account authentication, databases, Space Fit and Comparison are not implemented.
 
 ## GitHub
 
@@ -22,7 +22,7 @@ If origin exists, inspect `git remote -v` before changing it. Do not force-push 
 3. Root directory: **repository root (`./`)**, because package.json is at the top level. The Cloud source directory `/workspace/objex` does not mean an `objex` subdirectory exists inside the repository.
 4. Node.js: **24.x**, matching the runtime used to verify the app. The package declares Node.js 22 or later.
 5. Install command: `npm ci`. Build command: `npm run build`. Leave the output directory at the Next.js default; do not override it with a static-export directory.
-6. No environment variables or Hi3D credentials are needed for the existing sample viewer. Add server-only secrets later only when the corresponding feature is implemented; never use NEXT_PUBLIC_ for credentials.
+6. Default Mock Mode and the sample viewer need no secrets. Keep `HI3D_MOCK_MODE=true` while credits are zero. Before enabling Live, follow PHASE_3.md to configure the server-only Hi3D credentials, operator gate and private Blob guard; never use NEXT_PUBLIC_ for secrets.
 7. Deploy, then open `/` and `/preview` on the generated HTTPS URL. Confirm the chair renders, zoom/rotation/reset work, and model dimensions appear. The other routes remain navigable placeholders.
 
 The development-only allowedDevOrigins entry for Cloud does not restrict production Vercel origins. No Vercel-specific config file is needed for the current standard Next.js app.

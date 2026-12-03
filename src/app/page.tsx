@@ -11,7 +11,7 @@ export default function Home() {
         <h1 className="font-heading text-display leading-tight font-bold tracking-tight">Imagine it.<br /><span className="text-accent">Make it real.</span></h1>
         <p className="mt-5 max-w-md leading-relaxed text-muted">From a reference image to a new perspective. A creative space for turning objects into 3D and exploring how they belong in your world.</p>
         <Link href="/create" className={`${primaryActionClass} mt-8`}>Start creating<ArrowRight size={20} aria-hidden="true" /></Link>
-        <p className="mt-4 text-caption text-muted">Sample viewer available in 3D Preview · Generation coming later</p>
+        <p className="mt-4 text-caption text-muted">Try image upload in Create · Mock Mode by default</p>
       </div>
       <EmptyStage />
     </section>

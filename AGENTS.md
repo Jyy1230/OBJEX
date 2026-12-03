@@ -1,15 +1,16 @@
 # OBJEX development rules
 
 ## Authoritative scope
-The user's current request governs implementation. The supplied OBJEX Product & Design System document is product/design reference material, not permission to implement future phases. Phase 2 authorises a functional sample-model viewer and AR proof of concept on /preview, while retaining the Phase 1 foundation.
+The user's current request governs implementation. The supplied OBJEX Product & Design System document is product/design reference material, not permission to implement future phases. Phase 3 authorises image upload, a default mock generation workflow and a server-only Hi3D integration connected to the existing viewer. Preserve Phases 1 and 2.
 
 ## Requirements
 - Next.js App Router, TypeScript, Tailwind CSS, Lucide React and Google Model Viewer; Vercel is the intended deployment target.
 - Mobile-first responsive web UI, dark-first OBJEX design language.
 - A general object creation pipeline; furniture/interior design is the primary demo use case.
 - Keep the architecture simple and modular. Compose shared components instead of repeating UI.
-- No authentication, database, paid API calls or fabricated integrations.
-- Phase 2 includes real 3D viewing and model-viewer AR entry points only. Do not implement Hi3D, uploads, Space Fit, Comparison, authentication or a database.
+- No account system or database. A server-only operator token and private Blob submission guards protect future paid requests. Never fabricate integrations.
+- Phase 3: upload/validation, mock/live Hi3D task submission and polling, GLB link refresh, viewer/AR connection. No Space Fit, Comparison or other features.
+- Do not make live Hi3D generation requests or consume credits during development. Mock is the default; live must fail closed without every server gate.
 - Deployment is not included unless requested.
 
 ## Design
@@ -20,13 +21,14 @@ Use src/styles/tokens.css for palette, typography, spacing, radii and semantic c
 - Keep server components as the default. Add client boundaries only for browser interactions.
 - Hi3D credentials must remain server-side, without NEXT_PUBLIC_ prefixes. Never log keys, commit secrets or forward them to the browser.
 - .env.example contains empty placeholders only. Do not invent API endpoints or credential schemes.
-- Future Hi3D calls must use a server-only module/route handler after official documentation is checked.
-- Access Local Storage only on the client in a later phase; handle malformed data and storage failures.
+- Hi3D calls belong in src/lib/generation behind the Node route handler; follow docs.hi3d.ai. Basic token exchange, Bearer task calls. Check HTTP and business codes; do not log provider bodies or credentials.
+- Never automatically retry paid POSTs. Reserve an immutable private Blob lock before submission. Retain locks after uncertain failures; recover the original task manually. Do not use in-memory deduplication as a paid-generation safeguard.
+- Only non-secret task capabilities may be saved in sessionStorage. Handle unavailable/malformed storage. Never store images, operator tokens or API credentials there.
 - Load @google/model-viewer only on the client. Preserve loading/error/retry states, event-listener cleanup and the bundled sample licence. AR capability detection is not proof of a successful AR session; never simulate device verification.
 - Actual dimensions come from users/sellers. Do not infer physical accuracy from a mesh or image. Future fit checks are indicative; AR scaling must be uniform.
 
 ## Delivery checks
-Use npm and preserve package-lock.json. Run npm run lint, npm run typecheck, and npm run build after meaningful changes. Run the app and smoke-check all five routes. Report actual results and limitations. Do not add tests that only mirror static placeholders. Keep README in sync with the implemented phase.
+Use npm and preserve package-lock.json. Run npm test, npm run lint, npm run typecheck, and npm run build after meaningful changes. Test provider contracts using injected fixtures, with no real Hi3D or Blob calls. Run the app and smoke-check all five routes. Report actual results and limitations. Do not add tests that only mirror static placeholders. Keep README in sync with the implemented phase.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

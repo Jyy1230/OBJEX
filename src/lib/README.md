@@ -1,5 +1,5 @@
 # Shared utilities
 
-Add small, shared utilities here as features need them. Future browser storage must be accessed only on the client, handle unavailable storage and invalid data, and use versioned OBJEX keys. No storage implementation is needed in Phase 1.
+Generation code lives in generation/. Server modules import server-only; only types/constants may be imported by client components. Paid POSTs require all access gates and a durable private Blob lock. Mock requests never use provider/storage services.
 
-Future Hi3D code belongs in a server-only module and must be called through an App Router route handler. Do not import credentials into client components.
+Browser sessionStorage holds only the active task capability. Do not persist uploaded images, operator access tokens or API credentials. Future shared utilities should remain small and feature-driven.
