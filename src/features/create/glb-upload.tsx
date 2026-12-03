@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Box } from "lucide-react";
+import { Box, UploadCloud, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { Disclosure } from "@/features/planning/visual-ui";
 import { ModelViewer } from "@/components/three/model-viewer";
 import { validateGlb, validateGlbFile } from "@/lib/import/validate-glb";
 import { shrinkGlbTextures } from "./shrink-glb-textures";
@@ -53,25 +55,19 @@ export function GlbUpload() {
   }
   function remove() { revision.current++; setModel(null); setPreparing(false); setMessage(""); setNote(""); if (input.current) input.current.value = ""; }
 
-  return <section aria-labelledby="glb-heading" className="mt-12 space-y-6 border-t border-border pt-10">
-    <div className="max-w-xl">
-      <h2 id="glb-heading" className="text-h2 font-semibold">Bring your equipment into view</h2>
-      <p className="mt-3 leading-relaxed text-muted">Export a .glb from Hi3D or request a model from your supplier, then import it here to explore it in 3D and AR. The file stays in this browser and is not uploaded to a server.</p>
+  return <section aria-labelledby="glb-heading" className="space-y-4">
+    <h2 id="glb-heading" className="sr-only">Local model import</h2>
+    <div className={`rounded-[20px] border-2 border-dashed p-5 text-center ${dragging?"border-accent bg-[#D5E7E3]":"border-border bg-surface"}`} onDragOver={event=>{event.preventDefault();event.dataTransfer.dropEffect="copy";setDragging(true);}} onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setDragging(false);}} onDrop={event=>{event.preventDefault();void choose(event.dataTransfer.files[0],event.dataTransfer.files.length);}}>
+      <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-card bg-[#E9EFE8]"><UploadCloud size={26} className="text-accent" aria-hidden="true"/></span>
+      <p className="text-small font-semibold">{model?"Try another model":"Bring your model into the room"}</p><p id="glb-help" className="mt-2 text-caption text-muted">GLB · Up to 50 MB · Files stay on this device</p>
+      <label htmlFor="glb-file" className="sr-only">Import 3D Model</label>
+      <input ref={input} id="glb-file" type="file" accept=".glb,model/gltf-binary" disabled={preparing} onChange={event=>void choose(event.target.files?.[0],event.target.files?.length)} className="mx-auto mt-4 block w-full max-w-sm rounded-control border border-border bg-background p-2 text-small file:mr-2 file:min-h-11 file:rounded-control file:border-0 file:bg-accent file:px-4 file:font-medium file:text-white" aria-describedby="glb-help"/>
+      <p className="mt-2 text-caption text-muted">Choose from Files, or drag & drop on desktop.</p>
     </div>
-    <label className="flex min-h-12 items-center gap-3 text-small text-muted"><input type="checkbox" checked={optimise} disabled={preparing} onChange={event => setOptimise(event.target.checked)} />Optimise large textures for mobile (2048px maximum)</label>
-    <div className={`max-w-xl rounded-card border bg-surface p-5 ${dragging ? "border-accent" : "border-border"}`} onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = "copy"; setDragging(true); }} onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }} onDrop={event => { event.preventDefault(); void choose(event.dataTransfer.files[0], event.dataTransfer.files.length); }}>
-      <label htmlFor="glb-file" className="mb-3 block text-small font-semibold">Import 3D Model</label>
-      <input ref={input} id="glb-file" type="file" accept=".glb,model/gltf-binary" disabled={preparing} onChange={event => void choose(event.target.files?.[0], event.target.files?.length)} className="block w-full rounded-control border border-border bg-background p-3 text-small file:mr-3 file:rounded-control file:border-0 file:bg-accent file:px-3 file:py-2 file:text-background" aria-describedby="glb-help" />
-      <p id="glb-help" className="mt-3 text-small text-muted">.glb only · Up to 50 MB. Select from iPhone Files or drop one file here on desktop. Select another file to replace it. Reloading clears local imports.</p>
-    </div>
-    <p className="max-w-xl text-small text-muted">Disable optimisation before selecting a file to retain original texture resolution. Material settings, geometry and proportions are preserved in either mode; AR conversion may render materials differently.</p>
-    {preparing && <p role="status" className="text-small text-muted">Validating and preparing model…</p>}
-    {message && <p role="alert" className="text-small text-error">{message}</p>}
-    {note && <p role="status" className="text-small text-muted">{note}</p>}
-    {model ? <>
-      <p className="break-words text-small text-muted">Showing: {model.name} · {(model.originalSize / 1048576).toFixed(2)} MB original · {(model.file.size / 1048576).toFixed(2)} MB loaded</p>
-      <ModelViewer key={model.revision} file={model.file} alt={`Uploaded 3D model: ${model.name}`} sample={false} />
-    </> : !preparing && <div className="flex min-h-40 max-w-xl flex-col items-center justify-center gap-4 rounded-card border border-border bg-surface p-5 text-muted"><Box size={48} strokeWidth={1} aria-hidden="true" /><p className="text-small">Your uploaded model will appear here.</p></div>}
-    {(model || preparing) && <button type="button" onClick={remove} className="block min-h-12 text-small text-muted underline">{preparing ? "Cancel import" : "Remove model"}</button>}
+    {preparing&&<div role="status" className="flex items-center gap-3 rounded-control bg-[#E9EFE8] p-4 text-small"><span className="h-5 w-5 shrink-0 rounded-full border-2 border-border border-t-accent motion-safe:animate-spin" aria-hidden="true"/>Validating and preparing model…</div>}
+    {message&&<p role="alert" className="safety-note !text-error">{message}</p>}
+    <Disclosure title="Advanced Settings"><label className="flex min-h-12 items-center gap-3 text-small"><input type="checkbox" checked={optimise} disabled={preparing} onChange={event=>setOptimise(event.target.checked)}/>Optimise large textures for mobile (2048px maximum)</label><p>Turn off before selecting a file to retain original texture resolution. Geometry and proportions stay unchanged. If optimisation is unavailable, the original file is loaded.</p><p>Export a GLB from Hi3D or your supplier. Reloading or leaving this screen clears the imported model; no file is uploaded to a server.</p>{note&&<p role="status">{note}</p>}</Disclosure>
+    {model?<><div className="flex items-start gap-2 text-small"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-success"/><div className="min-w-0"><p className="break-words font-medium">{model.name}</p><p className="mt-1 text-caption text-muted">{(model.originalSize/1048576).toFixed(2)} MB original · {(model.file.size/1048576).toFixed(2)} MB loaded</p></div></div><ModelViewer key={model.revision} file={model.file} alt={`Uploaded 3D model: ${model.name}`} sample={false}/><Link href="/space-fit" className="secondary w-full">Next: Check your space →</Link></>:!preparing&&<div className="flex items-center justify-center gap-2 py-2 text-caption text-muted"><Box size={16} aria-hidden="true"/>Your 3D preview appears after import</div>}
+    {(model||preparing)&&<button type="button" onClick={remove} className="block min-h-12 text-small text-muted underline">{preparing?"Cancel import":"Remove model"}</button>}
   </section>;
 }

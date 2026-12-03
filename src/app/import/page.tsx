@@ -1,5 +1,6 @@
-import { ARPreparation } from "@/features/planning/ar-preparation";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { ARPreparation } from "@/features/planning/ar-preparation";
 import { GlbUpload } from "@/features/create/glb-upload";
-export const metadata = { title: "Import 3D model" };
-export default function Page() { return <><p className="eyebrow">Your equipment, in your space</p><h1 className="text-h1 font-semibold">Import a 3D model</h1><p className="mt-4 max-w-xl leading-relaxed text-muted">Bring a GLB from your supplier or Hi3D. Explore the model and view it in your room on a supported phone.</p><ARPreparation/><GlbUpload/><div className="mt-8 flex flex-wrap gap-4"><Link href="/space-fit" className="secondary">Check your space</Link><Link href="/equipment" className="secondary">Browse equipment</Link></div><p className="mt-4 text-small text-muted">AR is a free-scale visualisation, not a calibrated measurement. Enter confirmed physical dimensions separately when checking your space.</p></>; }
+export const metadata={title:"Import 3D model"};
+export default function Page() {return <div className="mx-auto max-w-3xl"><Link href="/equipment" className="mb-3 inline-flex min-h-11 items-center gap-2 text-small text-accent"><ArrowLeft size={17}/>Equipment</Link><h1 className="text-h1 font-semibold">Import 3D model</h1><p className="mt-2 mb-5 text-small text-muted">From a GLB file to a new perspective.</p><ol className="mb-5 flex justify-between gap-2 text-caption text-muted">{["Import","Preview & AR","Check space"].map((label,index)=><li key={label} className="flex items-center gap-2"><span className="step-number">{index+1}</span>{label}</li>)}</ol><GlbUpload/><ARPreparation/></div>;}

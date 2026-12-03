@@ -11,6 +11,10 @@
   --warning: #9B681E;
   --error: #A43E3B;
   --border: #D5DFDA;
+  --terracotta: #BB7259;
+  --sage: #E9EFE8;
+  --peach: #F4E5DC;
+  --cream: #F1EBDD;
   --seafoam: #D5E7E3;
   --sand: #D9C0A2;
   --space-1: 4px;
@@ -23,9 +27,9 @@
   --radius-control: 12px;
   --radius-card: 16px;
   --control-height: 48px;
-  --shadow-soft: 0 8px 24px rgb(0 0 0 / 0.12);
+  --shadow-soft: 0 4px 18px rgb(32 59 61 / 0.05);
   --text-display: 32px;
-  --text-h1: 32px;
+  --text-h1: 28px;
   --text-h2: 24px;
   --text-h3: 20px;
   --text-body: 16px;

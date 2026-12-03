@@ -14,7 +14,7 @@ npm run dev -- --hostname 0.0.0.0 --port 3000
 
 Open http://localhost:3000. Keep `HI3D_MOCK_MODE=true`. No credentials are needed for the planning, sample viewer or local GLB import. For production: `npm run build`, then `npm start`. Existing credential names remain compatible; never commit `.env.local`, keys or node_modules.
 
-## Phase 4 review scope
+## Phase 4 and 4.1 review scope
 
 - Warm Linen / Teal / Seafoam / Sand design system, Inter typography, `ruang.` identity, metadata and favicon.
 - Home → Equipment → Equipment details → import matching GLB / 3D & AR → Check your space → Compare → My Plan.
@@ -48,4 +48,6 @@ npm run typecheck
 npm run build
 ```
 
-See [Phase 4 deployment and manual rebranding](docs/PHASE_4.md). Review branch: `feature/ruang-rebrand`; do not merge into main until reviewed. Git identity: Joan Yee <joanyee2003@gmail.com>.
+See [Phase 4 deployment and manual rebranding](docs/PHASE_4.md). Phase 4 is merged; Phase 4.1 review branch: `feature/ruang-ui-polish`; do not merge into main until reviewed. Git identity: Joan Yee <joanyee2003@gmail.com>.
+
+Phase 4.1 refreshes the mobile presentation, imagery and progressive disclosure while preserving fit, persistence, uploads and AR processing. See [UI polish review notes](docs/PHASE_4_1.md). Local generated artwork is conceptual, not verified product photography. Texture options are in Advanced Settings; model/AR technical details are expandable. Production supplied for this phase: https://ruang-homecare.vercel.app.

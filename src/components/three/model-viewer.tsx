@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ModelViewerElement } from "@google/model-viewer";
 import { Maximize, Pause, Play, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
+import { Badge, Metrics, Disclosure } from "@/features/planning/visual-ui";
 import { Button } from "@/components/ui/button";
 import { importedPreviewScale, type ImportedScale } from "@/lib/ar/imported-scale";
 import { isIOSQuickLookDevice, type PreparedUsdz, type ConversionViewer } from "@/lib/ar/imported-usdz";
@@ -10,7 +11,7 @@ import { isIOSQuickLookDevice, type PreparedUsdz, type ConversionViewer } from "
 type Props = { alt: string; sample?: boolean; onModelError?: () => void } & ({ src: string; file?: never } | { file: File; src?: never });
 type Dimensions = { x: number; y: number; z: number };
 const INITIAL_ORBIT = "30deg 75deg 105%";
-const controlClass = "inline-flex min-h-12 items-center justify-center gap-2 rounded-control border border-border px-3 text-small disabled:cursor-not-allowed disabled:opacity-40 hover:enabled:bg-surface";
+const controlClass = "inline-flex min-h-12 min-w-11 items-center justify-center gap-2 rounded-control border border-border px-3 text-small disabled:cursor-not-allowed disabled:opacity-40 hover:enabled:bg-surface";
 
 /** Client-only custom-element lifecycle. A new source or retry starts a clean session. */
 export function ModelViewer(props: Props) {
@@ -221,49 +222,33 @@ function ViewerSession({ src, file, alt, sample = true, onModelError, retryToken
   };
   const ready = phase === "ready";
 
-  return <section aria-label="Interactive 3D model viewer" className="space-y-6">
-    <div className="relative overflow-hidden rounded-card border border-border bg-surface">
-      <div ref={host} data-testid="viewer-host" aria-busy={phase === "loading"} className={phase === "error" ? "invisible" : undefined} style={{ height: "clamp(300px, 55svh, 520px)" }} />
-      {phase === "loading" && <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-surface/90 p-6"><p role="status" className="text-small text-muted">Loading 3D model…</p></div>}
+  return <section aria-label="Interactive 3D model viewer" className="space-y-4">
+    <div className="relative overflow-hidden rounded-[20px] border border-border bg-[#EDEFE9]">
+      <div className="pointer-events-none absolute top-3 left-3 z-10"><Badge>{ready ? "Model ready" : phase === "error" ? "Model unavailable" : "Loading model"}</Badge></div>
+      <div ref={host} data-testid="viewer-host" aria-busy={phase === "loading"} className={phase === "error" ? "invisible" : undefined} style={{height:"clamp(340px, 52svh, 560px)"}}/>
+      {phase === "loading" && <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface/90 p-6"><span className="h-8 w-8 rounded-full border-2 border-border border-t-accent motion-safe:animate-spin" aria-hidden="true"/><p role="status" className="text-small text-muted">Loading 3D model…</p></div>}
       {phase === "error" && <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center"><p role="alert" className="max-w-md text-small text-error">{error}</p><Button onClick={onRetry}>Retry loading model</Button></div>}
     </div>
-    <p className="text-small text-muted">Drag or use arrow keys to rotate. Pinch, scroll or use the zoom buttons to zoom.</p>
-    <div className="flex flex-wrap gap-2" aria-label="Camera controls">
-      <button type="button" className={controlClass} disabled={!ready} onClick={() => viewer.current?.zoom(1)}><ZoomIn size={20} aria-hidden="true" />Zoom in</button>
-      <button type="button" className={controlClass} disabled={!ready} onClick={() => viewer.current?.zoom(-1)}><ZoomOut size={20} aria-hidden="true" />Zoom out</button>
-      <button type="button" className={controlClass} disabled={!ready} onClick={resetCamera}><RotateCcw size={20} aria-hidden="true" />Reset view</button>
-      <button type="button" className={controlClass} disabled={!ready} aria-pressed={autoRotate} onClick={toggleRotation}>{autoRotate ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}Auto-rotate {autoRotate ? "on" : "off"}</button>
-    </div>
-    <section aria-labelledby="model-dimensions" className="rounded-card border border-border bg-surface p-5">
-      <h2 id="model-dimensions" className="text-h3 font-semibold">{file ? "Original geometry dimensions" : "Model bounding box"}</h2>
-      <dl className="my-4 grid grid-cols-3 gap-3">{[
-        ["Width (X)", dimensions?.x], ["Depth (Z)", dimensions?.z], ["Height (Y)", dimensions?.y],
-      ].map(([label, value]) => <div key={label}><dt className="text-caption text-muted">{label}</dt><dd className="mt-2 font-mono text-small">{typeof value === "number" ? `${(value * 100).toFixed(1)} cm` : "—"}</dd></div>)}</dl>
-      <p className="text-small leading-relaxed text-muted">Geometry dimensions in the GLB’s metre-based coordinate system. These are not verified physical product dimensions. {sample ? "This sample is not a real product; confirm actual size with a seller or your own measurements." : "Model geometry cannot establish physical size; confirm dimensions with a seller or your own measurements."} AR resizing does not change these values.</p>
-      {ready && !dimensions && <p role="status" className="mt-3 text-small text-warning">Bounding box dimensions are unavailable for this model.</p>}
-    </section>
-    <section aria-labelledby="ar-heading" className="space-y-4">
-      <h2 id="ar-heading" className="text-h2 font-semibold">Experience it in your space.</h2>
-      {file && arScale && <div className="rounded-card border border-border bg-surface p-5">
-        <h3 className="text-h3 font-semibold">Initial AR preview dimensions</h3>
-        <dl className="my-4 grid grid-cols-3 gap-3">{[
-          ["Width", arScale.dimensions.x], ["Depth", arScale.dimensions.z], ["Height", arScale.dimensions.y],
-        ].map(([label, value]) => <div key={label}><dt className="text-caption text-muted">{label}</dt><dd className="mt-2 font-mono text-small">{(Number(value) * 100).toFixed(1)} cm</dd></div>)}</dl>
-        <p className="text-small text-muted">{arScale.reason ? `Unusually ${arScale.reason === "small" ? "small" : "large"} import. Applied ${arScale.factor.toFixed(2)}× uniformly for an initial visual preview.` : "The initial AR preview uses the original geometry scale."} These are preview dimensions, not verified product dimensions. Original geometry dimensions are shown above. Pinch-to-scale remains enabled.</p>
-      </div>}
-      <Button type="button" disabled={!ready || !arAvailable || iosPreparation === "preparing" || iosPreparation === "failed"} onClick={launchAR} aria-describedby="ar-help"><Maximize size={20} aria-hidden="true" />View in AR</Button>
-      {iosPreparation === "preparing" && <p role="status" className="text-small text-muted">Preparing your model for iOS AR… Keep this page open.</p>}
-      {iosNote && <p role={iosPreparation === "failed" ? "alert" : "status"} className="text-small text-muted">{iosNote}</p>}
-      {iosPreparation === "failed" && <Button onClick={() => { setIOSPreparation("preparing"); setIOSNote(""); setPreparationAttempt(value => value + 1); }}>Retry iOS AR preparation</Button>}
-      {file && <a ref={quickLookLink} rel="ar" download="imported-model.usdz" hidden aria-hidden="true">
-        {/* Safari Quick Look requires an image as the link's direct child. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
-      </a>}
-      <p id="ar-help" className="text-small leading-relaxed text-muted">{!ready ? "AR becomes available after the model loads on a supported device." : !secure ? "AR needs HTTPS. Open a secure link on a supported Android or iOS device. The 3D viewer remains available here." : arAvailable ? (localFile ? "AR support detected. This local file can use WebXR on compatible Android browsers or iOS Quick Look. Quick Look prepares USDZ from your loaded model." : "AR support detected. Your device will attempt WebXR, Android Scene Viewer or iOS Quick Look. Launch and camera access may still depend on device settings.") : (localFile ? "AR is unavailable here. Try Safari on a supported iPhone/iPad or an Android browser with immersive WebXR support over HTTPS. The imported model remains available in 3D." : "AR is unavailable in this browser or device. You can still rotate and zoom in 3D. Open this HTTPS page in Chrome on an AR-capable Android phone or Safari on a supported iPhone/iPad.")}</p>
-      {localFile && <p className="text-small leading-relaxed text-muted">Local files cannot be downloaded by Android Scene Viewer, so that native mode is disabled for imports. Use WebXR or iOS Quick Look instead. Keep this tab open while AR prepares the model.</p>}
-      <p className="text-small leading-relaxed text-muted">Find a horizontal surface in good light. Follow your device’s placement controls, drag to move, use rotation gestures and pinch to scale uniformly. Native controls vary; proportions are preserved. AR is a visual preview, not a fit or measurement check.</p>
-      <p role="status" aria-live="polite" className="text-small text-accent">{arMessage}</p>
-    </section>
+    <div className="flex items-center justify-between gap-2"><p className="text-caption text-muted">Drag to rotate · Pinch to zoom</p><div className="flex gap-1" aria-label="Camera controls">
+      <button type="button" className={controlClass} aria-label="Zoom in" title="Zoom in" disabled={!ready} onClick={()=>viewer.current?.zoom(1)}><ZoomIn size={18}/></button>
+      <button type="button" className={controlClass} aria-label="Zoom out" title="Zoom out" disabled={!ready} onClick={()=>viewer.current?.zoom(-1)}><ZoomOut size={18}/></button>
+      <button type="button" className={controlClass} aria-label="Reset view" title="Reset view" disabled={!ready} onClick={resetCamera}><RotateCcw size={18}/></button>
+      <button type="button" className={controlClass} aria-label={`Auto-rotate ${autoRotate?"on":"off"}`} title={`Auto-rotate ${autoRotate?"on":"off"}`} disabled={!ready} aria-pressed={autoRotate} onClick={toggleRotation}>{autoRotate?<Pause size={18}/>:<Play size={18}/>}</button>
+    </div></div>
+    <Button type="button" className="w-full" disabled={!ready || !arAvailable || iosPreparation === "preparing" || iosPreparation === "failed"} onClick={launchAR} aria-describedby="ar-help"><Maximize size={20} aria-hidden="true"/>View in AR</Button>
+    <p className="safety-note">Visual preview — not to scale. Confirm physical equipment dimensions separately.</p>
+    <p id="ar-help" className="text-caption text-muted">{!ready ? "AR is available after loading on a supported phone." : !secure ? "AR needs HTTPS. Continue in 3D or open a secure link." : arAvailable ? "AR support detected. Camera permission may be required." : "AR unavailable on this device. Continue in 3D or use a supported phone."}</p>
+    {iosPreparation === "preparing" && <p role="status" className="text-small text-muted">Preparing your model for iOS AR… Keep this page open.</p>}
+    {iosPreparation === "failed" && <><p role="alert" className="text-small text-error">{iosNote}</p><Button onClick={()=>{setIOSPreparation("preparing");setIOSNote("");setPreparationAttempt(value=>value+1);}}>Retry iOS AR preparation</Button></>}
+    {file && <a ref={quickLookLink} rel="ar" download="imported-model.usdz" hidden aria-hidden="true">
+      {/* Safari Quick Look requires an image as the link's direct child. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"/>
+    </a>}
+    <p role="status" aria-live="polite" className="text-small text-accent">{arMessage}</p>
+    <section aria-labelledby="model-dimensions"><h2 id="model-dimensions" className="text-small font-semibold">{file?"Original geometry dimensions":"Model bounding box"}</h2><Metrics values={[["Width (X)",dimensions?`${(dimensions.x*100).toFixed(1)} cm`:"—"],["Depth (Z)",dimensions?`${(dimensions.z*100).toFixed(1)} cm`:"—"],["Height (Y)",dimensions?`${(dimensions.y*100).toFixed(1)} cm`:"—"]]}/><p className="text-caption text-muted">Model dimensions · Not verified physical product dimensions</p>{ready&&!dimensions&&<p role="status" className="mt-2 text-small text-warning">Bounding box dimensions are unavailable for this model.</p>}</section>
+    {file&&arScale&&<section><h3 className="text-small font-semibold">Initial AR preview dimensions</h3><Metrics values={[["Width",`${(arScale.dimensions.x*100).toFixed(1)} cm`],["Depth",`${(arScale.dimensions.z*100).toFixed(1)} cm`],["Height",`${(arScale.dimensions.y*100).toFixed(1)} cm`]]}/><p className="text-caption text-muted">Adjusted visual preview · Pinch scaling enabled</p></section>}
+    <Disclosure title="Model Details"><p>Geometry dimensions use the GLB’s metre-based coordinate system. They are not verified physical product dimensions. AR resizing does not change original geometry measurements. {sample?"This is a licensed sample, not verified care equipment.":"Confirm actual dimensions with your supplier or by measuring the equipment."}</p>{file&&arScale&&<p>{arScale.reason?`Unusually ${arScale.reason==="small"?"small":"large"} model: ${arScale.factor.toFixed(2)}× uniform initial preview adjustment.`:"Initial preview uses original geometry scale."} Original proportions are preserved; adjusted preview dimensions are not verified product dimensions.</p>}</Disclosure>
+    <Disclosure title="AR Compatibility"><p>Use a supported iPhone/iPad in Safari or a compatible Android browser over HTTPS. Find a well-lit horizontal surface. Follow native placement controls to move, rotate and pinch to scale uniformly.</p><p>{localFile?"Imports use WebXR or iOS Quick Look. Android Scene Viewer cannot download local Blob URLs and is disabled for imports. Keep this tab open during preparation.":"Hosted models can use WebXR, Android Scene Viewer or iOS Quick Look, depending on device support."}</p>{iosNote&&iosPreparation!=="failed"&&<p>{iosNote}</p>}<p>Quick Look prepares USDZ from the actual model. Support detection does not verify rendering on a physical device. If AR fails, return to the 3D viewer. Free scaling is not a calibrated fit or safety assessment.</p></Disclosure>
   </section>;
 }
