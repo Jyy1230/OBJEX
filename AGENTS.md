@@ -11,6 +11,9 @@ The user's current request governs implementation. The supplied OBJEX Product & 
 - No account system or database. A server-only operator token and private Blob submission guards protect future paid requests. Never fabricate integrations.
 - Phase 3: upload/validation, mock/live Hi3D task submission and polling, GLB link refresh, viewer/AR connection. No Space Fit, Comparison or other features.
 - Do not make live Hi3D generation requests or consume credits during development. Mock is the default; live must fail closed without every server gate.
+- GLB import uses the single GlbUpload component from Joeye, reusing ModelViewer. Validate self-contained GLB data; never substitute a sample for an imported file. Optimise textures only, preserving geometry and proportions; keep the original as a fallback.
+- Local file AR uses WebXR/Quick Look; never pass a blob URL to native Scene Viewer.
+- Repository Git identity: Joan Yee <joanyee2003@gmail.com> for future commits.
 - Deployment is not included unless requested.
 
 ## Design

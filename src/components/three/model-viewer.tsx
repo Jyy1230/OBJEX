@@ -5,7 +5,7 @@ import type { ModelViewerElement } from "@google/model-viewer";
 import { Maximize, Pause, Play, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-type Props = { src: string; alt: string; sample?: boolean; onModelError?: () => void };
+type Props = { alt: string; sample?: boolean; onModelError?: () => void } & ({ src: string; file?: never } | { file: File; src?: never });
 type Dimensions = { x: number; y: number; z: number };
 const INITIAL_ORBIT = "30deg 75deg 105%";
 const controlClass = "inline-flex min-h-12 items-center justify-center gap-2 rounded-control border border-border px-3 text-small disabled:cursor-not-allowed disabled:opacity-40 hover:enabled:bg-surface";
@@ -13,10 +13,11 @@ const controlClass = "inline-flex min-h-12 items-center justify-center gap-2 rou
 /** Client-only custom-element lifecycle. A new source or retry starts a clean session. */
 export function ModelViewer(props: Props) {
   const [attempt, setAttempt] = useState(0);
-  return <ViewerSession key={`${props.src}:${attempt}`} {...props} retryToken={attempt} onRetry={() => setAttempt(value => value + 1)} />;
+  return <ViewerSession key={`${props.src ?? props.file?.name}:${attempt}`} {...props} retryToken={attempt} onRetry={() => setAttempt(value => value + 1)} />;
 }
 
-function ViewerSession({ src, alt, sample = true, onModelError, retryToken, onRetry }: Props & { retryToken: number; onRetry: () => void }) {
+function ViewerSession({ src, file, alt, sample = true, onModelError, retryToken, onRetry }: Props & { retryToken: number; onRetry: () => void }) {
+  const localFile = Boolean(file) || Boolean(src?.startsWith("blob:"));
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<ModelViewerElement | null>(null);
   const errorCallback = useRef(onModelError);
@@ -32,13 +33,17 @@ function ViewerSession({ src, alt, sample = true, onModelError, retryToken, onRe
   useEffect(() => {
     let disposed = false;
     let element: ModelViewerElement | null = null;
-    const fail = () => {
+    let objectUrl: string | undefined;
+    const fail = (event?: Event) => {
       if (disposed) return;
       setPhase("error");
       errorCallback.current?.();
       setDimensions(null);
       setArAvailable(false);
-      setError("The 3D model could not be loaded. Check your connection and WebGL support, then retry.");
+      const contextLost = (event as CustomEvent<{ type?: string }> | undefined)?.detail?.type === "webglcontextlost";
+      setError(contextLost
+        ? "Your device ran out of graphics memory showing this model. Reload the page and try a smaller or lower-resolution model."
+        : "The 3D model could not be loaded. Check your connection and WebGL support, then retry.");
     };
     const updateAvailability = () => {
       if (!disposed) {
@@ -77,7 +82,7 @@ function ViewerSession({ src, alt, sample = true, onModelError, retryToken, onRe
       viewer.current = element;
       const attributes: Record<string, string> = {
         alt, "camera-controls": "", "touch-action": "pan-y", loading: "eager",
-        ar: "", "ar-modes": "webxr scene-viewer quick-look", "ar-placement": "floor",
+        ar: "", "ar-modes": localFile ? "webxr quick-look" : "webxr scene-viewer quick-look", "ar-placement": "floor",
         "ar-scale": "auto", "camera-orbit": INITIAL_ORBIT, "camera-target": "auto auto auto",
         "field-of-view": "auto", "shadow-intensity": "1", "environment-image": "neutral",
       };
@@ -98,8 +103,9 @@ function ViewerSession({ src, alt, sample = true, onModelError, retryToken, onRe
       element.addEventListener("ar-status", statusChanged);
       // model-viewer caches failed/empty GLTF loads too. Retry must use a fresh
       // request URL rather than reusing that cache entry.
-      const modelUrl = new URL(src, document.baseURI);
-      if (retryToken > 0 && modelUrl.origin === location.origin) modelUrl.searchParams.set("objex-retry", String(retryToken));
+      if (file) objectUrl = URL.createObjectURL(new Blob([file], { type: "model/gltf-binary" }));
+      const modelUrl = new URL(objectUrl ?? src!, document.baseURI);
+      if (retryToken > 0 && ["http:", "https:"].includes(modelUrl.protocol) && modelUrl.origin === location.origin) modelUrl.searchParams.set("objex-retry", String(retryToken));
       element.src = modelUrl.href;
       host.current.append(element);
     }).catch(fail);
@@ -112,9 +118,10 @@ function ViewerSession({ src, alt, sample = true, onModelError, retryToken, onRe
       element?.removeEventListener("error", fail);
       element?.removeEventListener("ar-status", statusChanged);
       element?.remove();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
       viewer.current = null;
     };
-  }, [src, alt, retryToken]);
+  }, [src, file, localFile, alt, retryToken]);
 
   const resetCamera = async () => {
     const element = viewer.current;
@@ -173,13 +180,14 @@ function ViewerSession({ src, alt, sample = true, onModelError, retryToken, onRe
       <dl className="my-4 grid grid-cols-3 gap-3">{[
         ["Width (X)", dimensions?.x], ["Depth (Z)", dimensions?.z], ["Height (Y)", dimensions?.y],
       ].map(([label, value]) => <div key={label}><dt className="text-caption text-muted">{label}</dt><dd className="mt-2 font-mono text-small">{typeof value === "number" ? `${(value * 100).toFixed(1)} cm` : "—"}</dd></div>)}</dl>
-      <p className="text-small leading-relaxed text-muted">Geometry dimensions in the GLB’s metre-based coordinate system. These are not verified physical product dimensions. {sample ? "This sample is not a real product; confirm actual size with a seller or your own measurements." : "Generated geometry cannot establish physical size; confirm dimensions with a seller or your own measurements."} AR resizing does not change these values.</p>
+      <p className="text-small leading-relaxed text-muted">Geometry dimensions in the GLB’s metre-based coordinate system. These are not verified physical product dimensions. {sample ? "This sample is not a real product; confirm actual size with a seller or your own measurements." : "Model geometry cannot establish physical size; confirm dimensions with a seller or your own measurements."} AR resizing does not change these values.</p>
       {ready && !dimensions && <p role="status" className="mt-3 text-small text-warning">Bounding box dimensions are unavailable for this model.</p>}
     </section>
     <section aria-labelledby="ar-heading" className="space-y-4">
       <h2 id="ar-heading" className="text-h2 font-semibold">Experience it in your space.</h2>
       <Button type="button" disabled={!ready || !arAvailable} onClick={launchAR} aria-describedby="ar-help"><Maximize size={20} aria-hidden="true" />View in AR</Button>
-      <p id="ar-help" className="text-small leading-relaxed text-muted">{!ready ? "AR becomes available after the model loads on a supported device." : !secure ? "AR needs HTTPS. Open a secure link on a supported Android or iOS device. The 3D viewer remains available here." : arAvailable ? "AR support detected. Your device will attempt WebXR, Android Scene Viewer or iOS Quick Look. Launch and camera access may still depend on device settings." : "AR is unavailable in this browser or device. You can still rotate and zoom in 3D. Open this HTTPS page in Chrome on an AR-capable Android phone or Safari on a supported iPhone/iPad."}</p>
+      <p id="ar-help" className="text-small leading-relaxed text-muted">{!ready ? "AR becomes available after the model loads on a supported device." : !secure ? "AR needs HTTPS. Open a secure link on a supported Android or iOS device. The 3D viewer remains available here." : arAvailable ? (localFile ? "AR support detected. This local file can use WebXR on compatible Android browsers or iOS Quick Look. Quick Look prepares USDZ from your loaded model." : "AR support detected. Your device will attempt WebXR, Android Scene Viewer or iOS Quick Look. Launch and camera access may still depend on device settings.") : (localFile ? "AR is unavailable here. Try Safari on a supported iPhone/iPad or an Android browser with immersive WebXR support over HTTPS. The imported model remains available in 3D." : "AR is unavailable in this browser or device. You can still rotate and zoom in 3D. Open this HTTPS page in Chrome on an AR-capable Android phone or Safari on a supported iPhone/iPad.")}</p>
+      {localFile && <p className="text-small leading-relaxed text-muted">Local files cannot be downloaded by Android Scene Viewer, so that native mode is disabled for imports. Use WebXR or iOS Quick Look instead. Keep this tab open while AR prepares the model.</p>}
       <p className="text-small leading-relaxed text-muted">Find a horizontal surface in good light. Follow your device’s placement controls, drag to move, use rotation gestures and pinch to scale uniformly. Native controls vary; proportions are preserved. AR is a visual preview, not a fit or measurement check.</p>
       <p role="status" aria-live="polite" className="text-small text-accent">{arMessage}</p>
     </section>

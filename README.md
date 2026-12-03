@@ -4,7 +4,7 @@ Imagine. Generate. Experience.
 
 AI-powered 3D creation and AR visualisation, designed as a mobile-first web app for a 48-hour hackathon. Furniture and interior design are the primary competition use case; the planned creation pipeline also supports other object categories.
 
-## Phase 3: image upload and mock/live generation
+## Phase 3 and GLB import
 
 Phases 1 and 2 provide the mobile-first Next.js App Router/TypeScript/Tailwind foundation, OBJEX design tokens, and a functional model-viewer with AR. Phase 3 adds validated image upload, image preview/replacement, task submission/polling, and completed results in the same viewer.
 
@@ -13,10 +13,12 @@ Phases 1 and 2 provide the mobile-first Next.js App Router/TypeScript/Tailwind f
 | Screen | Route | Current behavior |
 | --- | --- | --- |
 | Home | `/` | Brand introduction and navigation |
-| Create | `/create` | Image selection/preview/replacement, validation, mock/live task workflow |
+| Create | `/create` | Image selection/preview/replacement, mock/live tasks, and local GLB import |
 | 3D Preview | `/preview` | Original sample viewer; `/preview?task=...` loads the task result with the same controls and AR |
 | Space Fit | `/space-fit` | Placeholder only |
 | Compare | `/compare` | Placeholder only |
+
+Import externally generated GLBs on Create using **Import 3D Model**, including local Files on iPhone and drag-and-drop on desktop. The actual file is validated and rendered in the existing viewer; optional texture downscaling helps mobile memory use. See [GLB import and device testing](docs/GLB_IMPORT.md).
 
 See [Phase 3 configuration, security and API details](docs/PHASE_3.md) for the complete workflow, safeguards and limitations.
 

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ImagePlus } from "lucide-react";
 import { Button, primaryActionClass } from "@/components/ui/button";
+import { GlbUpload } from "./glb-upload";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, type GenerationMode, type GenerationState, type TaskResult } from "@/lib/generation/types";
 
 type SavedTask = { handle: string; mode: GenerationMode };
@@ -132,6 +133,7 @@ export function CreateWorkspace({ liveAvailable }: { liveAvailable: boolean }) {
         </> : <div className="flex min-h-64 flex-col items-center justify-center gap-4 text-muted"><ImagePlus size={48} strokeWidth={1} aria-hidden="true" /><p className="text-small">Your reference image will appear here.</p></div>}
       </section>
     </div>
+    <GlbUpload />
   </>;
 }
 
