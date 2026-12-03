@@ -18,7 +18,7 @@ Phases 1 and 2 provide the mobile-first Next.js App Router/TypeScript/Tailwind f
 | Space Fit | `/space-fit` | Placeholder only |
 | Compare | `/compare` | Placeholder only |
 
-Import externally generated GLBs on Create using **Import 3D Model**, including local Files on iPhone and drag-and-drop on desktop. The actual file is validated and rendered in the existing viewer; optional texture downscaling helps mobile memory use. See [GLB import and device testing](docs/GLB_IMPORT.md).
+Import externally generated GLBs on Create using **Import 3D Model**, including local Files on iPhone and drag-and-drop on desktop. The actual file is validated and rendered in the existing viewer; optional texture downscaling helps mobile memory use. See [GLB import and device testing](docs/GLB_IMPORT.md) and the [imported Quick Look investigation and retest checklist](docs/IMPORTED_QUICK_LOOK.md).
 
 See [Phase 3 configuration, security and API details](docs/PHASE_3.md) for the complete workflow, safeguards and limitations.
 

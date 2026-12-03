@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { ModelViewerElement } from "@google/model-viewer";
 import { Maximize, Pause, Play, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { importedPreviewScale, type ImportedScale } from "@/lib/ar/imported-scale";
+import { isIOSQuickLookDevice, type PreparedUsdz, type ConversionViewer } from "@/lib/ar/imported-usdz";
 
 type Props = { alt: string; sample?: boolean; onModelError?: () => void } & ({ src: string; file?: never } | { file: File; src?: never });
 type Dimensions = { x: number; y: number; z: number };
@@ -20,10 +22,18 @@ function ViewerSession({ src, file, alt, sample = true, onModelError, retryToken
   const localFile = Boolean(file) || Boolean(src?.startsWith("blob:"));
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<ModelViewerElement | null>(null);
+  const quickLookLink = useRef<HTMLAnchorElement>(null);
+  const preparedQuickLook = useRef<PreparedUsdz | null>(null);
+  const [iosPreparation, setIOSPreparation] = useState<"not-needed" | "preparing" | "ready" | "failed">("not-needed");
+  const [iosNote, setIOSNote] = useState("");
+  const [preparationAttempt, setPreparationAttempt] = useState(0);
   const errorCallback = useRef(onModelError);
   useEffect(() => { errorCallback.current = onModelError; }, [onModelError]);
   const [phase, setPhase] = useState<"loading" | "ready" | "error">("loading");
   const [dimensions, setDimensions] = useState<Dimensions | null>(null);
+  const [arScale, setARScale] = useState<ImportedScale | null>(null);
+  const [initialScale, setInitialScale] = useState(1);
+  const originalDimensions = useRef<Dimensions | null>(null);
   const [autoRotate, setAutoRotate] = useState(false);
   const [arAvailable, setArAvailable] = useState(false);
   const [secure, setSecure] = useState(true);
@@ -34,6 +44,9 @@ function ViewerSession({ src, file, alt, sample = true, onModelError, retryToken
     let disposed = false;
     let element: ModelViewerElement | null = null;
     let objectUrl: string | undefined;
+    const arPreparation = new AbortController();
+    let prepared: PreparedUsdz | undefined;
+    const nativeLink = quickLookLink.current;
     const fail = (event?: Event) => {
       if (disposed) return;
       setPhase("error");
@@ -55,11 +68,42 @@ function ViewerSession({ src, file, alt, sample = true, onModelError, retryToken
       if (disposed || !element) return;
       clearTimeout(timeout);
       const size = element.getDimensions();
-      if ([size.x, size.y, size.z].every(value => Number.isFinite(value) && value > 0)) {
-        setDimensions({ x: size.x, y: size.y, z: size.z });
+      if (!originalDimensions.current) {
+        originalDimensions.current = { x: size.x, y: size.y, z: size.z };
+        if ([size.x, size.y, size.z].every(value => Number.isFinite(value) && value >= 0)) setDimensions(originalDimensions.current);
+        if (file) {
+          try {
+            const adjusted = importedPreviewScale(size);
+            setARScale(adjusted);
+            if (adjusted.factor !== initialScale) {
+              // model-viewer 4.4 calls ARRenderer.onUpdateScene on a live scale
+              // edit even outside AR. Recreate with scale set before src/load.
+              setInitialScale(adjusted.factor);
+              return;
+            }
+          } catch { fail(); return; }
+        }
       }
+      if (disposed) return;
       setPhase("ready");
       updateAvailability();
+      if (file && isIOSQuickLookDevice(navigator.userAgent, navigator.platform, navigator.maxTouchPoints)) {
+        setIOSPreparation("preparing"); setIOSNote("");
+        void import("@/lib/ar/imported-usdz").then(async ({ prepareImportedUsdz }) => {
+          const asset = await prepareImportedUsdz(element! as unknown as ConversionViewer, file, arPreparation.signal);
+          if (disposed) { asset.dispose(); return; }
+          prepared = asset; preparedQuickLook.current = asset;
+          const link = nativeLink;
+          if (!link) { asset.dispose(); throw new Error("The Quick Look launch link is unavailable."); }
+          link.href = asset.url;
+          setIOSPreparation("ready");
+          setIOSNote(asset.adaptedMaterials ? "iOS AR is prepared from your model. Unlit materials were adapted to PBR in the AR copy only; lighting may differ. Your web model is unchanged." : "iOS AR is prepared from your imported model.");
+        }).catch(problem => {
+          if (disposed || arPreparation.signal.aborted) return;
+          setIOSPreparation("failed");
+          setIOSNote(problem instanceof Error ? problem.message : "iOS AR preparation failed. Try another export; your model remains available in 3D.");
+        });
+      }
     };
     const statusChanged = (event: Event) => {
       const status = (event as CustomEvent<{ status: string }>).detail.status;
@@ -86,6 +130,7 @@ function ViewerSession({ src, file, alt, sample = true, onModelError, retryToken
         "ar-scale": "auto", "camera-orbit": INITIAL_ORBIT, "camera-target": "auto auto auto",
         "field-of-view": "auto", "shadow-intensity": "1", "environment-image": "neutral",
       };
+      if (file && initialScale !== 1) attributes.scale = `${initialScale} ${initialScale} ${initialScale}`;
       Object.entries(attributes).forEach(([name, value]) => element!.setAttribute(name, value));
       element.style.cssText = "display:block;width:100%;height:100%;background:var(--surface);--poster-color:var(--surface);";
       // Use the external, accessible AR action below rather than a second built-in button.
@@ -111,6 +156,10 @@ function ViewerSession({ src, file, alt, sample = true, onModelError, retryToken
     }).catch(fail);
     return () => {
       disposed = true;
+      arPreparation.abort();
+      preparedQuickLook.current = null;
+      prepared?.dispose();
+      nativeLink?.removeAttribute("href");
       clearTimeout(timeout);
       clearInterval(availabilityTimer);
       window.removeEventListener("focus", updateAvailability);
@@ -121,7 +170,7 @@ function ViewerSession({ src, file, alt, sample = true, onModelError, retryToken
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       viewer.current = null;
     };
-  }, [src, file, localFile, alt, retryToken]);
+  }, [src, file, localFile, alt, retryToken, preparationAttempt, initialScale]);
 
   const resetCamera = async () => {
     const element = viewer.current;
@@ -153,6 +202,16 @@ function ViewerSession({ src, file, alt, sample = true, onModelError, retryToken
     element.autoRotate = false;
     setAutoRotate(false);
     setArMessage("AR launch requested. Follow your device viewer instructions; you can return to 3D at any time.");
+    if (file && isIOSQuickLookDevice(navigator.userAgent, navigator.platform, navigator.maxTouchPoints)) {
+      if (iosPreparation !== "ready" || !preparedQuickLook.current || !quickLookLink.current) {
+        setArMessage("Wait for iOS AR preparation to finish, or retry preparation if it failed.");
+        return;
+      }
+      // Prepared before this user gesture. A .usdz filename and direct image child
+      // let Safari recognise the asset; keep its URL alive after the click.
+      quickLookLink.current.click();
+      return;
+    }
     try {
       // Call directly within the click gesture, essential for Quick Look/native launch.
       await element.activateAR();
@@ -176,7 +235,7 @@ function ViewerSession({ src, file, alt, sample = true, onModelError, retryToken
       <button type="button" className={controlClass} disabled={!ready} aria-pressed={autoRotate} onClick={toggleRotation}>{autoRotate ? <Pause size={20} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}Auto-rotate {autoRotate ? "on" : "off"}</button>
     </div>
     <section aria-labelledby="model-dimensions" className="rounded-card border border-border bg-surface p-5">
-      <h2 id="model-dimensions" className="text-h3 font-semibold">Model bounding box</h2>
+      <h2 id="model-dimensions" className="text-h3 font-semibold">{file ? "Original geometry dimensions" : "Model bounding box"}</h2>
       <dl className="my-4 grid grid-cols-3 gap-3">{[
         ["Width (X)", dimensions?.x], ["Depth (Z)", dimensions?.z], ["Height (Y)", dimensions?.y],
       ].map(([label, value]) => <div key={label}><dt className="text-caption text-muted">{label}</dt><dd className="mt-2 font-mono text-small">{typeof value === "number" ? `${(value * 100).toFixed(1)} cm` : "—"}</dd></div>)}</dl>
@@ -185,7 +244,22 @@ function ViewerSession({ src, file, alt, sample = true, onModelError, retryToken
     </section>
     <section aria-labelledby="ar-heading" className="space-y-4">
       <h2 id="ar-heading" className="text-h2 font-semibold">Experience it in your space.</h2>
-      <Button type="button" disabled={!ready || !arAvailable} onClick={launchAR} aria-describedby="ar-help"><Maximize size={20} aria-hidden="true" />View in AR</Button>
+      {file && arScale && <div className="rounded-card border border-border bg-surface p-5">
+        <h3 className="text-h3 font-semibold">Initial AR preview dimensions</h3>
+        <dl className="my-4 grid grid-cols-3 gap-3">{[
+          ["Width", arScale.dimensions.x], ["Depth", arScale.dimensions.z], ["Height", arScale.dimensions.y],
+        ].map(([label, value]) => <div key={label}><dt className="text-caption text-muted">{label}</dt><dd className="mt-2 font-mono text-small">{(Number(value) * 100).toFixed(1)} cm</dd></div>)}</dl>
+        <p className="text-small text-muted">{arScale.reason ? `Unusually ${arScale.reason === "small" ? "small" : "large"} import. Applied ${arScale.factor.toFixed(2)}× uniformly for an initial visual preview.` : "The initial AR preview uses the original geometry scale."} These are preview dimensions, not verified product dimensions. Original geometry dimensions are shown above. Pinch-to-scale remains enabled.</p>
+      </div>}
+      <Button type="button" disabled={!ready || !arAvailable || iosPreparation === "preparing" || iosPreparation === "failed"} onClick={launchAR} aria-describedby="ar-help"><Maximize size={20} aria-hidden="true" />View in AR</Button>
+      {iosPreparation === "preparing" && <p role="status" className="text-small text-muted">Preparing your model for iOS AR… Keep this page open.</p>}
+      {iosNote && <p role={iosPreparation === "failed" ? "alert" : "status"} className="text-small text-muted">{iosNote}</p>}
+      {iosPreparation === "failed" && <Button onClick={() => { setIOSPreparation("preparing"); setIOSNote(""); setPreparationAttempt(value => value + 1); }}>Retry iOS AR preparation</Button>}
+      {file && <a ref={quickLookLink} rel="ar" download="imported-model.usdz" hidden aria-hidden="true">
+        {/* Safari Quick Look requires an image as the link's direct child. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+      </a>}
       <p id="ar-help" className="text-small leading-relaxed text-muted">{!ready ? "AR becomes available after the model loads on a supported device." : !secure ? "AR needs HTTPS. Open a secure link on a supported Android or iOS device. The 3D viewer remains available here." : arAvailable ? (localFile ? "AR support detected. This local file can use WebXR on compatible Android browsers or iOS Quick Look. Quick Look prepares USDZ from your loaded model." : "AR support detected. Your device will attempt WebXR, Android Scene Viewer or iOS Quick Look. Launch and camera access may still depend on device settings.") : (localFile ? "AR is unavailable here. Try Safari on a supported iPhone/iPad or an Android browser with immersive WebXR support over HTTPS. The imported model remains available in 3D." : "AR is unavailable in this browser or device. You can still rotate and zoom in 3D. Open this HTTPS page in Chrome on an AR-capable Android phone or Safari on a supported iPhone/iPad.")}</p>
       {localFile && <p className="text-small leading-relaxed text-muted">Local files cannot be downloaded by Android Scene Viewer, so that native mode is disabled for imports. Use WebXR or iOS Quick Look instead. Keep this tab open while AR prepares the model.</p>}
       <p className="text-small leading-relaxed text-muted">Find a horizontal surface in good light. Follow your device’s placement controls, drag to move, use rotation gestures and pinch to scale uniformly. Native controls vary; proportions are preserved. AR is a visual preview, not a fit or measurement check.</p>
