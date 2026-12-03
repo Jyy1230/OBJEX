@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Box, UploadCloud, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
+import { contextPath } from "@/features/planning/assets";
 import { Disclosure } from "@/features/planning/visual-ui";
 import { ModelViewer } from "@/components/three/model-viewer";
 import { validateGlb, validateGlbFile } from "@/lib/import/validate-glb";
@@ -11,7 +12,7 @@ import { shrinkGlbTextures } from "./shrink-glb-textures";
 type ImportedModel = { file: File; name: string; originalSize: number; revision: number };
 
 /** Single local-import flow: validate, optionally optimise textures, then reuse the viewer. */
-export function GlbUpload() {
+export function GlbUpload({equipmentId}: {equipmentId?:string} = {}) {
   const [model, setModel] = useState<ImportedModel | null>(null);
   const [message, setMessage] = useState("");
   const [note, setNote] = useState("");
@@ -67,7 +68,7 @@ export function GlbUpload() {
     {preparing&&<div role="status" className="flex items-center gap-3 rounded-control bg-[#E9EFE8] p-4 text-small"><span className="h-5 w-5 shrink-0 rounded-full border-2 border-border border-t-accent motion-safe:animate-spin" aria-hidden="true"/>Validating and preparing model…</div>}
     {message&&<p role="alert" className="safety-note !text-error">{message}</p>}
     <Disclosure title="Advanced Settings"><label className="flex min-h-12 items-center gap-3 text-small"><input type="checkbox" checked={optimise} disabled={preparing} onChange={event=>setOptimise(event.target.checked)}/>Optimise large textures for mobile (2048px maximum)</label><p>Turn off before selecting a file to retain original texture resolution. Geometry and proportions stay unchanged. If optimisation is unavailable, the original file is loaded.</p><p>Export a GLB from Hi3D or your supplier. Reloading or leaving this screen clears the imported model; no file is uploaded to a server.</p>{note&&<p role="status">{note}</p>}</Disclosure>
-    {model?<><div className="flex items-start gap-2 text-small"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-success"/><div className="min-w-0"><p className="break-words font-medium">{model.name}</p><p className="mt-1 text-caption text-muted">{(model.originalSize/1048576).toFixed(2)} MB original · {(model.file.size/1048576).toFixed(2)} MB loaded</p></div></div><ModelViewer key={model.revision} file={model.file} alt={`Uploaded 3D model: ${model.name}`} sample={false}/><Link href="/space-fit" className="secondary w-full">Next: Check your space →</Link></>:!preparing&&<div className="flex items-center justify-center gap-2 py-2 text-caption text-muted"><Box size={16} aria-hidden="true"/>Your 3D preview appears after import</div>}
+    {model?<><div className="flex items-start gap-2 text-small"><CheckCircle2 size={18} className="mt-0.5 shrink-0 text-success"/><div className="min-w-0"><p className="break-words font-medium">{model.name}</p><p className="mt-1 text-caption text-muted">{(model.originalSize/1048576).toFixed(2)} MB original · {(model.file.size/1048576).toFixed(2)} MB loaded</p></div></div><ModelViewer key={model.revision} file={model.file} alt={`Uploaded 3D model: ${model.name}`} sample={false}/><Link href={contextPath("/space-fit",equipmentId)} className="secondary w-full">Next: Check your space →</Link></>:!preparing&&<div className="flex items-center justify-center gap-2 py-2 text-caption text-muted"><Box size={16} aria-hidden="true"/>Your 3D preview appears after import</div>}
     {(model||preparing)&&<button type="button" onClick={remove} className="block min-h-12 text-small text-muted underline">{preparing?"Cancel import":"Remove model"}</button>}
   </section>;
 }

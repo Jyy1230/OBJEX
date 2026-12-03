@@ -10,3 +10,7 @@ Original generated PNGs are retained in the execution workspace; deployable opti
 ## Phase 5 clay assets
 
 New `clay-family.webp` is a standalone caregiver/elderly parent illustration; `clay-bed.webp`, `clay-wheelchair.webp`, `clay-walker.webp` and `clay-commode.webp` are individual square matte clay illustrations. All were generated for the supplied reference direction, not cropped from the UI screenshot. They are local optimised WebP images with conceptual alt text. They carry no supplier, calibration or product-verification claims. Older artwork is retained unchanged.
+
+## Phase 6 workflow artwork
+
+`step-choose.webp`, `step-ar.webp`, `step-measure.webp` are locally optimised 512px clay illustrations for equipment selection, a phone/AR concept, and a measuring tape/floor plan. They were extracted from a newly generated contact sheet, not a UI screenshot. They explain the workflow and are not actual AR screenshots, product measurements or the dynamic footprint result.

@@ -12,7 +12,7 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Keep a single GlbUpload and existing ModelViewer. Preserve geometry, texture optimisation, proportions and uniform pinch scaling. Local files use WebXR/Quick Look, never blob URLs in native Scene Viewer.
 - Do not make live Hi3D requests or consume credits. Keep HI3D_MOCK_MODE=true; credentials server-only. Generation testing is retained at /tools/generation, away from the primary journey.
 - Keep legacy OBJEX_LIVE_ACCESS_TOKEN, x-objex headers, task storage keys and Blob paths compatible.
-- Git identity: Joan Yee <joanyee2003@gmail.com>. Phase 5 uses feature/ruang-ui-enhancement from latest main and preserves the earlier feature/ruang-ui-polish work. The user authorises a normal main merge and production deployment only after required checks pass; never force push or rewrite history. Preserve teammate branches.
+- Git identity: Joan Yee <joanyee2003@gmail.com>. Phase 6 reuses feature/ruang-ui-polish, safely advanced to latest main; preserve every teammate commit. The user authorises a normal main merge and production deployment only after required checks pass; never force push or rewrite history. Preserve teammate branches.
 - Preserve existing repository visibility and deployment infrastructure. Do not create duplicate repositories/projects or buy domains/plans.
 
 ## Boundaries and security
@@ -27,6 +27,8 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Actual dimensions come from users/sellers. Do not infer physical accuracy from a mesh or image. Future fit checks are indicative; AR scaling must be uniform.
 
 - Generated artwork must be labelled illustrative/conceptual, never a verified supplier photograph or matching GLB. Keep optimised images local and preserve asset provenance.
+
+- Phase 6 keeps equipment context in validated URLs and uses assets.ts for image/model availability; no care-model sample fallback. Keep decorative motion off 3D/AR containers and support reduced motion. Preserve plan/storage keys and the fit engine.
 
 ## Delivery checks
 Use npm and preserve package-lock.json. Run npm test, npm run lint, npm run typecheck, and npm run build after meaningful changes. Test provider contracts using injected fixtures, with no real Hi3D or Blob calls. Run the app and smoke-check the primary and contextual routes. Report actual results and limitations. Do not add tests that only mirror static placeholders. Keep README in sync with the implemented phase.

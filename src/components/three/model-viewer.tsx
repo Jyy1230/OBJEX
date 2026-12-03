@@ -224,7 +224,7 @@ function ViewerSession({ src, file, alt, sample = true, onModelError, retryToken
 
   return <section aria-label="Interactive 3D model viewer" className="space-y-4">
     <div className="relative overflow-hidden rounded-[20px] border border-border bg-[#EDEFE9]">
-      <div className="pointer-events-none absolute top-3 left-3 z-10"><Badge>{ready ? "Model ready" : phase === "error" ? "Model unavailable" : "Loading model"}</Badge></div>
+      <div className="pointer-events-none absolute top-3 left-3 z-10"><span key={phase} className={ready?"stage-ready":""}><Badge>{ready ? "Model ready" : phase === "error" ? "Model unavailable" : "Loading model"}</Badge></span></div>
       <div ref={host} data-testid="viewer-host" aria-busy={phase === "loading"} className={phase === "error" ? "invisible" : undefined} style={{height:"clamp(340px, 52svh, 560px)"}}/>
       {phase === "loading" && <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface/90 p-6"><span className="h-8 w-8 rounded-full border-2 border-border border-t-accent motion-safe:animate-spin" aria-hidden="true"/><p role="status" className="text-small text-muted">Loading 3D model…</p></div>}
       {phase === "error" && <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center"><p role="alert" className="max-w-md text-small text-error">{error}</p><Button onClick={onRetry}>Retry loading model</Button></div>}

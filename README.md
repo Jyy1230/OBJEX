@@ -57,3 +57,7 @@ Repository: https://github.com/Jyy1230/RUANG · Existing Vercel project: **ruang
 ## Phase 5 — clay visual identity
 
 The supplied three-screen reference guides a simpler Home layout, a caregiver-and-parent clay hero, four individual clay equipment illustrations, a prominent catalogue import action, and compact detail/viewer controls. See [Phase 5 verification and release notes](docs/PHASE_5.md). The artwork is conceptual and does not replace interactive GLB models or establish physical dimensions. All Phase 4 and 4.1 functionality is retained. The user has authorised merging the tested Phase 5 branch into main and deployment to the existing production domain.
+
+## Phase 6 — integrated planning and motion
+
+The hero and illustrated workflow cards now guide distinct planning actions. Equipment context follows import, preview, confirmed space checks and saved plans. Comparison uses compact thumbnails; the footprint diagram is generated from real inputs; My Plan has next-action and saved feedback. Lightweight CSS/IntersectionObserver motion respects reduced motion and never transforms the actual AR scene. See [Phase 6 notes](docs/PHASE_6.md). The bundled sample remains the licensed Sheen Chair; matching care-equipment models and verified same-category variants are not supplied.
