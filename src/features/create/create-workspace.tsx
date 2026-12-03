@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ImagePlus } from "lucide-react";
 import { Button, primaryActionClass } from "@/components/ui/button";
-import { GlbUpload } from "./glb-upload";
 import { IMAGE_TYPES, MAX_IMAGE_BYTES, type GenerationMode, type GenerationState, type TaskResult } from "@/lib/generation/types";
 
 type SavedTask = { handle: string; mode: GenerationMode };
@@ -107,7 +106,7 @@ export function CreateWorkspace({ liveAvailable }: { liveAvailable: boolean }) {
   }
 
   return <>
-    <div className="mb-8 max-w-xl"><p className="mb-4 text-caption font-semibold uppercase tracking-widest text-accent">01 / Imagine</p><h1 className="text-h1 font-bold sm:text-display">Start with an image.</h1><p className="mt-4 leading-relaxed text-muted">Upload a photo, sketch or product reference. Furniture is just the beginning.</p></div>
+    <div className="mb-8 max-w-xl"><p className="mb-4 text-caption font-semibold uppercase tracking-widest text-accent">Developer tools / Image generation</p><h1 className="text-h1 font-bold sm:text-display">Image-to-3D testing</h1><p className="mt-4 leading-relaxed text-muted">Preserved generation workflow for regression testing. Mock Mode is the default; live generation remains server-gated.</p></div>
     <div className="grid items-start gap-8 md:grid-cols-2">
       <section className="space-y-6" aria-label="Image generation settings">
         <fieldset disabled={inFlight || Boolean(task)} className="space-y-3"><legend className="mb-3 text-small font-semibold">Generation mode</legend>
@@ -133,7 +132,7 @@ export function CreateWorkspace({ liveAvailable }: { liveAvailable: boolean }) {
         </> : <div className="flex min-h-64 flex-col items-center justify-center gap-4 text-muted"><ImagePlus size={48} strokeWidth={1} aria-hidden="true" /><p className="text-small">Your reference image will appear here.</p></div>}
       </section>
     </div>
-    <GlbUpload />
+
   </>;
 }
 

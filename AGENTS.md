@@ -1,23 +1,19 @@
-# OBJEX development rules
+# RUANG development rules
 
 ## Authoritative scope
-The user's current request governs implementation. The supplied OBJEX Product & Design System document is product/design reference material, not permission to implement future phases. Phase 3 authorises image upload, a default mock generation workflow and a server-only Hi3D integration connected to the existing viewer. Preserve Phases 1 and 2.
+The current user request governs implementation. Phase 4 pivots the existing application into RUANG (wordmark `ruang.`, tagline “Make room for care.”), an AR home care readiness planner for Malaysian families and caregivers. The Phase 4 pasted request and supplied RUANG_Product_Brief.pdf are product/design references; they do not authorise paid calls or unrelated roadmap work. See docs/BRIEF_ALIGNMENT.md for the review. Preserve completed upload, generation and AR workflows.
 
 ## Requirements
-- Next.js App Router, TypeScript, Tailwind CSS, Lucide React and Google Model Viewer; Vercel is the intended deployment target.
-- Mobile-first responsive web UI, dark-first OBJEX design language.
-- A general object creation pipeline; furniture/interior design is the primary demo use case.
-- Keep the architecture simple and modular. Compose shared components instead of repeating UI.
-- No account system or database. A server-only operator token and private Blob submission guards protect future paid requests. Never fabricate integrations.
-- Phase 3: upload/validation, mock/live Hi3D task submission and polling, GLB link refresh, viewer/AR connection. No Space Fit, Comparison or other features.
-- Do not make live Hi3D generation requests or consume credits during development. Mock is the default; live must fail closed without every server gate.
-- GLB import uses the single GlbUpload component from Joeye, reusing ModelViewer. Validate self-contained GLB data; never substitute a sample for an imported file. Optimise textures only, preserving geometry and proportions; keep the original as a fallback.
-- Local file AR uses WebXR/Quick Look; never pass a blob URL to native Scene Viewer.
-- Repository Git identity: Joan Yee <joanyee2003@gmail.com> for future commits.
-- Deployment is not included unless requested.
-
-## Design
-Use src/styles/tokens.css for palette, typography, spacing, radii and semantic colors. Space Grotesk for headings, Inter for UI, optional IBM Plex Mono for data. Buttons have at least 48px targets, visible focus, descriptive labels and clear disabled states. Preserve safe areas and bottom-navigation clearance. Do not communicate status through color alone.
+- Continue Next.js App Router, TypeScript, Tailwind, Lucide and Google Model Viewer. No new application, accounts, payments, supplier APIs, automated scanning, collision detection or AI recommendations.
+- Mobile-first, 3 primary links: Home, Equipment, My Plan. Contextual import, preview, fit and comparison routes.
+- Use shared src/styles/tokens.css: Deep Teal #205D60, Seafoam #D5E7E3, Linen #F7F5EF, Ink #203B3D, Sand #D9C0A2, white surfaces, Inter, 48px controls, visible focus and safe areas.
+- Sample equipment is conceptual, with no invented verified dimensions, prices, availability or suppliers. The sample chair is a separate regression asset, never a substitute for uploaded equipment.
+- User-entered centimetre measurements drive an indicative rectangle footprint check. Never equate this to clinical safety, access assessment or calibrated AR. Clearance applies on each side; compare original and 90° rectangle orientations without modifying 3D geometry. Require user confirmation of physical equipment dimensions; unknown or legacy-unconfirmed sizes remain visual-only.
+- Keep a single GlbUpload and existing ModelViewer. Preserve geometry, texture optimisation, proportions and uniform pinch scaling. Local files use WebXR/Quick Look, never blob URLs in native Scene Viewer.
+- Do not make live Hi3D requests or consume credits. Keep HI3D_MOCK_MODE=true; credentials server-only. Generation testing is retained at /tools/generation, away from the primary journey.
+- Keep legacy OBJEX_LIVE_ACCESS_TOKEN, x-objex headers, task storage keys and Blob paths compatible.
+- Git identity: Joan Yee <joanyee2003@gmail.com>. Work on feature/ruang-rebrand; push for review but do not merge main or rewrite history. Preserve teammate branches.
+- Preserve existing repository visibility and deployment infrastructure. Do not create duplicate repositories/projects or buy domains/plans.
 
 ## Boundaries and security
 - App Router pages compose features; reusable UI lives in components; feature definitions live in features; shared utilities in lib.
@@ -31,7 +27,7 @@ Use src/styles/tokens.css for palette, typography, spacing, radii and semantic c
 - Actual dimensions come from users/sellers. Do not infer physical accuracy from a mesh or image. Future fit checks are indicative; AR scaling must be uniform.
 
 ## Delivery checks
-Use npm and preserve package-lock.json. Run npm test, npm run lint, npm run typecheck, and npm run build after meaningful changes. Test provider contracts using injected fixtures, with no real Hi3D or Blob calls. Run the app and smoke-check all five routes. Report actual results and limitations. Do not add tests that only mirror static placeholders. Keep README in sync with the implemented phase.
+Use npm and preserve package-lock.json. Run npm test, npm run lint, npm run typecheck, and npm run build after meaningful changes. Test provider contracts using injected fixtures, with no real Hi3D or Blob calls. Run the app and smoke-check the primary and contextual routes. Report actual results and limitations. Do not add tests that only mirror static placeholders. Keep README in sync with the implemented phase.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

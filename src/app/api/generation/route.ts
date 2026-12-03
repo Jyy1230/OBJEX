@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     const protocol = request.headers.get("x-forwarded-proto")?.split(",")[0].trim() ?? internalUrl.protocol.slice(0, -1);
     // Next may normalize request.url to 0.0.0.0 behind a proxy. The Host header
     // identifies the browser-facing origin; browsers cannot set it via fetch.
-    if (!origin || origin !== `${protocol}://${host}`) throw new GenerationError(403, "ORIGIN", "Submit from the OBJEX application on this same origin.");
+    if (!origin || origin !== `${protocol}://${host}`) throw new GenerationError(403, "ORIGIN", "Submit from the RUANG application on this same origin.");
     // Mode comes from a header so paid-access checks precede multipart parsing.
     const mode = request.headers.get("x-objex-mode");
     if (mode !== "mock" && mode !== "live") throw new GenerationError(400, "MODE", "Select Mock or Live Mode.");

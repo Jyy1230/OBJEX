@@ -1,5 +1,3 @@
-import type { Metadata } from "next";
-import { PlaceholderPage } from "@/features/workspace/placeholder-page";
-
-export const metadata: Metadata = { title: "Space Fit" };
-export default function Page() { return <PlaceholderPage page="space-fit" />; }
+import { SpaceCheck } from "@/features/planning/workspace";
+export const metadata = { title: "Check your space" };
+export default function Page() { return <SpaceCheck />; }

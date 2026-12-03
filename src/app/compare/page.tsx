@@ -1,5 +1,3 @@
-import type { Metadata } from "next";
-import { PlaceholderPage } from "@/features/workspace/placeholder-page";
-
-export const metadata: Metadata = { title: "Compare" };
-export default function Page() { return <PlaceholderPage page="compare" />; }
+import { Compare } from "@/features/planning/workspace";
+export const metadata = { title: "Compare equipment" };
+export default function Page() { return <Compare />; }

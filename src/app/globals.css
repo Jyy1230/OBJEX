@@ -2,7 +2,7 @@
 @import "../styles/tokens.css";
 
 body { margin: 0; background: var(--background); color: var(--foreground); font-family: "Inter", sans-serif; font-size: var(--text-body); }
-h1, h2, h3 { font-family: "Space Grotesk", sans-serif; }
+h1, h2, h3 { font-family: "Inter", sans-serif; }
 button, input, select { font: inherit; }
 a, button { -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
@@ -12,3 +12,10 @@ a, button { -webkit-tap-highlight-color: transparent; }
 /* Only actual WebXR session state reveals the surface-finding prompt. */
 .objex-ar-prompt { display: none; position: absolute; bottom: 24px; left: 20px; right: 20px; padding: 12px; border-radius: var(--radius-control); background: var(--background); color: var(--foreground); text-align: center; font-size: var(--text-small); }
 model-viewer[ar-status="session-started"] .objex-ar-prompt { display: block; }
+
+.eyebrow { color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 16px; }
+.panel { border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 24px; }
+.secondary { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--accent); border-radius: 12px; padding: 12px 20px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.field { display: block; width: 100%; min-height: 48px; margin-top: 8px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--background); }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 20px; height: 20px; flex-shrink: 0; }
+h1,h2,h3 { text-wrap: balance; } button, a, input, select { touch-action: manipulation; }
