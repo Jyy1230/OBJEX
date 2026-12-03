@@ -19,9 +19,9 @@ Open http://localhost:3000. Keep `HI3D_MOCK_MODE=true`. No credentials are neede
 - Warm Linen / Teal / Seafoam / Sand design system, Inter typography, `ruang.` identity, metadata and favicon.
 - Home → Equipment → Equipment details → import matching GLB / 3D & AR → Check your space → Compare → My Plan.
 - Four clearly labelled illustrative catalogue entries: hospital bed, wheelchair, walking frame, commode. No verified suppliers, prices, dimensions or availability. No matching equipment GLBs are bundled; importing is explicit.
-- Fit checks use manually entered centimetres. The equipment rectangle plus optional clearance on each side is compared with the available rectangle. Results: Footprint Fits, Needs Review, Does Not Fit. No automatic rotation, obstacles, doorways, care access or medical safety assessment.
-- Comparison shows user-entered dimensions and assessments. My Plan persists locally on this device and downloads a plain-text summary. Imported GLBs are not persisted.
-- The detailed pasted Phase 4 request guided this implementation. `RUANG_Product_Brief.pdf` was not attached and remains a design review dependency. Bundled home and equipment SVG illustrations are original project artwork, not supplier photography.
+- Fit checks use manually entered centimetres. The equipment rectangle plus optional clearance on each side is compared with the available rectangle. Compares both rectangle orientations, or retains an explicitly chosen orientation. Results: Footprint Fits, Needs Review, Does Not Fit; unconfirmed physical sizes remain unknown. No automatic 3D rotation, obstacle, doorway, care access or medical safety assessment. Drafts survive navigation.
+- Comparison shows user-entered dimensions and assessments. My Plan persists locally on this device and copies or downloads a plain-text summary with source/date, orientation and user-selected allowance. Imported GLBs are not persisted.
+- The detailed Phase 4 request and the subsequently supplied `RUANG_Product_Brief.pdf` guide this implementation. See [brief alignment review](docs/BRIEF_ALIGNMENT.md) for remaining asset/data gaps. Bundled home and equipment SVG illustrations are original project artwork, not supplier photography.
 
 ## Preserved technical workflows
 
