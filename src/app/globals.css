@@ -95,3 +95,32 @@ summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+/* Phase 7 measured planning and private printable report. */
+.comparison-table,.report-table { table-layout: fixed; border-collapse: collapse; overflow-wrap: anywhere; }
+.comparison-table th,.comparison-table td,.report-table th,.report-table td { border: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top; }
+.comparison-table th:first-child { width: 28%; }
+.report-table th { width: 35%; font-weight: 500; }
+.report-block { break-inside: avoid; }
+.preparation-report { max-width: 900px; margin-inline: auto; }
+.report-equipment { border-bottom: 1px solid var(--border); padding-bottom: 20px; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html,body { background: white !important; color: #203B3D; font-size: 10pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body > header,body > footer,body > a,nav,.report-actions { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+  .preparation-report { max-width: none; }
+  .preparation-report h1 { font-size: 20pt; }
+  .preparation-report h2 { font-size: 15pt; break-after: avoid; }
+  .preparation-report h3 { font-size: 12pt; break-after: avoid; }
+  .preparation-report .text-small { font-size: 9pt; }
+  .preparation-report .text-caption { font-size: 8pt; }
+  .report-table tr { break-inside: avoid; }
+  .report-table th,.report-table td { padding: 6px; }
+  .report-diagram svg { height: 200px !important; }
+  .report-block figure { break-inside: avoid; }
+  .preparation-report img { max-height: 80px; }
+  * { animation: none !important; transition: none !important; }
+}
+
+h1,h2,h3 { overflow-wrap: anywhere; }
+.report-block > div { min-width: 0; }

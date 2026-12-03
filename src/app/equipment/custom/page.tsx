@@ -1,0 +1,1 @@
+import{Suspense}from'react';import{CustomEquipmentPage}from'@/features/spatial/custom-equipment';export const metadata={title:'Custom equipment'};export default function Page(){return <Suspense fallback={<p role="status">Loading your equipment…</p>}><CustomEquipmentPage/></Suspense>;}

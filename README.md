@@ -48,7 +48,7 @@ npm run typecheck
 npm run build
 ```
 
-See [Phase 4 deployment and manual rebranding](docs/PHASE_4.md). Phase 4 is merged; Phase 4.1 review branch: `feature/ruang-ui-polish`; do not merge into main until reviewed. Git identity: Joan Yee <joanyee2003@gmail.com>.
+See [Phase 4 deployment and manual rebranding](docs/PHASE_4.md). Phase 4/4.1 review notes and branches are historical; current release instructions are in the Phase 7 notes. Git identity: Joan Yee <joanyee2003@gmail.com>.
 
 Phase 4.1 refreshes the mobile presentation, imagery and progressive disclosure while preserving fit, persistence, uploads and AR processing. See [UI polish review notes](docs/PHASE_4_1.md). Local generated artwork is conceptual, not verified product photography. Texture options are in Advanced Settings; model/AR technical details are expandable. Production supplied for this phase: https://ruang-homecare.vercel.app.
 
@@ -61,3 +61,9 @@ The supplied three-screen reference guides a simpler Home layout, a caregiver-an
 ## Phase 6 — integrated planning and motion
 
 The hero and illustrated workflow cards now guide distinct planning actions. Equipment context follows import, preview, confirmed space checks and saved plans. Comparison uses compact thumbnails; the footprint diagram is generated from real inputs; My Plan has next-action and saved feedback. Lightweight CSS/IntersectionObserver motion respects reduced motion and never transforms the actual AR scene. See [Phase 6 notes](docs/PHASE_6.md). The bundled sample remains the licensed Sheen Chair; matching care-equipment models and verified same-category variants are not supplied.
+
+## Phase 7 — home preparation planning
+
+Space Check now supports Basic Footprint Check or Advanced Space Planning with independent, user-reviewed left/right/front/rear allowances. Doorway Check compares confirmed transport width/configuration with a clear opening. Add custom equipment without a GLB; compare same-category options under shared criteria; track planning progress and optional steps in My Plan. View the private local A4 report and use Print / Save as PDF; existing copy/text export remains. See [Phase 7 calculations, migration, privacy and model-readiness notes](docs/PHASE_7.md).
+
+Existing saved plans are migrated in place under the unchanged storage key. Small reference thumbnails are optional; quota failures are reported. Planning results are not clinical safety, accessibility or delivery-route assessments. No new Hi3D models or paid calls are used.

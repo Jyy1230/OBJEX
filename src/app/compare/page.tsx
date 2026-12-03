@@ -1,3 +1,1 @@
-import { Compare } from "@/features/planning/workspace";
-export const metadata = { title: "Compare equipment" };
-export default function Page() { return <Compare />; }
+import{Suspense}from'react';import{Compare}from'@/features/planning/workspace';export const metadata={title:'Compare equipment'};export default function Page(){return <Suspense fallback={<p role="status">Loading comparison…</p>}><Compare/></Suspense>;}

@@ -1,0 +1,1 @@
+import{Suspense}from'react';import{DoorwayCheck}from'@/features/spatial/doorway';export const metadata={title:'Doorway Check'};export default function Page(){return <Suspense fallback={<p role="status">Loading doorway planning…</p>}><DoorwayCheck/></Suspense>;}

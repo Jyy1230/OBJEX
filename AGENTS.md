@@ -4,7 +4,7 @@
 The current user request governs implementation. Phase 4 pivots the existing application into RUANG (wordmark `ruang.`, tagline “Make room for care.”), an AR home care readiness planner for Malaysian families and caregivers. The Phase 4 pasted request and supplied RUANG_Product_Brief.pdf are product/design references; they do not authorise paid calls or unrelated roadmap work. See docs/BRIEF_ALIGNMENT.md for the review. Preserve completed upload, generation and AR workflows.
 
 ## Requirements
-- Continue Next.js App Router, TypeScript, Tailwind, Lucide and Google Model Viewer. No new application, accounts, payments, supplier APIs, automated scanning, collision detection or AI recommendations.
+- Continue Next.js App Router, TypeScript, Tailwind, Lucide and Google Model Viewer. No new application, accounts, payments, supplier APIs, automated scanning, collision detection or paid/LLM recommendations. Phase 7 permits transparent client-side spatial comparisons, independent user allowances, doorway width checks, custom equipment, readiness and local reports.
 - Mobile-first, 3 primary links: Home, Equipment, My Plan. Contextual import, preview, fit and comparison routes.
 - Use shared src/styles/tokens.css: Deep Teal #205D60, Seafoam #D5E7E3, Linen #F7F5EF, Ink #203B3D, Sand #D9C0A2, white surfaces, decorative Terracotta #BB7259 and Soft Peach #F1DDD2, Inter, 48px controls, visible focus and safe areas.
 - Sample equipment is conceptual, with no invented verified dimensions, prices, availability or suppliers. The sample chair is a separate regression asset, never a substitute for uploaded equipment.
@@ -12,7 +12,7 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Keep a single GlbUpload and existing ModelViewer. Preserve geometry, texture optimisation, proportions and uniform pinch scaling. Local files use WebXR/Quick Look, never blob URLs in native Scene Viewer.
 - Do not make live Hi3D requests or consume credits. Keep HI3D_MOCK_MODE=true; credentials server-only. Generation testing is retained at /tools/generation, away from the primary journey.
 - Keep legacy OBJEX_LIVE_ACCESS_TOKEN, x-objex headers, task storage keys and Blob paths compatible.
-- Git identity: Joan Yee <joanyee2003@gmail.com>. Phase 6 reuses feature/ruang-ui-polish, safely advanced to latest main; preserve every teammate commit. The user authorises a normal main merge and production deployment only after required checks pass; never force push or rewrite history. Preserve teammate branches.
+- Git identity: Joan Yee <joanyee2003@gmail.com>. Phase 7 uses feature/ruang-spatial-intelligence from main 6adcdcb; preserve every teammate commit. The user authorises a normal main merge and production deployment only after required checks pass; never force push or rewrite history. Preserve teammate branches.
 - Preserve existing repository visibility and deployment infrastructure. Do not create duplicate repositories/projects or buy domains/plans.
 
 ## Boundaries and security
@@ -28,7 +28,7 @@ The current user request governs implementation. Phase 4 pivots the existing app
 
 - Generated artwork must be labelled illustrative/conceptual, never a verified supplier photograph or matching GLB. Keep optimised images local and preserve asset provenance.
 
-- Phase 6 keeps equipment context in validated URLs and uses assets.ts for image/model availability; no care-model sample fallback. Keep decorative motion off 3D/AR containers and support reduced motion. Preserve plan/storage keys and the fit engine.
+- Phase 6 keeps equipment context in validated URLs and uses assets.ts for image/model availability; no care-model sample fallback. Keep decorative motion off 3D/AR containers and support reduced motion. Preserve plan/storage keys and the original fit engine. Phase 7 stores version 2 inside the same plan key, preserving legacy data and requiring explicit review of migrated allowances. Independent allowances are not medical standards; transport widths are never inferred.
 
 ## Delivery checks
 Use npm and preserve package-lock.json. Run npm test, npm run lint, npm run typecheck, and npm run build after meaningful changes. Test provider contracts using injected fixtures, with no real Hi3D or Blob calls. Run the app and smoke-check the primary and contextual routes. Report actual results and limitations. Do not add tests that only mirror static placeholders. Keep README in sync with the implemented phase.
