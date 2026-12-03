@@ -1,6 +1,6 @@
 # RUANG Phase 4.1 — mobile UI polish
 
-Continues from origin/main commit 22df485, which contains the reviewed Phase 4 merge. Work stays on feature/ruang-ui-polish; do not merge automatically. Existing origin remains Jyy1230/OBJEX; production supplied by the user is https://ruang-homecare.vercel.app. No repository, domain or Vercel project was created or renamed in this phase.
+Continues from origin/main commit 22df485, which contains the reviewed Phase 4 merge. Work stays on feature/ruang-ui-polish; do not merge automatically. The existing repository was externally renamed to Jyy1230/RUANG during this task; GitHub confirmed the redirect and the local origin now uses https://github.com/Jyy1230/RUANG.git. The existing Vercel project is now ruang, confirmed by its successful deployment check. Production supplied by the user is https://ruang-homecare.vercel.app. No repository, domain or Vercel project was created or renamed by this implementation.
 
 ## UI changes
 

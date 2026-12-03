@@ -1,5 +1,7 @@
 # RUANG deployment
 
+Current verified identity: https://github.com/Jyy1230/RUANG and the existing Vercel project **ruang**, production https://ruang-homecare.vercel.app. Renaming was completed externally before the Phase 4.1 push; the earlier Phase 4 manual instructions document the prior access limitation.
+
 Use the existing GitHub repository and Vercel project; preserve visibility, collaborators, branches, environment variables and deployment history. Current rename limitations and exact manual steps are documented in [Phase 4](PHASE_4.md). Do not create duplicates or merge the review branch into main before approval.
 
 The application is at the repository root. Use the Next.js framework preset, Node 24.x (22+ supported), `npm ci`, `npm run build`, and default Next.js output settings. Keep `HI3D_MOCK_MODE=true` for all deployment scopes. Never commit real environment files, keys, node_modules, .next or .vercel; the existing .gitignore excludes them.

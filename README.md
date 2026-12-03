@@ -51,3 +51,5 @@ npm run build
 See [Phase 4 deployment and manual rebranding](docs/PHASE_4.md). Phase 4 is merged; Phase 4.1 review branch: `feature/ruang-ui-polish`; do not merge into main until reviewed. Git identity: Joan Yee <joanyee2003@gmail.com>.
 
 Phase 4.1 refreshes the mobile presentation, imagery and progressive disclosure while preserving fit, persistence, uploads and AR processing. See [UI polish review notes](docs/PHASE_4_1.md). Local generated artwork is conceptual, not verified product photography. Texture options are in Advanced Settings; model/AR technical details are expandable. Production supplied for this phase: https://ruang-homecare.vercel.app.
+
+Repository: https://github.com/Jyy1230/RUANG · Existing Vercel project: **ruang**. The rename is verified; earlier Phase 4 manual rename notes are historical.
