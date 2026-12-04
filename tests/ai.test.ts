@@ -519,3 +519,42 @@ test("AI context minimisation excludes unrelated equipment and discovery notes/m
   assert.deepEqual(discovery?.selected, []);
   assert.deepEqual(discovery?.doorways, {});
 });
+
+test("live vision no-ambiguity sentinel replay converts observed millimetres without another provider call", () => {
+  const data = outputs["extract-specifications"].parse(specs);
+  const replay = normaliseSpecifications({
+    ...data,
+    width: { ...data.width, ambiguity: "None" },
+    depth: { ...data.depth, ambiguity: "None" },
+  });
+  assert.equal(replay.width.cm, 90);
+  assert.equal(replay.depth.cm, 200);
+  assert.equal(replay.height.cm, null);
+  assert.equal(replay.transportWidth.cm, null);
+  assert.equal(
+    normaliseSpecifications({
+      ...data,
+      width: { ...data.width, ambiguity: "Conflicting values" },
+    }).width.cm,
+    null,
+  );
+});
+
+test("pasted extraction rejects invented product identity, supplier and price strings", () => {
+  const data = outputs["extract-specifications"].parse({
+    ...specs,
+    brand: "Invented",
+    supplier: "Invented supplier",
+    purchase: "RM 999",
+    rental: "RM 50 per month",
+  });
+  const reviewed = normaliseSpecifications(
+    data,
+    "Equipment: Care bed; Overall width: 900 mm; Overall length: 2000 mm",
+  );
+  assert.equal(reviewed.name, "Care bed");
+  assert.equal(reviewed.brand, "");
+  assert.equal(reviewed.supplier, "");
+  assert.equal(reviewed.purchase, "");
+  assert.equal(reviewed.rental, "");
+});

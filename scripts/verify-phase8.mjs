@@ -75,7 +75,9 @@ const fixtures = JSON.parse(
     await panel.locator("summary").click();
     await panel
       .getByLabel("Supplier description or specification text")
-      .fill("Overall width: 900 mm; Overall length: 2000 mm");
+      .fill(
+        "Equipment: Care bed; Overall width: 900 mm; Overall length: 2000 mm",
+      );
     await panel.getByRole("checkbox").first().check();
     await panel
       .getByRole("button", { name: "Extract specifications", exact: true })
@@ -288,13 +290,11 @@ const fixtures = JSON.parse(
       });
     });
     await p.goto(base);
-    panel = p
-      .locator("details")
-      .filter({
-        has: p.getByText("Not sure where to start? Find equipment with AI", {
-          exact: true,
-        }),
-      });
+    panel = p.locator("details").filter({
+      has: p.getByText("Not sure where to start? Find equipment with AI", {
+        exact: true,
+      }),
+    });
     await panel.locator("summary").click();
     await panel
       .getByLabel("What are you preparing your home for?")

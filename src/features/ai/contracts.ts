@@ -207,7 +207,10 @@ export function normaliseQuantity(
     q.found &&
     q.value !== null &&
     q.unit !== null &&
-    !q.ambiguity &&
+    (!q.ambiguity.trim() ||
+      /^(?:none|no ambiguity|not ambiguous|n\/a|tiada|无|无歧义|没有歧义)\.?$/i.test(
+        q.ambiguity.trim(),
+      )) &&
     ["overall", "transport"].includes(q.kind) &&
     Boolean(q.evidence.trim());
   // Text evidence must be literal, and contain the original value. Images remain explicitly unverified.
@@ -239,6 +242,28 @@ export function normaliseSpecifications(
 ) {
   return {
     ...s,
+    ...(source
+      ? Object.fromEntries(
+          (
+            [
+              "name",
+              "brand",
+              "model",
+              "supplier",
+              "purchase",
+              "rental",
+            ] as const
+          ).map((key) => [
+            key,
+            source
+              .toLocaleLowerCase()
+              .replace(/\s+/g, " ")
+              .includes(s[key].toLocaleLowerCase().replace(/\s+/g, " "))
+              ? s[key]
+              : "",
+          ]),
+        )
+      : {}),
     width: normaliseQuantity(s.width, source),
     depth: normaliseQuantity(s.depth, source),
     height: normaliseQuantity(s.height, source),
@@ -256,7 +281,10 @@ export function publicPlan(plan: unknown, ids?: string[]) {
       return [id, parsed.success ? parsed.data : {}];
     }),
   );
-  const source: Record<string,unknown> = { ...(plan as Record<string, unknown>), measurements };
+  const source: Record<string, unknown> = {
+    ...(plan as Record<string, unknown>),
+    measurements,
+  };
   if (ids) {
     const set = new Set(ids);
     for (const key of [
