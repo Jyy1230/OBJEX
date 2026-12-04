@@ -1,0 +1,146 @@
+{
+  "discover-equipment": {
+    "recommendations": [
+      {
+        "equipmentId": "care-bed",
+        "reason": "Explore bedside planning with your care team.",
+        "considerations": [
+          "Measure external dimensions."
+        ]
+      }
+    ],
+    "confirm": [
+      "Confirm needs with care team."
+    ],
+    "questions": [
+      "Ask for actual transport width."
+    ]
+  },
+  "extract-specifications": {
+    "name": "Care bed",
+    "brand": "",
+    "model": "",
+    "category": "Hospital Beds",
+    "supplier": "",
+    "width": {
+      "found": true,
+      "value": 900,
+      "unit": "mm",
+      "original": "900 mm",
+      "evidence": "Overall width: 900 mm",
+      "kind": "overall",
+      "ambiguity": ""
+    },
+    "depth": {
+      "found": true,
+      "value": 2000,
+      "unit": "mm",
+      "original": "2000 mm",
+      "evidence": "Overall length: 2000 mm",
+      "kind": "overall",
+      "ambiguity": ""
+    },
+    "height": {
+      "found": false,
+      "value": null,
+      "unit": null,
+      "original": "",
+      "evidence": "",
+      "kind": "unknown",
+      "ambiguity": ""
+    },
+    "transportWidth": {
+      "found": false,
+      "value": null,
+      "unit": null,
+      "original": "",
+      "evidence": "",
+      "kind": "unknown",
+      "ambiguity": ""
+    },
+    "configuration": "unknown",
+    "purchase": "",
+    "rental": "",
+    "warnings": []
+  },
+  "analyse-room": {
+    "description": "A bedroom with a bedside cabinet.",
+    "observations": [
+      "A cabinet appears beside the bed."
+    ],
+    "concerns": [
+      "A route may be obstructed."
+    ],
+    "measure": [
+      "Measure the available floor area."
+    ],
+    "preparation": [
+      "Review movable furniture."
+    ],
+    "limitations": [
+      "An image cannot establish physical dimensions."
+    ]
+  },
+  "recommend-layout": {
+    "options": [
+      {
+        "orientation": "original",
+        "title": "Review original orientation",
+        "recommendation": "Review the selected allowances.",
+        "benefits": [
+          "Retains current orientation."
+        ],
+        "tradeoffs": [
+          "Allowances require review."
+        ],
+        "measure": [
+          "Confirm the available floor area."
+        ]
+      },
+      {
+        "orientation": "rotated",
+        "title": "Review rotated orientation",
+        "recommendation": "Compare the calculated orientation.",
+        "benefits": [],
+        "tradeoffs": [],
+        "measure": []
+      }
+    ],
+    "limitations": [
+      "This is not a detailed room plan."
+    ]
+  },
+  "spatial-advice": {
+    "headline": "Review your selected access allowances",
+    "findings": [
+      "The footprint fits but the selected allowances exceed available width."
+    ],
+    "nextSteps": [
+      "Measure additional available space."
+    ],
+    "verify": [
+      "Confirm actual transport dimensions."
+    ]
+  },
+  "summarise-report": {
+    "overview": "Review unresolved spatial requirements before ordering.",
+    "findings": [
+      "The selected allowances need review."
+    ],
+    "issues": [
+      "The doorway is narrower than the transport width."
+    ],
+    "steps": [
+      "Discuss the full route with the supplier."
+    ],
+    "supplierQuestions": [
+      "Confirm transportation configuration."
+    ],
+    "careTeamQuestions": [
+      "Discuss equipment suitability."
+    ],
+    "missing": [
+      "Confirm delivery arrangements."
+    ]
+  }
+}

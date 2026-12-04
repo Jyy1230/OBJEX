@@ -67,3 +67,13 @@ The hero and illustrated workflow cards now guide distinct planning actions. Equ
 Space Check now supports Basic Footprint Check or Advanced Space Planning with independent, user-reviewed left/right/front/rear allowances. Doorway Check compares confirmed transport width/configuration with a clear opening. Add custom equipment without a GLB; compare same-category options under shared criteria; track planning progress and optional steps in My Plan. View the private local A4 report and use Print / Save as PDF; existing copy/text export remains. See [Phase 7 calculations, migration, privacy and model-readiness notes](docs/PHASE_7.md).
 
 Existing saved plans are migrated in place under the unchanged storage key. Small reference thumbnails are optional; quota failures are reported. Planning results are not clinical safety, accessibility or delivery-route assessments. No new Hi3D models or paid calls are used.
+
+## Phase 8 — contextual AI assistance
+
+Six optional workflows use server-only Vercel AI Gateway: equipment discovery on Home/Equipment; reviewed specification extraction in custom equipment; room photo observations and layout alternatives in Space Check; planning explanations in Space Check/Doorway/Compare; and an explicitly saved preparation summary in My Plan/report. The manual journey, deterministic calculations, old local plans and 3D/AR pipeline remain available without AI.
+
+Install with `npm ci`. The default model for text and vision is `google/gemini-2.5-flash-lite`, configurable via `RUANG_AI_TEXT_MODEL` and `RUANG_AI_VISION_MODEL`. The existing Production `AI_GATEWAY_API_KEY` is used only server-side. Local/Preview environments without a key show an honest unavailable state. `RUANG_AI_ENABLED=false` disables AI. Builds/tests never make paid AI/Hi3D calls; routine provider tests use injection.
+
+Before explicit submission, users consent to sending the displayed inputs to an external AI service. Images are compressed locally, not saved by RUANG, and no source photos enter localStorage. AI summaries/confirmed observations use a separate local key and are saved only on request. AI extraction is not supplier verification; unit conversion is deterministic and measurements require review.
+
+See [Phase 8 setup, controls, models, verification and phone testing](docs/PHASE_8.md). Serverless in-memory abuse controls are best effort; the existing Gateway budget and optional kill switch remain important. No automatic requests/retries, new services, paid plans, provider keys or model fallbacks were added.
