@@ -84,7 +84,7 @@ export const outputs = {
         z.object({
           orientation: z.enum(["original", "rotated", "qualitative"]),
           title: line,
-          recommendation: line,
+          recommendation: z.string().max(450),
           benefits: list,
           tradeoffs: list,
           measure: list,

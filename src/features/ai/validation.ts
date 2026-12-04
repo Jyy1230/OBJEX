@@ -9,8 +9,10 @@ const guarantee =
   /medically safe|clinically suitable|guaranteed (?:to )?(?:fit|delivery)|(?:layout|room|plan|equipment)\s+(?:is|will be)\s+(?:safe|ready|accessible)\b|safe to use|certified accessible|clinically verified|medically (?:required|necessary) (?:clearance|allowance)/i;
 const structural =
   /\b(?:widen|enlarge|demolish|rebuild)\b.{0,35}\b(?:doorway|door|wall|opening)\b|\bremove\s+(?:(?:the|a|an|existing|internal|partition|load-bearing)\s+){0,3}(?:door(?:way)?|wall)\b|\b(?:doorway|wall)\b.{0,25}\b(?:widen|demolish|rebuild)\b|\bstructural(?:ly)?\s+(?:modif\w*|alter\w*)\b/i;
+const rotationTransport =
+  /\b(?:rotat\w*|orientation)\b.{0,180}\b(?:door(?:way)?|transport)\b|\b(?:doorway|transport)\b.{0,180}\b(?:rotat\w*|orientation)\b/i;
 const nonVisualFit =
-  /\b(?:does not fit|do not fit|will fit|fits within|too narrow|insufficient (?:space|width)|required (?:clearances?|space)|necessary clearances?|essential caregiver access|increased depth requirement|requires more room depth|(?:requires|needs) more (?:depth than width|width than depth)|(?:more|less) (?:width|depth)|(?:narrower|wider|deeper|shallower) than|(?:footprint|equipment) fits|(?:sufficient|adequate|ample) (?:movement|turning|manoeuvring|maneuvering) clearance|(?:sufficient|adequate|ample) (?:clearance|space)|(?:width|depth).{0,20}(?:greater|less|more|smaller|larger)|(?:increas|decreas|reduc)\w*.{0,15}(?:width|depth|clearance)|can (?:be )?(?:folded|disassembled)|(?:fold|disassembl)\w* (?:the |your )?equipment|(?:rotation|rotating|rotate|orientation).{0,35}(?:resolve|fix|solve).{0,20}doorway)\b/i;
+  /\b(?:does not fit|do not fit|will fit|fits within|too narrow|insufficient (?:space|width)|required (?:clearances?|space)|necessary clearances?|essential caregiver access|increased depth requirement|requires more room depth|(?:requires|needs) more (?:depth than width|width than depth)|(?:more|less) (?:width|depth)|(?:narrower|wider|deeper|shallower) than|exceeds?|(?:footprint|equipment) fits|(?:sufficient|adequate|ample) (?:movement|turning|manoeuvring|maneuvering) clearance|(?:sufficient|adequate|ample) (?:clearance|space)|(?:width|depth).{0,20}(?:greater|less|more|smaller|larger)|(?:increas|decreas|reduc)\w*.{0,15}(?:width|depth|clearance)|can (?:be )?(?:folded|disassembled)|(?:fold|disassembl)\w* (?:the |your )?equipment|(?:rotation|rotating|rotate|orientation).{0,35}(?:resolve|fix|solve).{0,20}doorway)\b/i;
 function strings(value: unknown): string[] {
   if (typeof value === "string") return [value];
   if (Array.isArray(value)) return value.flatMap(strings);
@@ -64,27 +66,49 @@ export function validateAIOutput<K extends AIAction>(
       if (
         !parsed.success ||
         !safeLayoutText(parsed.data.title, parsed.data.orientation) ||
-        !safeLayoutText(parsed.data.recommendation, parsed.data.orientation) ||
-        nonVisualFit.test(parsed.data.recommendation) ||
         nonVisualFit.test(parsed.data.title) ||
+        rotationTransport.test(parsed.data.title) ||
         options.some((o) => o.orientation === parsed.data.orientation)
       ) {
         omitted = true;
         continue;
       }
       const option = parsed.data;
+      if (
+        !safeLayoutText(option.recommendation, option.orientation) ||
+        nonVisualFit.test(option.recommendation) ||
+        rotationTransport.test(option.recommendation)
+      ) {
+        option.recommendation = "";
+        omitted = true;
+      }
       for (const key of ["benefits", "tradeoffs", "measure"] as const) {
         const safe = option[key].filter(
-          (s) => safeLayoutText(s, option.orientation) && !nonVisualFit.test(s),
+          (s) =>
+            safeLayoutText(s, option.orientation) &&
+            !nonVisualFit.test(s) &&
+            !rotationTransport.test(s),
         );
         if (safe.length !== option[key].length) omitted = true;
         option[key] = safe;
+      }
+      if (
+        !option.recommendation &&
+        ![...option.benefits, ...option.tradeoffs, ...option.measure].some(
+          (s) => s.trim(),
+        )
+      ) {
+        omitted = true;
+        continue;
       }
       options.push(option);
     }
     if (!options.length) throw new AIValidationError("output");
     const limitations = envelope.data.limitations.filter(
-      (s) => safeLayoutText(s, "qualitative") && !nonVisualFit.test(s),
+      (s) =>
+        safeLayoutText(s, "qualitative") &&
+        !nonVisualFit.test(s) &&
+        !rotationTransport.test(s),
     );
     if (omitted || limitations.length !== envelope.data.limitations.length) {
       limitations.splice(4);
@@ -108,6 +132,7 @@ export function validateAIOutput<K extends AIAction>(
         "rotated",
       ) &&
       !nonVisualFit.test(text) &&
+      !rotationTransport.test(text) &&
       !/\b(?:missing|unknown|unconfirmed|not (?:provided|recorded|confirmed)|not applicable)\b/i.test(
         text,
       );

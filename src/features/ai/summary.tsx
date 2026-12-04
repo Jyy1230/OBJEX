@@ -173,8 +173,12 @@ export function AISummary({
 function SummarySections({ data }: { data: AIResults["summarise-report"] }) {
   return (
     <>
-      <h3 className="text-small font-semibold">Preparation overview</h3>
-      <p className="text-small">{data.overview}</p>
+      {data.overview && (
+        <>
+          <h3 className="text-small font-semibold">Preparation overview</h3>
+          <p className="text-small">{data.overview}</p>
+        </>
+      )}
       <div className="summary-insights">
         {[
           { title: "Key findings", items: data.findings, Icon: Lightbulb },

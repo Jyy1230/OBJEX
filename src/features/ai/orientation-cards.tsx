@@ -56,7 +56,9 @@ export function OrientationCards({
                   : "Qualitative only"}
             </p>
             {r && <SpatialDiagram m={measurement} r={r} id={category} />}
-            <p className="mt-2 text-small">{o.recommendation}</p>
+            {o.recommendation && (
+              <p className="mt-2 text-small">{o.recommendation}</p>
+            )}
             {r ? (
               <div className="safety-note !block my-3 space-y-1 text-small">
                 <p>

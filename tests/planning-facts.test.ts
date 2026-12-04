@@ -170,3 +170,27 @@ test("bounded SDK JSON recovery applies the same validation without a second req
     }),
   );
 });
+
+test("captured production rotation-as-doorway suggestion is omitted without discarding the valid orientation", () => {
+  const r = validateAIOutput("recommend-layout", {
+    options: [
+      {
+        orientation: "rotated",
+        title: "Everyday wheelchair rotated 90 degrees",
+        recommendation:
+          "Rotating the wheelchair may allow it to fit through the doorway, but review is needed.",
+        benefits: ["Can offer different spatial dynamics within the room."],
+        tradeoffs: [
+          "The wheelchair's transport width when rotated must be confirmed to fit the doorway.",
+        ],
+        measure: [],
+      },
+    ],
+    limitations: [],
+  });
+  assert.equal(r.options.length, 1);
+  assert.equal(r.options[0].recommendation, "");
+  assert.deepEqual(r.options[0].tradeoffs, []);
+  assert.equal(r.options[0].benefits.length, 1);
+  assert.match(r.limitations.join(" "), /omitted/);
+});
