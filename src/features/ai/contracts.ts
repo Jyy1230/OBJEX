@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { discoveryCategories } from "./discovery-intent";
 export const actions = [
   "discover-equipment",
   "extract-specifications",
@@ -190,6 +191,12 @@ export const requestSchema = z
     image: z.string().max(1_400_000).optional(),
     room: z.enum(["Bedroom", "Living room", "Bathroom", "Other"]).optional(),
     equipmentId: id.optional(),
+    discovery: z.object({
+      categories: z.array(z.enum(discoveryCategories)).max(5),
+      activity: z.string().max(500),
+      terms: z.enum(["Not decided", "Rent", "Purchase"]),
+      budget: z.number().finite().min(0).max(1000000).optional(),
+    }).strict().optional(),
     plan: planSchema.optional(),
     measurements: measurementsSchema.optional(),
     comparisonIds: z.array(id).max(2).optional(),
