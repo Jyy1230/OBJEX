@@ -426,3 +426,120 @@ h1,h2,h3 { overflow-wrap: anywhere; }
  .catalogue-actions { grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px; }
  .hero-actions > a:first-child,.hero-actions > .hero-resume { flex:1 1 0;width:auto; }
 }
+
+/* Phase 10.2: guided spatial planning, scoped away from the viewer/catalogue. */
+.field-control { display:contents; }
+.unit-input { position:relative;display:block;margin-top:8px; }
+.unit-input > .field { margin-top:0;padding-right:42px; }
+.input-unit { position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted);pointer-events:none; }
+@media screen {
+ .journey.journey-compact { margin-bottom:18px; }
+ .journey-compact svg { display:none; }
+ .journey-compact a { min-height:44px;flex-direction:row;font-size:12px; }
+ .planning-workflow { max-width:720px;margin-inline:auto;padding-block:8px 24px;font-size:15px;line-height:1.5; }
+ .workflow-topline { display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;font-weight:600;margin-bottom:16px; }
+ .workflow-back { display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;border-radius:12px;background:var(--soft-sand); }
+ .space-step-progress ol { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-block:0 28px; }
+ .space-step-progress li { position:relative;min-width:0; }
+ .space-step-progress li:not(:last-child)::after { content:'';position:absolute;top:10px;left:50%;width:100%;height:1px;background:var(--border);z-index:0; }
+ .space-step-progress button { position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;min-height:52px;font-size:12px; }
+ .space-step-progress [aria-current=step] { font-weight:600; }
+ .step-dot { width:21px;height:21px;border-radius:50%;background:var(--background);border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;color:white; }
+ .step-dot.step-complete,.step-dot.step-current { background:var(--accent);border-color:var(--accent); }
+ .workflow-heading { font-size:30px;margin-bottom:8px; }
+ .workflow-heading:focus { outline:none; }
+ .workflow-limitation { font-size:13px;color:var(--muted);margin-bottom:24px; }
+ .workflow-description { color:var(--muted);font-size:15px;margin:8px 0 20px; }
+ .workflow-step { display:flex;flex-direction:column;gap:20px;min-width:0; }
+ .workflow-equipment { display:flex;align-items:center;gap:12px;background:var(--seafoam);padding:14px;border-radius:16px;margin-block:4px 8px; }
+ .workflow-equipment > div:not(:first-child) { flex:1;min-width:0; }
+ .workflow-equipment > .text-action { flex:none;white-space:nowrap;font-size:13px; }
+ .workflow-fields { background:white;border-radius:18px;padding:20px;display:grid;gap:18px;min-width:0; }
+ .workflow-fields > label:has(.unit-input) { display:grid;grid-template-columns:minmax(76px,1fr) minmax(0,1.1fr);align-items:center;gap:16px; }
+ .workflow-fields > label:has(.unit-input) .unit-input { margin-top:0; }
+ .workflow-confirm { display:flex!important;align-items:flex-start!important;gap:12px;min-height:44px;font-size:14px;line-height:1.5; }
+ .workflow-confirm input { margin-top:2px; }
+ .workflow-primary { width:100%;min-height:50px;border-radius:13px;font-size:15px;margin-top:8px; }
+ .planning-workflow .secondary { min-height:48px;border-radius:13px;font-size:14px; }
+ .planning-workflow .field { font-size:16px;min-height:48px;background:white; }
+ .equipment-size-guide { position:relative;max-width:360px;align-self:center;width:100%;margin:auto; }
+ .measurement-equipment-art { width:100%;height:220px;background:transparent;border-radius:16px; }
+ .measurement-equipment-art img { object-fit:contain;clip-path:inset(0 round 16px); }
+ .equipment-size-guide > svg { position:absolute;inset:0;width:100%;height:220px;pointer-events:none; }
+ .equipment-size-guide figcaption,.room-size-guide figcaption,.access-direction-guide figcaption,.door-measure-guide figcaption { text-align:center;font-size:12px;color:var(--muted);margin-top:8px; }
+ .equipment-size-guide .measurement-equipment-art { padding:20px 40px; }
+ .equipment-size-guide .measurement-equipment-art img { inset:24px 42px!important;width:calc(100% - 84px)!important;height:calc(100% - 48px)!important; }
+ .room-size-guide svg { width:100%;max-height:260px; }
+ .workflow-segment { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--border);border-radius:13px;padding:3px;gap:4px; }
+ .workflow-segment label { text-align:center;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;cursor:pointer;font-weight:600; }
+ .workflow-segment [data-selected=true] { background:var(--accent);color:white; }
+ .workflow-segment label:has(:focus-visible) { outline:2px solid var(--accent);outline-offset:3px; }
+ .access-direction-guide { display:grid;grid-template-columns:1fr 140px 1fr;grid-template-areas:'. rear .' 'left art right' '. front .' 'caption caption caption';align-items:center;gap:6px;text-align:center;font-size:14px; }
+ .access-direction-guide > svg { grid-area:art;max-height:150px; }
+ .access-rear { grid-area:rear; }.access-left{grid-area:left}.access-right{grid-area:right}.access-front{grid-area:front}.access-direction-guide figcaption{grid-area:caption}
+ .allowance-table { background:white;padding:16px;border-radius:18px;display:grid;gap:16px; }
+ .allowance-table-head,.allowance-row { display:grid;grid-template-columns:48px minmax(76px,.8fr) minmax(0,1.3fr);gap:10px;align-items:center;min-width:0; }
+ .allowance-table-head { font-size:12px;color:var(--muted); }
+ .allowance-row .field,.allowance-row .unit-input { margin-top:0; }
+ .allowance-row select { font-size:14px; }
+ .workflow-orientation { font-weight:600; }
+ .workflow-status-group { padding:18px;border-radius:16px;background:var(--seafoam);display:flex;flex-direction:column;gap:10px; }
+ .workflow-status-group > p { font-size:18px; }
+ .planning-workflow figure > svg.my-4 { height:300px;max-width:100%; }
+ .workflow-secondary-actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px; }
+ .result-required { display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px;background:white;border-radius:16px; }
+ .result-required strong { font-size:24px; }
+ .shortfall-label,.surplus-label { border-radius:10px;padding:8px 10px;font-size:14px;background:#F4E2D7;color:#8F3F26;max-width:45%; }
+ .surplus-label { background:var(--seafoam);color:var(--accent); }
+ .result-extents { display:grid;grid-template-columns:1fr 1fr;gap:16px; }
+ .result-extents > div { border-bottom:1px solid var(--border);padding:8px 0; }
+ .result-extents dt { font-size:13px;color:var(--muted); }.result-extents dd{font-size:22px;font-weight:600}
+ .measurement-bars { display:grid;gap:16px;margin:16px 0; }
+ .measurement-bars > div { display:grid;grid-template-columns:minmax(74px,1fr) minmax(0,1.3fr) auto;align-items:center;gap:12px;font-size:13px; }
+ .measurement-bars dd { font-weight:600;font-variant-numeric:tabular-nums; }
+ .measurement-bar { display:block;height:14px;background:#E6EBE5;border-radius:4px;overflow:hidden; }
+ .measurement-bar i { display:block;height:100%;background:#67918C;border-radius:4px; }.measurement-bar.required-bar i{background:#B96F54}
+ .door-measure-guide svg { display:block;width:100%;height:200px; }.doorway-width-result{padding:20px;border-radius:18px}
+ .summary-positive{background:#E8EFDD}.summary-attention{background:#F4E2D7}.summary-neutral{background:var(--seafoam)}
+ .planning-result-summary { display:grid;gap:18px;margin-bottom:28px; }
+ .summary-result-card { display:grid;grid-template-columns:100px minmax(0,1fr);gap:16px;padding:18px;border-radius:18px;align-items:center; }
+ .summary-result-card h2 { display:flex;gap:6px;align-items:flex-start;font-size:17px;font-weight:600;line-height:1.4; }
+ .summary-result-card h2 svg{flex:none;margin-top:2px}.summary-result-card p{font-size:13px;margin-top:6px}
+ .summary-result-card .secondary { padding:8px 12px;margin-top:12px;min-height:44px; }
+ .summary-visual { width:100px;min-height:100px;align-self:center; }
+ .summary-visual figure > svg.my-4 { width:100%;height:100px;margin:0; }.summary-visual figcaption{display:none}.summary-visual .door-measure-guide svg{height:100px}
+ .workflow-details { border-block:1px solid var(--border);padding-block:4px;margin-block:16px; }
+ .workflow-details > summary { min-height:48px;display:flex;align-items:center;cursor:pointer;font-size:14px;font-weight:600; }
+ .workflow-details ul { display:grid;gap:8px;font-size:14px;margin-block:12px; }
+ .guided-planning-ai { background:var(--seafoam);padding:22px;border-radius:18px;margin-block:24px; }
+ .ai-consent-section { margin-top:16px; }.ai-consent-section .privacy-consent{border:0;padding-top:0}
+ .ai-review-label { display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:20px; }
+ .ai-key-insight { padding:18px;background:white;border-radius:14px;font-size:18px;font-weight:600;line-height:1.45;margin-bottom:20px; }
+ .calculated-comparison { background:white;padding:16px;border-radius:14px; }
+ .ai-action-suggestions { display:grid;gap:14px;margin-block:20px; }.ai-action-suggestions > div{display:flex;gap:12px;align-items:flex-start;font-size:14px}.ai-action-suggestions span{display:flex;align-items:center;justify-content:center;flex:none;background:white;color:var(--accent);border-radius:50%;width:24px;height:24px;font-weight:600}
+ .ai-context-actions { display:grid;gap:14px; }.summary-action-link{display:flex;align-items:center;gap:12px;background:white;padding:12px;border-radius:14px;font-size:15px;font-weight:600}.summary-action-link > span:not(.context-door-icon){flex:1}.context-door-icon{width:64px;text-align:center;font-size:32px;color:var(--accent)}
+ .guided-layouts { display:grid;gap:18px; }.room-criteria{padding:14px 18px;border-radius:14px;background:var(--seafoam);font-weight:600}
+ .guided-layouts .orientation-option{padding:22px;background:white;border:1px solid var(--border);border-radius:18px}.guided-layouts .orientation-option .safety-note{background:var(--background)}
+ .guided-layouts .orientation-option > button{width:100%;margin-top:12px}.guided-layouts .orientation-option figure svg{height:280px}
+ .ai-skeleton { display:grid;gap:10px;margin-block:20px; }.ai-skeleton>span{height:18px;border-radius:6px;background:white}.ai-skeleton>span:nth-child(2){width:75%}
+}
+@media screen and (max-width:374px){
+ .planning-workflow{font-size:14px}.workflow-fields,.guided-planning-ai{padding:16px}.summary-result-card{padding:16px;grid-template-columns:72px minmax(0,1fr);gap:12px}.summary-visual{width:72px;min-height:72px}
+ .access-direction-guide{grid-template-columns:1fr 112px 1fr;font-size:13px}.allowance-table-head{display:none}.allowance-row{grid-template-columns:56px minmax(0,1fr);gap:8px 12px}.allowance-row>label:last-child{grid-column:2}.allowance-table{padding:16px}.workflow-secondary-actions{grid-template-columns:1fr}
+ .measurement-bars>div{grid-template-columns:70px minmax(0,1fr) auto;gap:8px;font-size:12px}.result-required{align-items:flex-start;flex-direction:column}.shortfall-label,.surplus-label{max-width:none}
+}
+@media screen and (min-width:768px){.planning-workflow{padding:12px 24px 40px}.workflow-fields{padding:24px}.equipment-size-guide{max-width:420px}.workflow-primary{max-width:none}}
+@media(prefers-reduced-motion:no-preference){.workflow-step{animation:ruang-feedback 180ms ease-out}.step-dot,.measurement-bar i{transition:background-color 180ms,width 180ms}.ai-skeleton>span{animation:ruang-feedback 900ms ease-in-out alternate infinite}}
+@media screen {
+ .planning-workflow { padding-inline:4px; }
+ .spatial-legend { display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-bottom:8px; }
+}
+@media screen and (max-width:429px){.allowance-table-head{display:none}.allowance-row{grid-template-columns:56px minmax(0,1fr);gap:8px 12px}.allowance-row>label:last-child{grid-column:1/-1}}
+@media screen and (min-width:768px){.planning-workflow{padding-inline:24px}}
+@media screen and (min-width:375px){
+ .allowance-table-head,.allowance-row{grid-template-columns:40px 68px minmax(0,1fr);gap:8px}
+ .allowance-table-head{display:grid}.allowance-row>label:last-child{grid-column:auto}
+ .allowance-row .input-unit{display:none}.allowance-row .unit-input>.field{padding-inline:8px}.allowance-row select{padding-inline:6px}
+}
+@media screen {.summary-visual{height:100px}.summary-visual .spatial-legend{display:none}}
+@media screen and (max-width:374px){.summary-visual{height:72px}}

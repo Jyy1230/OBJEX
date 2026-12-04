@@ -27,6 +27,8 @@ export function Field({
   type = "number",
   required = false,
   maxLength = 300,
+  unit,
+  displayLabel,
 }: {
   label: string;
   value?: string | number;
@@ -34,21 +36,30 @@ export function Field({
   type?: string;
   required?: boolean;
   maxLength?: number;
+  unit?: string;
+  displayLabel?: string;
 }) {
   return (
     <label className="block min-w-0 text-small font-medium">
-      {label}
-      <input
-        aria-label={label}
-        className="field"
-        type={type}
-        inputMode={type === "number" ? "decimal" : undefined}
-        step={type === "number" ? "any" : undefined}
-        value={value ?? ""}
-        onChange={(e) => onChange(e.target.value)}
-        required={required}
-        maxLength={maxLength}
-      />
+      {displayLabel ?? label}
+      <span className={unit ? "unit-input" : "field-control"}>
+        <input
+          aria-label={label}
+          className="field"
+          type={type}
+          inputMode={type === "number" ? "decimal" : undefined}
+          step={type === "number" ? "any" : undefined}
+          value={value ?? ""}
+          onChange={(e) => onChange(e.target.value)}
+          required={required}
+          maxLength={maxLength}
+        />
+        {unit && (
+          <span className="input-unit" aria-hidden="true">
+            {unit}
+          </span>
+        )}
+      </span>
     </label>
   );
 }

@@ -80,6 +80,17 @@ export function OrientationCards({
                 <p>
                   Required: {r.requiredWidth} × {r.requiredDepth} cm
                 </p>
+                {(r.unusedWidth < 0 || r.unusedDepth < 0) && (
+                  <p className="font-semibold text-error">
+                    {r.unusedWidth < 0
+                      ? `${Number((-r.unusedWidth).toFixed(2))} cm width shortfall`
+                      : ""}
+                    {r.unusedWidth < 0 && r.unusedDepth < 0 ? " · " : ""}
+                    {r.unusedDepth < 0
+                      ? `${Number((-r.unusedDepth).toFixed(2))} cm depth shortfall`
+                      : ""}
+                  </p>
+                )}
                 <p>
                   Unused total width: {r.unusedWidth} cm · Unused total depth:{" "}
                   {r.unusedDepth} cm

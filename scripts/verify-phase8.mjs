@@ -123,13 +123,16 @@ const fixtures = JSON.parse(
     await p
       .getByRole("link", { name: "Check your space", exact: true })
       .click();
+    await p.getByRole("button", { name: "Continue to room size" }).click();
     await p
-      .getByText("Access allowances & orientation", { exact: true })
-      .click();
-    await p.getByLabel("Advanced Space Planning", { exact: true }).check();
+      .getByLabel("Available floor width (cm)", { exact: true })
+      .fill("180");
+    await p
+      .getByLabel("Available floor depth (cm)", { exact: true })
+      .fill("280");
+    await p.getByRole("button", { name: "Continue to access space" }).click();
+    await p.getByText("Advanced", { exact: true }).click();
     for (const [label, value] of [
-      ["Available floor width (cm)", "180"],
-      ["Available floor depth (cm)", "280"],
       ["Left allowance (cm)", "60"],
       ["Right allowance (cm)", "60"],
       ["Front allowance (cm)", "20"],
@@ -144,10 +147,11 @@ const fixtures = JSON.parse(
       .filter({ has: p.locator('option[value="auto"]') })
       .first()
       .selectOption("original");
-    await p.getByRole("button", { name: "Save to My Plan" }).click();
-    panel = p
-      .locator("details")
-      .filter({ has: p.getByText("Understand your room", { exact: true }) });
+    await p.getByRole("button", { name: "Check fit & save" }).click();
+    await p.goto(base + "/space-fit?equipment=" + id + "&step=room");
+    panel = p.locator("details").filter({
+      has: p.getByText("Understand your room with AI", { exact: true }),
+    });
     await panel.locator(":scope > summary").click();
     await panel.getByLabel("Room photo", { exact: true }).setInputFiles({
       name: "room.jpg",
@@ -171,23 +175,30 @@ const fixtures = JSON.parse(
     const stored = await p.evaluate(() => localStorage.getItem("ruang:ai:v1"));
     assert.ok(stored.includes("I confirmed a cabinet"));
     assert.ok(!stored.includes("base64"));
-    panel = p
-      .locator("details")
-      .filter({ has: p.getByText("AI Planning Insights", { exact: true }) });
-    await panel.locator(":scope > summary").click();
-    await panel.getByText("Calculated planning facts", { exact: true }).click();
-    await panel.getByText("210 × 240 cm", { exact: true }).first().waitFor();
+    await p.goto(
+      base + "/space-fit?equipment=" + id + "&step=results&view=summary",
+    );
+    panel = p.getByRole("region", {
+      name: "AI planning insights",
+      exact: true,
+    });
     await panel.getByRole("checkbox").check();
-    await panel.getByRole("button", { name: "Get AI insights" }).click();
+    await panel.getByRole("button", { name: "Explain results" }).click();
     await panel
       .getByRole("heading", { name: "Review your selected access allowances" })
       .waitFor();
+    await panel
+      .getByText("Calculated facts & sources", { exact: true })
+      .click();
+    await panel.getByText("210 × 240 cm", { exact: true }).first().waitFor();
+
     const before = await p.evaluate(() =>
       localStorage.getItem("ruang:plan:v1"),
     );
     await panel
-      .getByRole("button", { name: "Suggest layout alternatives" })
+      .getByRole("button", { name: "Explore layout alternatives" })
       .click();
+    panel = p.getByRole("region", { name: "Compare layouts", exact: true });
     await panel
       .getByRole("heading", { name: "Review rotated orientation" })
       .waitFor();

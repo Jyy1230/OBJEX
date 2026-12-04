@@ -101,3 +101,7 @@ PNG bookmark icons (192/512px), the Apple icon (180px), the Next.js icon copy an
 The latest visual pass adds warm section framing, full-bleed square equipment images, concise equipment/import screens and compact measurement/result disclosures. It preserves the existing journey, saved data, six AI workflows and model/AR processing. See [scope and regression checks](docs/VISUAL_REFINEMENT.md). `scripts/verify-visual-refinement.mjs` checks responsive image bounds and real navigation/save behaviour with a clean synthetic plan and no live AI requests.
 
 The landing hero and How it works backgrounds extend to both mobile viewport edges with 24px inner padding and 40px vertical padding. Their inner illustrations/cards remain rounded. Catalogue import/custom actions stay below the grid as equal-sized primary/outlined buttons, and Resume plan uses the same outlined secondary treatment. Routes and data handling are unchanged.
+
+## Phase 10.2 — Guided space planning
+
+Space Check now uses Equipment → Room → Access → Results with persistent per-equipment drafts, followed by an independent doorway check and saved results summary. AI consent/insights and stacked layout comparisons remain optional, with all numerical facts owned by the original engine. See [workflow, boundaries and verification](docs/PHASE_10_2.md). No model-processing or paid-provider changes were made.

@@ -18,7 +18,10 @@ export function RoomAnalysis({ id }: { id: string }) {
     >("Bedroom"),
     [consent, setConsent] = useState(false);
   return (
-    <AIPanel title="Understand your room">
+    <AIPanel
+      title="Understand your room with AI"
+      subtitle="Optional photo analysis"
+    >
       <p className="text-small text-muted">
         Optional photo observations. No room scanning or physical measurements
         are inferred.

@@ -6,10 +6,12 @@ export function AIPanel({
   title,
   children,
   entry = false,
+  subtitle,
 }: {
   title: string;
   children: React.ReactNode;
   entry?: boolean;
+  subtitle?: string;
 }) {
   return (
     <details
@@ -19,6 +21,11 @@ export function AIPanel({
         <Sparkles aria-hidden size={18} />
         <span className="min-w-0 flex-1">
           <span>{title}</span>
+          {subtitle && (
+            <span className="mt-1 block text-caption font-normal text-muted">
+              {subtitle}
+            </span>
+          )}
         </span>
         <ChevronDown size={18} className="ai-chevron" aria-hidden="true" />
       </summary>
@@ -29,7 +36,9 @@ export function AIPanel({
 export function Privacy({
   checked,
   onChange,
+  concise = false,
 }: {
+  concise?: boolean;
   checked: boolean;
   onChange: (v: boolean) => void;
 }) {
@@ -40,9 +49,16 @@ export function Privacy({
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />
-      I agree to send these inputs to an external AI service via Vercel AI
-      Gateway. Avoid people, names, private documents and medical records.
-      Photos are not saved by RUANG. Manual planning remains available.
+      {concise ? (
+        "Share these planning inputs with external AI via Vercel AI Gateway. Avoid personal or medical information. Photos are not saved by RUANG."
+      ) : (
+        <>
+          {" "}
+          I agree to send these inputs to an external AI service via Vercel AI
+          Gateway. Avoid people, names, private documents and medical records.
+          Photos are not saved by RUANG. Manual planning remains available.
+        </>
+      )}
     </label>
   );
 }

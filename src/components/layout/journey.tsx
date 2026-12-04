@@ -54,7 +54,10 @@ export function Journey() {
     },
   ];
   return (
-    <nav aria-label="Optional planning journey" className="journey mb-6">
+    <nav
+      aria-label="Optional planning journey"
+      className={`journey mb-6 ${["/space-fit", "/doorway"].includes(path) ? "journey-compact" : ""}`}
+    >
       <ol>
         {stages.map(({ name, href, Icon }, i) => (
           <li key={name}>

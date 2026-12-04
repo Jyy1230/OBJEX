@@ -43,6 +43,12 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Use 16–20px mobile page padding, 16px form input text, 44–48px touch targets and safe-area spacing. Preserve essential privacy/verification notices, explicit consent/physical confirmation, manual alternatives and reduced motion.
 - Viewer UI may change only surrounding markup/classes; preserve loading, geometry, source lifecycle, texture, scaling, USDZ/Quick Look/WebXR and all event/action handlers.
 
+## Phase 10.2 planning rules
+- Preserve the four local Equipment/Room/Access/Results stages, query-state validation and equipment-specific drafts. Keep the global journey compact rather than adding another large competing stepper.
+- Continue/back/preview actions must not write My Plan. Check fit & save and doorway save are explicit. Layout apply requires confirmation, preserves all allowance values and returns to draft review before saving.
+- Saved summaries use saved facts; dirty previews are labelled. Room photos stay transient/in memory, never in draft/plan storage. Do not infer measurements from the new schematic guides.
+- Keep the original numerical engine, AI service contracts and GLB/AR processing authoritative. See docs/PHASE_10_2.md for new UI routes and regression checks.
+
 ## Delivery checks
 Use npm and preserve package-lock.json. Run npm test, npm run lint, npm run typecheck, and npm run build after meaningful changes. Test provider contracts using injected fixtures, with no real Hi3D or Blob calls. Run the app and smoke-check the primary and contextual routes. Report actual results and limitations. Do not add tests that only mirror static placeholders. Keep README in sync with the implemented phase.
 

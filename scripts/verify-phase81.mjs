@@ -107,11 +107,13 @@ try {
       },
     });
   });
-  await p.goto(base + "/space-fit?equipment=" + id);
-  let panel = p
-    .locator("details.ai-panel")
-    .filter({ has: p.getByText("AI Planning Insights", { exact: true }) });
-  await panel.locator(":scope > summary").click();
+  await p.goto(
+    base + "/space-fit?equipment=" + id + "&step=results&view=layouts",
+  );
+  let panel = p.getByRole("region", { name: "Compare layouts", exact: true });
+  await panel
+    .getByText("Optional AI layout commentary", { exact: true })
+    .click();
   await panel.getByRole("checkbox").check();
   const before = await p.evaluate(() => localStorage.getItem("ruang:plan:v1"));
   await panel
@@ -143,7 +145,19 @@ try {
     );
   }
   fail = true;
+  await p.goto(base + "/space-fit?equipment=" + id + "&step=room");
   await p.getByLabel("Available floor width (cm)", { exact: true }).fill("179");
+  await p.getByRole("button", { name: "Continue to access space" }).click();
+  await p.getByRole("button", { name: "Check fit & save" }).click();
+  const beforeFailure = await p.evaluate(() =>
+    localStorage.getItem("ruang:plan:v1"),
+  );
+  await p.getByRole("button", { name: "Explore layouts", exact: true }).click();
+  panel = p.getByRole("region", { name: "Compare layouts", exact: true });
+  await panel
+    .getByText("Optional AI layout commentary", { exact: true })
+    .click();
+  await panel.getByRole("checkbox").check();
   await panel
     .getByRole("button", { name: "Suggest layout alternatives" })
     .click();
@@ -158,7 +172,7 @@ try {
     .waitFor();
   assert.equal(
     await p.evaluate(() => localStorage.getItem("ruang:plan:v1")),
-    before,
+    beforeFailure,
   );
   await p.goto(base + "/equipment/custom?equipment=" + id);
   await p.getByRole("button", { name: "Edit equipment", exact: true }).click();
@@ -199,7 +213,7 @@ try {
   );
   assert.equal(
     await p.evaluate(() => localStorage.getItem("ruang:plan:v1")),
-    before,
+    beforeFailure,
   );
   await physical.check();
   await p.getByRole("button", { name: "Save changes", exact: true }).click();

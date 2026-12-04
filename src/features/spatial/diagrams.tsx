@@ -193,20 +193,47 @@ export function SpatialDiagram({
           markerStart={`url(#${uid}arrow)`}
           markerEnd={`url(#${uid}arrow)`}
         >
-          <line x1="0" y1={-pad * 0.4} x2={rw} y2={-pad * 0.4} />
-          <line x1={rw + pad * 0.4} y1="0" x2={rw + pad * 0.4} y2={rd} />
+          <line x1="0" y1={minY - pad * 0.4} x2={rw} y2={minY - pad * 0.4} />
+          <line x1={maxX + pad * 0.4} y1="0" x2={maxX + pad * 0.4} y2={rd} />
+          <line
+            x1={x - v.left}
+            y1={maxY + pad * 0.4}
+            x2={x + w + v.right}
+            y2={maxY + pad * 0.4}
+          />
+          <line
+            x1={minX - pad * 0.4}
+            y1={y - v.rear}
+            x2={minX - pad * 0.4}
+            y2={y + d + v.front}
+          />
         </g>
         <g fontSize={font} textAnchor="middle" fill="var(--foreground)">
-          <text x={rw / 2} y={-pad * 0.65}>
+          <text x={rw / 2} y={minY - pad * 0.65}>
             Floor width {rw} cm
           </text>
           <text
-            transform={`translate(${rw + pad * 0.75},${rd / 2}) rotate(90)`}
+            transform={`translate(${maxX + pad * 0.75},${rd / 2}) rotate(90)`}
           >
             Floor depth {rd} cm
           </text>
+          <text x={x - v.left + r.requiredWidth / 2} y={maxY + pad * 0.75}>
+            Required {r.requiredWidth} cm
+          </text>
+          <text
+            transform={`translate(${minX - pad * 0.75},${y - v.rear + r.requiredDepth / 2}) rotate(-90)`}
+          >
+            Required {r.requiredDepth} cm
+          </text>
         </g>
       </svg>
+      {compact && (
+        <div className="spatial-legend">
+          <span>□ Available room</span>
+          <span>┄ Required area</span>
+          <span>■ Equipment footprint</span>
+        </div>
+      )}
       <figcaption className="text-caption text-muted">
         {compact ? (
           <details className="diagram-notes">

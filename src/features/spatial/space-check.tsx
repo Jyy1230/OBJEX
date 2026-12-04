@@ -1,16 +1,15 @@
 "use client";
-import { RoomMeasurementGuide } from "./measurement-guide";
-import { SavedDoorwaySummary } from "./doorway-summary";
-import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
-import { contextPath } from "../planning/assets";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { PlanningAI } from "../ai/planning";
-import { RoomAnalysis } from "../ai/room";
-import { useEffect, useState } from "react";
+import { stable } from "../ai/contracts";
+import { useEffect, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { RotateCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, RotateCw } from "lucide-react";
 import { Button, primaryActionClass } from "@/components/ui/button";
-import { Metrics, Disclosure } from "../planning/visual-ui";
+import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
+import { Disclosure } from "../planning/visual-ui";
+import { contextPath } from "../planning/assets";
+import { RoomAnalysis } from "../ai/room";
+import { PlanningAI } from "../ai/planning";
 import { usePlan } from "./use-plan";
 import { readPlan, resolveEquipment } from "./store";
 import { assessPlanning, safePlanning } from "./engine";
@@ -20,63 +19,76 @@ import {
   sides,
   type SpatialMeasurements,
 } from "./types";
-import {
-  Field,
-  PhysicalFields,
-  EquipmentSelect,
-  Status,
-  number,
-  useEquipmentId,
-  PlanningLinks,
-} from "./ui";
+import { EquipmentSelect, Field, number, useEquipmentId, Status } from "./ui";
 import { SpatialDiagram } from "./diagrams";
-function restore(id: string): SpatialMeasurements {
-  const saved = readPlan().measurements[id] ?? {};
-  try {
-    const raw = JSON.parse(
-      localStorage.getItem(`ruang:fit-draft:v1:${id}`) ?? "null",
-    );
-    if (raw && typeof raw === "object") {
-      const draft = { ...raw };
-      for (const key of [
-        "width",
-        "depth",
-        "height",
-        "roomWidth",
-        "roomDepth",
-        "clearance",
-      ])
-        if (typeof draft[key] === "string") draft[key] = number(draft[key]);
-      if (typeof draft.confirmed === "string")
-        draft.confirmed = draft.confirmed === "true";
-      return { ...saved, ...draft, mode: draft.mode ?? saved.mode ?? "basic" };
-    }
-  } catch {}
-  return { mode: "basic", orientation: "auto", ...saved };
-}
+import {
+  EquipmentSizeGuide,
+  RoomSizeGuide,
+  AccessDirectionGuide,
+  MeasurementBars,
+} from "./planning-visuals";
+import { SpaceProgress } from "./space-progress";
+import { PlanningSummary } from "./planning-summary";
+import {
+  spaceSteps,
+  parseSpaceStep,
+  parsePlanningView,
+  spacePath,
+  stepError,
+  restoreSpaceDraft,
+  displayCm,
+  type SpaceStep,
+  type PlanningView,
+} from "./workflow";
 export function SpaceCheck({
   initialEquipmentId,
 }: { initialEquipmentId?: string } = {}) {
-  const { plan, ready, warning, saved, update } = usePlan();
-  const [id, choose] = useEquipmentId(plan, initialEquipmentId);
+  const { plan, ready, warning, update } = usePlan(),
+    [id, choose] = useEquipmentId(plan, initialEquipmentId),
+    q = useSearchParams(),
+    router = useRouter();
+  const step = parseSpaceStep(q.get("step")),
+    view = parsePlanningView(q.get("view"));
   const [m, setM] = useState<SpatialMeasurements>({
       mode: "basic",
       orientation: "auto",
     }),
     [loaded, setLoaded] = useState(""),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [choosing, setChoosing] = useState(false),
+    [notice, setNotice] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const t = setTimeout(() => {
-      setM(restore(id));
+      setM(restoreSpaceDraft(id, readPlan().measurements[id] ?? {}));
       setLoaded(id);
       setError("");
+      setNotice("");
     }, 0);
     return () => clearTimeout(t);
   }, [id]);
-  const r = loaded === id ? safePlanning(m) : null;
+  useEffect(() => {
+    const t = setTimeout(
+      () => heading.current?.focus({ preventScroll: true }),
+      0,
+    );
+    return () => clearTimeout(t);
+  }, [step, view]);
+  const equipment = resolveEquipment(plan, id),
+    r = loaded === id ? safePlanning(m) : null;
+  function go(
+    next: SpaceStep,
+    nextView: PlanningView = "result",
+    equipmentId = id,
+  ) {
+    window.history.pushState(null, "", spacePath(equipmentId, next, nextView));
+    setError("");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
   function edit(next: SpatialMeasurements) {
     setM(next);
     setError("");
+    setNotice("");
     try {
       localStorage.setItem(`ruang:fit-draft:v1:${id}`, JSON.stringify(next));
     } catch {
@@ -85,24 +97,56 @@ export function SpaceCheck({
       );
     }
   }
+  function navigate(next: SpaceStep) {
+    const target = spaceSteps.indexOf(next);
+    if (target > spaceSteps.indexOf(step)) {
+      for (const prior of spaceSteps.slice(0, target)) {
+        const message = stepError(prior, m);
+        if (message) {
+          go(prior);
+          setError(message);
+          return;
+        }
+      }
+    }
+    go(next);
+  }
   function submit(e: React.SubmitEvent) {
     e.preventDefault();
+    const issue = stepError(step, m);
+    if (issue) {
+      setError(issue);
+      return;
+    }
+    if (step === "equipment") {
+      go("room");
+      return;
+    }
+    if (step === "room") {
+      go("access");
+      return;
+    }
     try {
       assessPlanning(m);
-      update({
-        ...plan,
-        selected: plan.selected.includes(id)
-          ? plan.selected
-          : [...plan.selected, id],
-        measurements: { ...plan.measurements, [id]: m },
-      });
+      if (
+        update({
+          ...plan,
+          selected: plan.selected.includes(id)
+            ? plan.selected
+            : [...plan.selected, id],
+          measurements: { ...plan.measurements, [id]: m },
+        })
+      ) {
+        go("results");
+        setNotice("Space check saved");
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Check your measurements.");
     }
   }
   if (!ready || loaded !== id)
     return <p role="status">Loading measurements…</p>;
-  if (!resolveEquipment(plan, id))
+  if (!equipment)
     return (
       <>
         <h1 className="text-h1 font-semibold">Equipment not found</h1>
@@ -111,338 +155,577 @@ export function SpaceCheck({
         </Link>
       </>
     );
+  const selected = (
+    <div className="workflow-equipment">
+      <EquipmentThumbnail
+        id={id}
+        image={equipment.referenceImage}
+        name={equipment.name}
+        className="h-16 w-16"
+      />
+      <div>
+        <p className="font-semibold">{equipment.name}</p>
+        <p className="text-caption text-muted">Selected equipment</p>
+      </div>
+      {step === "equipment" && (
+        <button
+          className="text-action"
+          type="button"
+          onClick={() => setChoosing(!choosing)}
+        >
+          Change equipment
+        </button>
+      )}
+    </div>
+  );
+  const titles: Record<SpaceStep, string> = {
+    equipment: "Equipment size",
+    room: "Room size",
+    access: "Access space",
+    results:
+      view === "summary"
+        ? "Your planning results"
+        : view === "insights"
+          ? "AI planning insights"
+          : view === "layouts"
+            ? "Compare layouts"
+            : "Space check",
+  };
   return (
-    <>
-      <h1 className="text-h1 font-semibold">Check your space</h1>
-      <p className="safety-note my-4">
-        Footprint planning only — not clinical safety, accessibility or delivery
-        clearance.
+    <div className="planning-workflow">
+      <div className="workflow-topline">
+        <button
+          type="button"
+          className="workflow-back"
+          aria-label="Back"
+          onClick={() =>
+            step === "equipment"
+              ? router.push("/equipment")
+              : step === "results" && view !== "result"
+                ? go("results", view === "summary" ? "result" : "summary")
+                : go(spaceSteps[Math.max(0, spaceSteps.indexOf(step) - 1)])
+          }
+        >
+          <ArrowLeft size={21} />
+        </button>
+        <span>Check your space</span>
+      </div>
+      <SpaceProgress step={step} m={m} onChange={navigate} />
+      <h1
+        ref={heading}
+        tabIndex={-1}
+        className="workflow-heading text-h1 font-semibold"
+      >
+        {titles[step]}
+      </h1>
+      <p className="workflow-limitation">
+        Planning support, not a safety or delivery assessment.
       </p>
-      <div className="grid items-start gap-6 md:grid-cols-2">
+      {step !== "results" ? (
         <form
           id="space-measurements"
-          className="panel planning-form space-y-4"
+          className="workflow-step"
           onSubmit={submit}
         >
-          <div className="selected-equipment-row mb-4">
-            <EquipmentThumbnail id={id} className="h-14 w-14" />
-            <div className="min-w-0 flex-1">
-              <EquipmentSelect plan={plan} id={id} onChange={choose} />
-            </div>
-          </div>
-          <section className="measurement-section !mt-0 !border-0 !pt-0">
-            <SectionHeading
-              step={1}
-              title="Equipment size"
-              description="Use external dimensions from your supplier or a physical measurement."
-            />
-            <PhysicalFields m={m} set={edit} compact />
-          </section>
-          <section className="measurement-section">
-            <SectionHeading
-              step={2}
-              title="Room size"
-              description="Measure the clear rectangle you plan to use."
-            />
-            <div className="room-input-layout">
-              <RoomMeasurementGuide width={m.roomWidth} depth={m.roomDepth} />
-              <div className="grid grid-cols-2 gap-3">
+          {step === "equipment" && (
+            <>
+              {selected}
+              {choosing && (
+                <EquipmentSelect
+                  plan={plan}
+                  id={id}
+                  onChange={(next) => {
+                    choose(next);
+                    setChoosing(false);
+                    go("equipment", "result", next);
+                  }}
+                />
+              )}
+              <EquipmentSizeGuide
+                id={id}
+                image={equipment.referenceImage}
+                name={equipment.name}
+              />
+              <div className="workflow-fields">
+                <Field
+                  label="Equipment width (cm)"
+                  displayLabel="Width"
+                  unit="cm"
+                  value={m.width}
+                  onChange={(v) =>
+                    edit({ ...m, width: number(v), confirmed: false })
+                  }
+                  required
+                />
+                <Field
+                  label="Equipment depth (cm)"
+                  displayLabel="Depth"
+                  unit="cm"
+                  value={m.depth}
+                  onChange={(v) =>
+                    edit({ ...m, depth: number(v), confirmed: false })
+                  }
+                  required
+                />
+                <Field
+                  label="Optional equipment height (cm)"
+                  displayLabel="Height (optional)"
+                  unit="cm"
+                  value={m.height}
+                  onChange={(v) => edit({ ...m, height: number(v) })}
+                />
+                <Field
+                  label="Measurement source"
+                  displayLabel="Measurement source (optional)"
+                  type="text"
+                  value={m.source}
+                  onChange={(v) => edit({ ...m, source: v })}
+                />
+                <label className="workflow-confirm">
+                  <input
+                    type="checkbox"
+                    checked={m.confirmed === true}
+                    onChange={(e) =>
+                      edit({ ...m, confirmed: e.target.checked })
+                    }
+                  />
+                  I confirmed the physical equipment width and depth with a
+                  supplier or by measuring the equipment.
+                </label>
+                <p className="text-caption text-muted">
+                  AR preview size is not a measurement. User confirmation is not
+                  independent verification.
+                </p>
+              </div>
+            </>
+          )}
+          {step === "room" && (
+            <>
+              <p className="workflow-description">
+                Measure the clear floor area.
+              </p>
+              <RoomSizeGuide />
+              <div className="workflow-fields">
                 <Field
                   label="Available floor width (cm)"
+                  displayLabel="Width"
+                  unit="cm"
                   value={m.roomWidth}
                   onChange={(v) => edit({ ...m, roomWidth: number(v) })}
                   required
                 />
                 <Field
                   label="Available floor depth (cm)"
+                  displayLabel="Depth"
+                  unit="cm"
                   value={m.roomDepth}
                   onChange={(v) => edit({ ...m, roomDepth: number(v) })}
                   required
                 />
               </div>
-            </div>
-          </section>
-          <details
-            className="measurement-section access-disclosure"
-            open={m.mode === "advanced" || undefined}
-          >
-            <summary className="min-h-11 cursor-pointer font-semibold">
-              Access allowances & orientation
-            </summary>
-            <SectionHeading
-              step={3}
-              title="Extra space"
-              description="Choose a footprint check or include your own access allowances."
-            />
-            <fieldset className="space-y-3">
-              <legend className="mb-2 text-small font-semibold">
-                Planning mode
-              </legend>
-              {[
-                ["basic", "Basic Footprint Check"],
-                ["advanced", "Advanced Space Planning"],
-              ].map(([value, label]) => (
-                <label
-                  className="flex min-h-11 items-center gap-3 text-small"
-                  key={value}
-                >
-                  <input
-                    type="radio"
-                    name="planning-mode"
-                    checked={(m.mode ?? "basic") === value}
-                    onChange={() =>
-                      edit({
-                        ...m,
-                        mode: value as SpatialMeasurements["mode"],
-                        allowances: m.allowances ?? blankAllowances(),
-                      })
-                    }
-                  />
-                  {label}
-                </label>
-              ))}
-            </fieldset>
-            {m.mode === "advanced" && (
-              <>
-                <p className="text-caption text-muted">
-                  Allowances are your choices, not medical/legal
-                  recommendations. Enter each side, including 0 where none is
-                  intended. Sides are relative to equipment at 0°.
-                </p>
-                {sides.map((side) => (
-                  <div key={side} className="allowance-pair">
-                    <Field
-                      label={`${side[0].toUpperCase() + side.slice(1)} allowance (cm)`}
-                      value={m.allowances?.[side]?.value}
-                      required
-                      onChange={(v) =>
+            </>
+          )}
+          {step === "access" && (
+            <>
+              <fieldset className="workflow-segment">
+                <legend className="sr-only">Planning mode</legend>
+                {[
+                  ["basic", "Basic"],
+                  ["advanced", "Advanced"],
+                ].map(([value, label]) => (
+                  <label
+                    key={value}
+                    data-selected={(m.mode ?? "basic") === value}
+                  >
+                    <input
+                      className="sr-only"
+                      aria-label={
+                        value === "basic"
+                          ? "Basic Footprint Check"
+                          : "Advanced Space Planning"
+                      }
+                      type="radio"
+                      name="planning-mode"
+                      checked={(m.mode ?? "basic") === value}
+                      onChange={() =>
                         edit({
                           ...m,
-                          allowancesConfirmed: false,
-                          allowances: {
-                            ...(m.allowances ?? blankAllowances()),
-                            [side]: {
-                              ...(m.allowances?.[side] ?? {
-                                purpose: "Custom allowance",
-                              }),
-                              value: number(v),
-                            },
-                          },
+                          mode: value as SpatialMeasurements["mode"],
+                          allowances: m.allowances ?? blankAllowances(),
                         })
                       }
                     />
-                    <label className="text-caption">
-                      {side} purpose
-                      <select
-                        aria-label={`${side} purpose`}
-                        className="field !text-small"
-                        value={
-                          m.allowances?.[side]?.purpose ?? "Custom allowance"
-                        }
-                        onChange={(e) =>
-                          edit({
-                            ...m,
-                            allowancesConfirmed: false,
-                            allowances: {
-                              ...(m.allowances ?? blankAllowances()),
-                              [side]: {
-                                ...m.allowances?.[side],
-                                purpose: e.target.value,
-                              },
-                            },
-                          })
-                        }
-                      >
-                        {purposes.map((p) => (
-                          <option key={p}>{p}</option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
+                    {label}
+                  </label>
                 ))}
-                <label className="flex min-h-12 items-start gap-3 text-small">
-                  <input
-                    type="checkbox"
-                    checked={m.allowancesConfirmed === true}
-                    onChange={(e) =>
-                      edit({ ...m, allowancesConfirmed: e.target.checked })
-                    }
-                  />
-                  I entered and reviewed all four selected allowances.
-                </label>
-              </>
-            )}
-            <label className="block text-small">
-              Orientation
-              <select
-                className="field"
-                value={m.orientation ?? "auto"}
-                onChange={(e) =>
-                  edit({
-                    ...m,
-                    orientation: e.target
-                      .value as SpatialMeasurements["orientation"],
-                  })
-                }
-              >
-                <option value="auto">Compare both orientations</option>
-                <option value="original">Original (0°)</option>
-                <option value="rotated">Clockwise 90°</option>
-              </select>
-            </label>
-            <Disclosure title="Orientation and source details">
-              <p>
-                Clockwise rotation maps original front → left, rear → right,
-                right → front and left → rear. Labels and values move with the
-                equipment; no model stretching.
-              </p>
-              <Field
-                label="Source checked on"
-                type="date"
-                value={m.sourceDate}
-                onChange={(v) => edit({ ...m, sourceDate: v })}
-              />
-            </Disclosure>
-          </details>
-          <Button className="w-full" type="submit">
-            Save to My Plan
-          </Button>
+              </fieldset>
+              {m.mode === "advanced" ? (
+                <>
+                  <AccessDirectionGuide category={equipment.category} />
+                  <div className="allowance-table">
+                    <div className="allowance-table-head">
+                      <span>Side</span>
+                      <span>Allowance (cm)</span>
+                      <span>Purpose</span>
+                    </div>
+                    {sides.map((side) => (
+                      <div className="allowance-row" key={side}>
+                        <span className="font-semibold capitalize">{side}</span>
+                        <Field
+                          label={`${side[0].toUpperCase() + side.slice(1)} allowance (cm)`}
+                          displayLabel=""
+                          unit="cm"
+                          value={m.allowances?.[side]?.value}
+                          required
+                          onChange={(v) =>
+                            edit({
+                              ...m,
+                              allowancesConfirmed: false,
+                              allowances: {
+                                ...(m.allowances ?? blankAllowances()),
+                                [side]: {
+                                  ...(m.allowances?.[side] ?? {
+                                    purpose: "Custom allowance",
+                                  }),
+                                  value: number(v),
+                                },
+                              },
+                            })
+                          }
+                        />
+                        <label>
+                          <span className="sr-only">{side} purpose</span>
+                          <select
+                            aria-label={`${side} purpose`}
+                            className="field"
+                            value={
+                              m.allowances?.[side]?.purpose ??
+                              "Custom allowance"
+                            }
+                            onChange={(e) =>
+                              edit({
+                                ...m,
+                                allowancesConfirmed: false,
+                                allowances: {
+                                  ...(m.allowances ?? blankAllowances()),
+                                  [side]: {
+                                    ...m.allowances?.[side],
+                                    purpose: e.target.value,
+                                  },
+                                },
+                              })
+                            }
+                          >
+                            {purposes.map((p) => (
+                              <option key={p}>{p}</option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                  <label className="workflow-confirm">
+                    <input
+                      type="checkbox"
+                      checked={m.allowancesConfirmed === true}
+                      onChange={(e) =>
+                        edit({ ...m, allowancesConfirmed: e.target.checked })
+                      }
+                    />
+                    I entered and reviewed all four selected allowances.
+                  </label>
+                  <p className="text-caption text-muted">
+                    Your own allowances, not recommended minimums. Enter 0 where
+                    none is intended. Sides are relative to equipment at 0°.
+                  </p>
+                </>
+              ) : (
+                <p className="workflow-description">
+                  Check the equipment footprint only. Switch to Advanced to add
+                  your own access allowances.
+                </p>
+              )}
+              <label className="workflow-orientation">
+                Orientation
+                <select
+                  aria-label="Orientation"
+                  className="field"
+                  value={m.orientation ?? "auto"}
+                  onChange={(e) =>
+                    edit({
+                      ...m,
+                      orientation: e.target
+                        .value as SpatialMeasurements["orientation"],
+                    })
+                  }
+                >
+                  <option value="auto">Compare both orientations</option>
+                  <option value="original">Original (0°)</option>
+                  <option value="rotated">Clockwise 90°</option>
+                </select>
+              </label>
+              <Disclosure title="Orientation & source details">
+                <p>
+                  Clockwise rotation maps front → left, rear → right, right →
+                  front and left → rear. Allowances move with the equipment; no
+                  model stretching.
+                </p>
+                <Field
+                  label="Source checked on"
+                  type="date"
+                  value={m.sourceDate}
+                  onChange={(v) => edit({ ...m, sourceDate: v })}
+                />
+              </Disclosure>
+            </>
+          )}
           {error && (
-            <p role="alert" className="text-small text-error">
+            <p role="alert" className="safety-note text-error">
               {error}
             </p>
           )}
           {warning && (
-            <p role="alert" className="text-small text-error">
+            <p role="alert" className="safety-note text-error">
               {warning}
             </p>
           )}
-          {saved > 0 && !warning && (
-            <p role="status" className="saved-feedback text-small text-success">
-              Space check saved
-            </p>
+          {step !== "room" && (
+            <Button type="submit" className="workflow-primary">
+              {step === "equipment"
+                ? "Continue to room size"
+                : "Check fit & save"}
+              <ArrowRight size={18} aria-hidden />
+            </Button>
           )}
         </form>
-        <section className="panel space-results">
-          <SectionHeading step={4} title="Space check results" />
-          <h2 className="text-h3 font-semibold">
-            {resolveEquipment(plan, id)?.name} footprint
-          </h2>
-          {r ? (
-            <div className="result-enter">
-              <div
-                className={`footprint-result my-4 space-y-2 ${r.footprintFits ? "is-fit" : "is-overflow"}`}
-              >
-                <Status
-                  tone={r.footprintFits ? "success" : "error"}
-                  text={`Equipment footprint: ${r.footprintFits ? "Fits" : "Does not fit"}`}
-                />
-                <p className="text-small">
-                  Room: {m.roomWidth} × {m.roomDepth} cm
-                  <br />
-                  Equipment: {r.width} × {r.depth} cm
-                </p>
-                {r.advanced && (
-                  <Status
-                    tone={
-                      !r.reviewed
-                        ? "review"
-                        : r.allowanceFits
-                          ? "success"
-                          : "error"
-                    }
-                    text={`Selected allowances: ${!r.reviewed ? "Review required" : r.allowanceFits ? "Fit" : "Do not fit"}`}
-                  />
-                )}
-              </div>
-              {r.footprintFits && r.advanced && r.allowanceFits === false && (
+      ) : (
+        <>
+          {view === "result" && (
+            <section className="workflow-step" aria-label="Space check results">
+              {selected}
+              {r ? (
+                <>
+                  <div className="workflow-status-group">
+                    <Status
+                      text={
+                        r.footprintFits
+                          ? "Footprint fits"
+                          : "Footprint does not fit"
+                      }
+                      tone={r.footprintFits ? "success" : "error"}
+                    />
+                    <Status
+                      text={
+                        !r.advanced
+                          ? "Access space not requested"
+                          : !r.reviewed
+                            ? "Review access allowances"
+                            : r.allowanceFits
+                              ? "Selected access space fits"
+                              : "Access space does not fit"
+                      }
+                      tone={
+                        !r.advanced || r.allowanceFits ? "success" : "review"
+                      }
+                    />
+                  </div>
+                  <SpatialDiagram compact m={m} r={r} id={equipment.category} />
+                  <div className="result-required">
+                    <div>
+                      <p className="text-caption text-muted">
+                        Required · {r.orientation === "rotated" ? "90°" : "0°"}
+                      </p>
+                      <strong>
+                        {r.requiredWidth} × {r.requiredDepth} cm
+                      </strong>
+                    </div>
+                    <span
+                      className={
+                        r.unusedWidth < 0 || r.unusedDepth < 0
+                          ? "shortfall-label"
+                          : "surplus-label"
+                      }
+                    >
+                      {r.unusedWidth < 0
+                        ? `${displayCm(-r.unusedWidth)} cm width shortfall`
+                        : r.unusedDepth < 0
+                          ? `${displayCm(-r.unusedDepth)} cm depth shortfall`
+                          : "Within selected extents"}
+                    </span>
+                  </div>
+                  <dl className="result-extents">
+                    <div>
+                      <dt>
+                        Width {r.unusedWidth < 0 ? "shortfall" : "surplus"}
+                      </dt>
+                      <dd>{displayCm(Math.abs(r.unusedWidth))} cm</dd>
+                    </div>
+                    <div>
+                      <dt>
+                        Depth {r.unusedDepth < 0 ? "shortfall" : "surplus"}
+                      </dt>
+                      <dd>{displayCm(Math.abs(r.unusedDepth))} cm</dd>
+                    </div>
+                  </dl>
+                  {r.advanced && (
+                    <MeasurementBars
+                      available={m.roomWidth!}
+                      required={r.requiredWidth}
+                    />
+                  )}
+                  <p className="text-caption text-muted">
+                    Total unused extents, not manoeuvring clearance.{" "}
+                    {r.advanced && !r.reviewed
+                      ? "Required sizes are provisional until allowances are reviewed."
+                      : ""}
+                  </p>
+                </>
+              ) : (
                 <p className="safety-note">
-                  The equipment fits within your available floor area, but the
-                  selected access allowances require more space.
+                  Measurements needed. Confirm equipment dimensions and room
+                  size before checking fit.
                 </p>
               )}
+              <div className="workflow-secondary-actions">
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => go("equipment")}
+                >
+                  Edit measurements
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={!r}
+                  onClick={() =>
+                    edit({
+                      ...m,
+                      orientation:
+                        r?.orientation === "rotated" ? "original" : "rotated",
+                    })
+                  }
+                >
+                  <RotateCw size={18} aria-hidden />
+                  Rotate 90°
+                </button>
+              </div>
               <button
                 type="button"
-                className="secondary mt-3"
-                onClick={() =>
-                  edit({
-                    ...m,
-                    orientation:
-                      r.orientation === "rotated" ? "original" : "rotated",
-                  })
-                }
+                className="secondary w-full"
+                onClick={() => go("results", "layouts")}
               >
-                <RotateCw size={17} />
-                Rotate 90°
+                Explore layouts
               </button>
-              <SpatialDiagram
-                compact
-                m={m}
-                r={r}
-                id={resolveEquipment(plan, id)?.category ?? id}
-              />
-              {r.advanced && !r.reviewed && (
-                <p className="safety-note my-3">
-                  Required sizes are provisional until all four allowances are
-                  entered and reviewed.
+              {notice && (
+                <p role="status" className="saved-feedback text-success">
+                  {notice}
                 </p>
               )}
-              <Metrics
-                values={[
-                  ["Required width", `${r.requiredWidth} cm`],
-                  ["Required depth", `${r.requiredDepth} cm`],
-                  ["Orientation", r.orientation === "rotated" ? "90°" : "0°"],
-                ]}
-              />
-              <Metrics
-                values={[
-                  ["Unused width", `${r.unusedWidth.toFixed(1)} cm`],
-                  ["Unused depth", `${r.unusedDepth.toFixed(1)} cm`],
-                ]}
-              />
-              <p className="text-caption text-muted">
-                Total unused extents, not guaranteed clearance on each side.
-                Negative values show overflow. Preview uses current inputs; save
-                to include changes in your report.
-              </p>
-            </div>
-          ) : (
-            <p className="my-4 text-small text-muted">
-              Measurements required. Enter valid floor and confirmed physical
-              equipment dimensions.
-            </p>
+              {r &&
+                stable({ mode: "basic", orientation: "auto", ...m }) !==
+                  stable({
+                    mode: "basic",
+                    orientation: "auto",
+                    ...plan.measurements[id],
+                  }) && (
+                  <>
+                    <p className="safety-note">
+                      Preview changed. Save explicitly to update My Plan.
+                    </p>
+                    <Button
+                      className="workflow-primary"
+                      onClick={() => {
+                        const issue = stepError("access", m);
+                        if (issue) {
+                          go("access");
+                          setError(issue);
+                          return;
+                        }
+                        if (
+                          update({
+                            ...plan,
+                            selected: plan.selected.includes(id)
+                              ? plan.selected
+                              : [...plan.selected, id],
+                            measurements: { ...plan.measurements, [id]: m },
+                          })
+                        )
+                          setNotice("Space check saved");
+                      }}
+                    >
+                      Save updated space check
+                    </Button>
+                  </>
+                )}
+              <Link
+                className={primaryActionClass + " workflow-primary"}
+                href={contextPath("/doorway", id)}
+              >
+                Check doorway
+                <ArrowRight size={18} aria-hidden />
+              </Link>
+              <button
+                type="button"
+                className="text-action"
+                onClick={() => go("results", "summary")}
+              >
+                View planning summary
+              </button>
+            </section>
           )}
-          <SavedDoorwaySummary
-            input={plan.doorways[id]}
-            action={saved === 0}
-            id={id}
-            notApplicable={plan.optional[id]?.doorway === "na"}
-          />
-          <a href="#space-measurements" className="text-action mt-3">
-            Edit measurements
-          </a>
-          {saved > 0 && !warning && (
-            <Link
-              className={primaryActionClass + " mt-4"}
-              href={contextPath("/doorway", id)}
-            >
-              Check doorway
-            </Link>
+          {view === "summary" && (
+            <PlanningSummary plan={plan} id={id} onEdit={(s) => go(s)} />
           )}
-          <PlanningLinks id={id} omitPaths={["/doorway"]} />
-          <Link href="/my-plan" className="secondary mt-4">
-            Review My Plan
-          </Link>
           <PlanningAI
-            key={`ai-${id}`}
+            key={id}
+            onEdit={() => go("equipment")}
+            guided
+            screen={view}
+            onView={(next) => go("results", next)}
             plan={plan}
             id={id}
-            m={m}
-            onApply={(orientation) => edit({ ...m, orientation })}
+            m={plan.measurements[id] ?? m}
+            onApply={(orientation) => {
+              edit({ ...m, orientation });
+              go("access");
+            }}
           />
-        </section>
+        </>
+      )}
+      <div hidden={step !== "room"}>
+        <RoomAnalysis key={id} id={id} />
       </div>
-      <RoomAnalysis key={id} id={id} />
-    </>
+      {step === "room" && (
+        <Button
+          form="space-measurements"
+          type="submit"
+          className="workflow-primary"
+        >
+          Continue to access space
+          <ArrowRight size={18} aria-hidden />
+        </Button>
+      )}
+      {step !== "equipment" && (step !== "results" || view === "result") && (
+        <button
+          type="button"
+          className="text-action mt-5"
+          onClick={() =>
+            go(
+              step === "results"
+                ? "access"
+                : spaceSteps[spaceSteps.indexOf(step) - 1],
+            )
+          }
+        >
+          Back to{" "}
+          {step === "room"
+            ? "equipment"
+            : step === "access"
+              ? "room size"
+              : "access space"}
+        </button>
+      )}
+    </div>
   );
 }

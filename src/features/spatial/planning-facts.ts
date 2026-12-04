@@ -1,3 +1,4 @@
+import { spacePath } from "./workflow";
 import type { Plan, SpatialMeasurements } from "./types";
 import { sides } from "./types";
 import { safePlanning, checkDoorway, compareSpatial } from "./engine";
@@ -203,14 +204,21 @@ export function planningFacts(
           action: {
             label,
             href:
-              contextPath(path, id) +
-              (path === "/space-fit"
-                ? "#space-measurements"
-                : path === "/doorway"
-                  ? "#doorway-measurements"
-                  : path === "/my-plan"
-                    ? `#preparation-${id}`
-                    : ""),
+              path === "/space-fit"
+                ? spacePath(
+                    id,
+                    key === "physical"
+                      ? "equipment"
+                      : key === "floor"
+                        ? "room"
+                        : "access",
+                  ) + "#space-measurements"
+                : contextPath(path, id) +
+                  (path === "/doorway"
+                    ? "#doorway-measurements"
+                    : path === "/my-plan"
+                      ? `#preparation-${id}`
+                      : ""),
           },
           kind,
         });

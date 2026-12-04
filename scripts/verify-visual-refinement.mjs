@@ -130,14 +130,11 @@ try {
   const before = await p.evaluate(() => localStorage.getItem("ruang:plan:v1"));
   await p.getByRole("link", { name: "Skip for now", exact: true }).click();
   await p.waitForURL("**/space-fit?equipment=wheelchair");
-  await p
-    .getByRole("region", { name: "Saved doorway result" })
-    .getByText("5 cm too narrow", { exact: true })
-    .waitFor();
   assert.equal(
     await p.evaluate(() => localStorage.getItem("ruang:plan:v1")),
     before,
   );
+  await p.getByRole("button", { name: "Continue to room size" }).click();
   await p.setViewportSize({ width: 390, height: 500 });
   const keyboardField = p.getByLabel("Available floor width (cm)", {
     exact: true,
@@ -149,7 +146,10 @@ try {
   results.keyboardViewport = true;
   await p.setViewportSize({ width: 390, height: 844 });
   await p.getByLabel("Available floor width (cm)", { exact: true }).fill("175");
-  await p.getByRole("button", { name: "Save to My Plan", exact: true }).click();
+  await p.getByRole("button", { name: "Continue to access space" }).click();
+  await p
+    .getByRole("button", { name: "Check fit & save", exact: true })
+    .click();
   await p.getByText("Space check saved", { exact: true }).waitFor();
   assert.equal(
     await p.evaluate(

@@ -101,20 +101,22 @@ try {
       json: { data, source: "live-ai", model: "test-fixture" },
     });
   });
-  await p.goto(base + "/space-fit?equipment=wheelchair");
-  let panel = p
-    .locator("details.ai-panel")
-    .filter({ has: p.getByText("AI Planning Insights", { exact: true }) });
-  await panel.locator(":scope > summary").click();
+  await p.goto(
+    base + "/space-fit?equipment=wheelchair&step=results&view=summary",
+  );
+  let panel = p.getByRole("region", {
+    name: "AI planning insights",
+    exact: true,
+  });
   await panel.getByRole("checkbox").check();
   const before = await p.evaluate(() => localStorage.getItem("ruang:plan:v1"));
   await panel
-    .getByRole("button", { name: "Get AI insights", exact: true })
+    .getByRole("button", { name: "Explain results", exact: true })
     .click();
   await panel
     .getByRole("heading", { name: "Review your delivery arrangements." })
     .waitFor();
-  await panel.getByText("Calculated planning facts", { exact: true }).click();
+  await panel.getByText("Calculated facts & sources", { exact: true }).click();
   await panel.getByText("85 / 55 cm", { exact: true }).waitFor();
   await panel.getByText("5 cm", { exact: true }).waitFor();
   assert.equal(
@@ -122,8 +124,9 @@ try {
     0,
   );
   await panel
-    .getByRole("button", { name: "Suggest layout alternatives" })
+    .getByRole("button", { name: "Explore layout alternatives" })
     .click();
+  panel = p.getByRole("region", { name: "Compare layouts", exact: true });
   const card = panel.locator("article.orientation-option").filter({
     has: p.getByRole("heading", { name: "Rotate 90°", exact: true }),
   });
@@ -254,15 +257,14 @@ try {
     false,
   );
   result.summaryExplicitSaveAndStale = true;
-  await p.goto(base + "/space-fit?equipment=wheelchair");
-  panel = p
-    .locator("details.ai-panel")
-    .filter({ has: p.getByText("AI Planning Insights", { exact: true }) });
-  await panel.locator(":scope > summary").click();
+  await p.goto(
+    base + "/space-fit?equipment=wheelchair&step=results&view=summary",
+  );
+  panel = p.getByRole("region", { name: "AI planning insights", exact: true });
   await panel.getByRole("checkbox").check();
   fail = true;
   await panel
-    .getByRole("button", { name: "Get AI insights", exact: true })
+    .getByRole("button", { name: "Explain results", exact: true })
     .click();
   await panel
     .getByRole("heading", {
