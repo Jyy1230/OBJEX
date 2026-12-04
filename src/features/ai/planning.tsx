@@ -7,7 +7,10 @@ import { publicPlan, stable } from "./contracts";
 import type { Plan, SpatialMeasurements } from "../spatial/types";
 import { safePlanning, checkDoorway, compareSpatial } from "../spatial/engine";
 import { resolveEquipment } from "../spatial/store";
-import { SpatialDiagram } from "../spatial/diagrams";
+import { OrientationCards } from "./orientation-cards";
+import { manualOrientations } from "./orientation-options";
+import Link from "next/link";
+import { contextPath } from "../planning/assets";
 export function PlanningAI({
   plan,
   id,
@@ -25,7 +28,6 @@ export function PlanningAI({
     layout = useAI("recommend-layout");
   const local = useAIState();
   const [consent, setConsent] = useState(false),
-    [preview, setPreview] = useState<"original" | "rotated">("original"),
     [source, setSource] = useState("");
   const observations = local.state.observations[id]?.items ?? [];
   const signature = stable({
@@ -109,6 +111,13 @@ export function PlanningAI({
           </>
         )}
       </div>
+      <p className="text-caption text-muted">
+        {!consent
+          ? "Consent is required for AI requests. Manual comparison below needs no AI consent."
+          : advice.busy || layout.busy
+            ? "A request is processing; duplicate submissions are disabled."
+            : "Explain summarises the current calculated result. Layout alternatives compare supported orientations."}
+      </p>
       <Privacy checked={consent} onChange={setConsent} />
       <Button
         type="button"
@@ -153,85 +162,47 @@ export function PlanningAI({
           <Lines title="Information to verify" items={advice.data.verify} />
         </div>
       )}
+      {onApply && (
+        <details className="mt-4" open={Boolean(layout.error)}>
+          <summary className="min-h-11 cursor-pointer text-small font-semibold">
+            Manual orientation comparison — calculated, not AI
+          </summary>
+          <OrientationCards
+            manual
+            options={manualOrientations}
+            m={m ?? plan.measurements[id] ?? {}}
+            category={resolveEquipment(plan, id)?.category ?? id}
+            onApply={onApply}
+          />
+        </details>
+      )}
+      <nav
+        aria-label="Planning next actions"
+        className="flex flex-wrap gap-3 text-small text-accent"
+      >
+        {[
+          ["/space-fit", "Review measurements / orientation"],
+          ["/doorway", "Check doorway"],
+          ["/compare", "Compare equipment"],
+          ["/my-plan", "Open My Plan"],
+        ].map(([path, label]) => (
+          <Link
+            className="inline-flex min-h-11 items-center"
+            href={contextPath(path, id)}
+            key={path}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
       {current && layout.data && (
         <>
-          <div className="grid gap-3">
-            {layout.data.options.map((o, i) => {
-              const measurement = {
-                ...(m ?? plan.measurements[id]),
-                orientation:
-                  o.orientation === "qualitative"
-                    ? ("original" as const)
-                    : o.orientation,
-              };
-              const calculated =
-                o.orientation === "qualitative"
-                  ? null
-                  : safePlanning(measurement);
-              return (
-                <article
-                  className="rounded-control border border-border p-3"
-                  key={i}
-                >
-                  <p className="text-caption text-accent">
-                    {calculated
-                      ? "Calculated orientation + AI commentary"
-                      : "Qualitative suggestion · Unverified assumptions"}
-                  </p>
-                  <h3 className="font-semibold">{o.title}</h3>
-                  <p className="mt-2 text-small">{o.recommendation}</p>
-                  <Lines title="Benefits" items={o.benefits} />
-                  <Lines title="Trade-offs" items={o.tradeoffs} />
-                  <Lines title="Measurements to review" items={o.measure} />
-                  {calculated && (
-                    <>
-                      <p className="my-2 text-small">
-                        Engine result: {calculated.status} ·{" "}
-                        {calculated.requiredWidth} × {calculated.requiredDepth}{" "}
-                        cm
-                      </p>
-                      <button
-                        className="secondary"
-                        type="button"
-                        onClick={() =>
-                          setPreview(o.orientation as "original" | "rotated")
-                        }
-                      >
-                        Preview this orientation
-                      </button>
-                      {preview === o.orientation && (
-                        <SpatialDiagram
-                          m={measurement}
-                          r={calculated}
-                          id={resolveEquipment(plan, id)?.category ?? id}
-                        />
-                      )}
-                      <button
-                        className="secondary mt-3"
-                        type="button"
-                        onClick={() => {
-                          if (
-                            window.confirm(
-                              "Apply this orientation to your current form? Your allowances and physical dimensions will stay unchanged. Save the space check to persist it.",
-                            )
-                          )
-                            onApply?.(o.orientation as "original" | "rotated");
-                        }}
-                      >
-                        Apply orientation
-                      </button>
-                    </>
-                  )}
-                  {!calculated && (
-                    <p className="text-small text-muted">
-                      Review required measurements in the manual form. No
-                      detailed floor plan or altered allowances are inferred.
-                    </p>
-                  )}
-                </article>
-              );
-            })}
-          </div>
+          <OrientationCards
+            options={layout.data.options}
+            m={m ?? plan.measurements[id] ?? {}}
+            category={resolveEquipment(plan, id)?.category ?? id}
+            onApply={onApply}
+          />
           <Lines title="Limitations" items={layout.data.limitations} />
         </>
       )}

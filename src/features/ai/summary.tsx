@@ -6,7 +6,13 @@ import { Privacy, AIState, Lines } from "./shared";
 import { publicPlan, type AIResults } from "./contracts";
 import { confirmedObservations, reportFingerprint } from "./local";
 import type { Plan } from "../spatial/types";
-export function AISummary({ plan }: { plan: Plan }) {
+export function AISummary({
+  plan,
+  compact = false,
+}: {
+  plan: Plan;
+  compact?: boolean;
+}) {
   const ai = useAI("summarise-report"),
     local = useAIState();
   const [consent, setConsent] = useState(false),
@@ -35,6 +41,15 @@ export function AISummary({ plan }: { plan: Plan }) {
             unsupported saved inputs. The normal report remains available.
           </p>
         )}
+        <p className="text-caption text-muted">
+          {!plan.selected.length
+            ? "Save equipment to My Plan first."
+            : !consent
+              ? "Consent is required to generate an AI summary. Your normal report remains available."
+              : ai.busy
+                ? "Summary request is processing; duplicate submissions are disabled."
+                : "Generate only when you want a new summary; saved results do not regenerate automatically."}
+        </p>
         <Privacy checked={consent} onChange={setConsent} />
         <Button
           type="button"
@@ -102,7 +117,19 @@ export function AISummary({ plan }: { plan: Plan }) {
               New result is not saved until you choose Save AI summary locally.
             </p>
           )}
-          <SummarySections data={data} />
+          {compact ? (
+            <>
+              <p className="text-small">{data.overview}</p>
+              <details className="ai-full-summary">
+                <summary className="min-h-11 cursor-pointer text-small font-semibold">
+                  View full AI summary
+                </summary>
+                <SummarySections data={data} />
+              </details>
+            </>
+          ) : (
+            <SummarySections data={data} />
+          )}
         </div>
       )}
     </section>

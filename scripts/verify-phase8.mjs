@@ -49,7 +49,7 @@ const fixtures = JSON.parse(
         exact: true,
       }),
     });
-    await panel.locator("summary").click();
+    await panel.locator(":scope > summary").click();
     await panel
       .getByLabel("What are you preparing your home for?")
       .fill("Preparing a bedroom for my mother. Need to plan space.");
@@ -72,7 +72,7 @@ const fixtures = JSON.parse(
     panel = p.locator("details").filter({
       has: p.getByText("Extract specifications with AI", { exact: true }),
     });
-    await panel.locator("summary").click();
+    await panel.locator(":scope > summary").click();
     await panel
       .getByLabel("Supplier description or specification text")
       .fill(
@@ -109,6 +109,12 @@ const fixtures = JSON.parse(
       await p.getByLabel("Equipment width (cm)", { exact: true }).inputValue(),
       "90",
     );
+    const physical = p.getByLabel(
+      "I confirmed the physical equipment width and depth",
+      { exact: false },
+    );
+    assert.equal(await physical.isChecked(), false);
+    await physical.check();
     await p
       .getByRole("button", { name: "Create equipment & add to My Plan" })
       .click();
@@ -139,7 +145,7 @@ const fixtures = JSON.parse(
     panel = p
       .locator("details")
       .filter({ has: p.getByText("Understand your room", { exact: true }) });
-    await panel.locator("summary").click();
+    await panel.locator(":scope > summary").click();
     await panel.getByLabel("Room photo", { exact: true }).setInputFiles({
       name: "room.jpg",
       mimeType: "image/jpeg",
@@ -165,8 +171,11 @@ const fixtures = JSON.parse(
     panel = p
       .locator("details")
       .filter({ has: p.getByText("AI Planning Insights", { exact: true }) });
-    await panel.locator("summary").click();
-    await panel.getByText("Required: 210 × 240 cm", { exact: true }).waitFor();
+    await panel.locator(":scope > summary").click();
+    await panel
+      .getByText("Required: 210 × 240 cm", { exact: true })
+      .first()
+      .waitFor();
     await panel.getByRole("checkbox").check();
     await panel
       .getByRole("button", { name: "Explain planning results" })
@@ -216,6 +225,7 @@ const fixtures = JSON.parse(
     panel = p.getByRole("region", { name: "AI preparation summary" });
     await panel.getByRole("checkbox").check();
     await panel.getByRole("button", { name: "Generate AI Summary" }).click();
+    await panel.getByText("View full AI summary", { exact: true }).click();
     await panel
       .getByRole("heading", { name: "Preparation overview" })
       .waitFor();
@@ -295,7 +305,7 @@ const fixtures = JSON.parse(
         exact: true,
       }),
     });
-    await panel.locator("summary").click();
+    await panel.locator(":scope > summary").click();
     await panel
       .getByLabel("What are you preparing your home for?")
       .fill("Different synthetic error-state test");

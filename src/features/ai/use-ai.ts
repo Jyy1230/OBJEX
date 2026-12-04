@@ -1,7 +1,7 @@
 "use client";
+import { validateAIOutput } from "./validation";
 import { useEffect, useRef, useState } from "react";
 import {
-  outputs,
   normaliseSpecifications,
   stable,
   type AIAction,
@@ -61,14 +61,26 @@ export function useAI<K extends AIAction>(action: K) {
               if (!response.ok)
                 throw new Error(
                   typeof body.error === "string"
-                    ? body.error
+                    ? body.error +
+                        ([
+                          "schema",
+                          "output",
+                          "key",
+                          "model",
+                          "limit",
+                          "credits",
+                          "timeout",
+                          "service",
+                        ].includes(body.code)
+                          ? ` (Code: ${body.code})`
+                          : "")
                     : "AI temporarily unavailable. Continue manually.",
                 );
               if (body.source !== "live-ai" || typeof body.model !== "string")
                 throw new Error(
                   "AI response could not be validated. Continue manually.",
                 );
-              const parsed = outputs[action].parse(body.data);
+              const parsed = validateAIOutput(action, body.data);
               const data =
                 action === "extract-specifications"
                   ? normaliseSpecifications(

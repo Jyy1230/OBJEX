@@ -12,7 +12,7 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Keep a single GlbUpload and existing ModelViewer. Preserve geometry, texture optimisation, proportions and uniform pinch scaling. Local files use WebXR/Quick Look, never blob URLs in native Scene Viewer.
 - Do not make live Hi3D requests or consume credits. Keep HI3D_MOCK_MODE=true; credentials server-only. Generation testing is retained at /tools/generation, away from the primary journey.
 - Keep legacy OBJEX_LIVE_ACCESS_TOKEN, x-objex headers, task storage keys and Blob paths compatible.
-- Git identity: Joan Yee <joanyee2003@gmail.com>. Phase 8 uses feature/phase-8-ai-integration from the latest main; preserve every teammate commit. The user authorises a normal main merge and production deployment only after required checks pass; never force push or rewrite history. Preserve teammate branches.
+- Git identity: Joan Yee <joanyee2003@gmail.com>. Phase 8.1 uses fix/phase-8-ai-reliability from the latest main; preserve every teammate commit. The user authorises a normal main merge and production deployment only after required checks pass; never force push or rewrite history. Preserve teammate branches.
 - Preserve existing repository visibility and deployment infrastructure. Do not create duplicate repositories/projects or buy domains/plans.
 
 ## Boundaries and security
@@ -33,7 +33,7 @@ The current user request governs implementation. Phase 4 pivots the existing app
 ## AI development rules
 - Use the official AI SDK structured-output API with validated Zod schemas. Keep AI_GATEWAY_API_KEY and model configuration server-side. No OIDC, alternate-model or paid-provider fallback, tools or automatic retries. Respect the existing Gateway budget and never alter spending settings.
 - AI is opt-in at each feature action. Display external processing/privacy notice, keep images transient, and send only the necessary validated context. No live calls in builds/tests; injected/browser mocks are test-only.
-- Deterministic spatial/doorway/comparison functions remain authoritative. AI never applies orientations, changes allowances, verifies product dimensions or establishes clinical suitability. Source extraction requires an editable review and explicit physical confirmation.
+- Deterministic spatial/doorway/comparison functions remain authoritative. AI never applies orientations, changes allowances, verifies product dimensions or establishes clinical suitability. Source extraction requires editable review; applying reviewed values must leave physical confirmation false. Independent physical confirmation remains a separate action. Layout labels may contain supported orientation angles/option identifiers; geometric facts and diagrams come only from deterministic calculations. Invalid optional suggestions may be omitted, with a clearly labelled manual fallback.
 - AI records use a separate local key; old plans remain compatible. Save observations/summaries only explicitly, exclude original photos, and mark summaries stale after source plan/confirmed-observation changes. Preserve manual report, copy/text export and A4 printing without AI.
 - Same-origin validation, body/image limits, bounded tokens, cooldown/deduplication and instance limits are required. In-memory serverless controls are best effort, not durable distributed protection; document this and RUANG_AI_ENABLED kill switch. Do not add a paid limiter/database without user instruction.
 

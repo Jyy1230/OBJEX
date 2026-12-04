@@ -23,6 +23,42 @@ export function Discovery() {
         Describe your planning needs in English, Bahasa Melayu or Mandarin.
         Browse manually at any time.
       </p>
+      <p className="text-caption text-muted">
+        Suggestions are categories to discuss with your care team, not clinical
+        prescriptions.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {[
+          "Preparing a small bedroom for a parent returning home",
+          "Merancang ruang untuk kerusi roda di rumah",
+          "想为长辈准备卧室，需要先量哪些位置？",
+        ].map((example) => (
+          <button
+            className="secondary !text-caption"
+            type="button"
+            key={example}
+            onClick={() => {
+              setNeed(example);
+              ai.clear();
+            }}
+          >
+            {example}
+          </button>
+        ))}
+      </div>
+      {!need.trim() && (
+        <p className="text-caption text-muted">
+          Choose an example or describe your space and daily activities. You can
+          also browse Equipment manually.
+        </p>
+      )}
+      <p className="text-caption text-muted">
+        {!consent
+          ? "Consent is needed before submitting to AI."
+          : ai.busy
+            ? "A request is processing; duplicate submissions are disabled."
+            : "Enter your planning needs, then submit when ready."}
+      </p>
       <form
         className="space-y-3"
         onSubmit={(e) => {

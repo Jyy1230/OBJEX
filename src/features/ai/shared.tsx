@@ -102,6 +102,7 @@ export function ImageInput({
   async function choose(file?: File) {
     if (!file) return;
     setBusy(true);
+    onChange("");
     setError("");
     try {
       onChange(await prepareAIImage(file));

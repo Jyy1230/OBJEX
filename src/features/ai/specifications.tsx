@@ -24,7 +24,7 @@ export type AppliedSpecs = {
 export function Specifications({
   onApply,
 }: {
-  onApply: (s: AppliedSpecs) => void;
+  onApply: (s: AppliedSpecs) => boolean | void;
 }) {
   const ai = useAI("extract-specifications");
   const [text, setText] = useState(""),
@@ -33,8 +33,9 @@ export function Specifications({
   return (
     <AIPanel title="Extract specifications with AI">
       <p className="text-small text-muted">
-        Paste supplier text or upload a screenshot. Only printed specifications
-        can be extracted; image appearance does not establish dimensions.
+        Paste the product name and specification text, or upload a clear
+        screenshot of the full table with units. Only printed specifications can
+        be extracted; image appearance does not establish dimensions.
       </p>
       <label className="block text-small">
         Supplier description or specification text
@@ -56,6 +57,15 @@ export function Specifications({
           ai.clear();
         }}
       />
+      <p className="text-caption text-muted">
+        {!text.trim() && !image
+          ? "Add supplier text or a readable screenshot first."
+          : !consent
+            ? "Consent is required before extraction."
+            : ai.busy
+              ? "Extraction is processing; duplicate submissions are disabled."
+              : "Extraction will open an editable review. Physical confirmation is a separate step."}
+      </p>
       <Privacy checked={consent} onChange={setConsent} />
       <Button
         disabled={!consent || ai.busy || (!text.trim() && !image)}
@@ -80,7 +90,7 @@ function SpecReview({
   onApply,
 }: {
   data: ReviewedSpecifications;
-  onApply: (s: AppliedSpecs) => void;
+  onApply: (s: AppliedSpecs) => boolean | void;
 }) {
   const [name, setName] = useState(data.name),
     [supplier, setSupplier] = useState(data.supplier),
@@ -197,15 +207,14 @@ function SpecReview({
           checked={confirmed}
           onChange={(e) => setConfirmed(e.target.checked)}
         />
-        I reviewed the source and confirmed these overall external width and
-        depth values. This is my confirmation, not independent supplier
-        verification.
+        I reviewed this extraction against the supplied source. Applying it does
+        not confirm physical equipment measurements or supplier verification.
       </label>
       <Button
         type="button"
         disabled={!confirmed || !valid}
         onClick={() => {
-          onApply({
+          const applied = onApply({
             name,
             category,
             supplier,
@@ -213,16 +222,18 @@ function SpecReview({
               width: num(width),
               depth: num(depth),
               height: num(height),
-              confirmed: true,
+              confirmed: false,
+              reviewedSpecifications: data,
+              specificationReviewedAt: new Date().toISOString(),
               source:
-                "AI-extracted source, explicitly reviewed by user; not supplier-verified",
+                "User-reviewed AI extraction; physical confirmation recorded separately; not independently verified",
               sourceDate: new Date().toISOString().slice(0, 10),
             },
             notes: [
               `Extracted source (user review required): Brand: ${data.brand || "unknown"}; model: ${data.model || "unknown"}; purchase: ${data.purchase || "unknown"}; rental: ${data.rental || "unknown"}`,
               ...(["width", "depth", "height", "transportWidth"] as const).map(
                 (k) =>
-                  `${k}: ${data[k].original || "missing"}; source: ${data[k].evidence || "missing"}; ${data[k].ambiguity}`,
+                  `${k}: ${data[k].original || "missing"}; normalised: ${data[k].cm ?? "unknown"} cm; source: ${data[k].evidence || "missing"}; ${data[k].ambiguity}`,
               ),
             ].join("\n"),
             transportWidth:
@@ -233,7 +244,9 @@ function SpecReview({
               data.configuration === "unknown" ? undefined : data.configuration,
           });
           setNotice(
-            "Reviewed fields sent to the form. Review all fields and save equipment to persist.",
+            applied === false
+              ? "Replacement cancelled. Your previously confirmed form values are unchanged."
+              : "Reviewed values applied to the form only. Separately confirm physical width and depth with your supplier or by measuring, then save equipment.",
           );
         }}
       >

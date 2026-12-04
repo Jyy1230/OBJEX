@@ -1,5 +1,7 @@
 # Phase 8 — AI-assisted home care planning
 
+Phase 8.1 supersedes the original blanket numeric validation and extraction-confirmation behaviour below. See [reliability fixes and verification](PHASE_8_1.md).
+
 Continues Phase 7 main 163fdc3 on feature/phase-8-ai-integration. Uses the existing repository, Vercel project and production domain. No Hi3D calls, new models, paid providers/plans, database, authentication, scanning or room reconstruction.
 
 ## Features and routes

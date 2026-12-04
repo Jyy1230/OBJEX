@@ -1,4 +1,9 @@
 import "server-only";
+import {
+  validateAIOutput,
+  AIValidationError,
+  recoverLayoutResponse,
+} from "@/features/ai/validation";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { generateText, Output, createGateway } from "ai";
@@ -40,26 +45,31 @@ const realProvider: ProviderCall = async (
     context,
     sourceText: input.text ?? "",
   });
-  const result = await generateText({
-    model: gateway(model),
-    system: systemPrompt,
-    output: Output.object({ schema: outputs[action] }),
-    messages: [
-      {
-        role: "user",
-        content: input.image
-          ? [
-              { type: "text", text },
-              { type: "image", image: input.image },
-            ]
-          : [{ type: "text", text }],
-      },
-    ],
-    maxOutputTokens: 2400,
-    maxRetries: 0,
-    abortSignal: signal,
-  });
-  return result.output;
+  try {
+    const result = await generateText({
+      model: gateway(model),
+      system: systemPrompt,
+      output: Output.object({ schema: outputs[action] }),
+      messages: [
+        {
+          role: "user",
+          content: input.image
+            ? [
+                { type: "text", text },
+                { type: "image", image: input.image },
+              ]
+            : [{ type: "text", text }],
+        },
+      ],
+      maxOutputTokens: 2400,
+      maxRetries: 0,
+      abortSignal: signal,
+    });
+    return result.output;
+  } catch (error) {
+    if (action === "recommend-layout") return recoverLayoutResponse(error);
+    throw error;
+  }
 };
 export const messages: Record<string, string> = {
   disabled: "AI is not available right now. Manual planning is available.",
@@ -73,12 +83,15 @@ export const messages: Record<string, string> = {
   model: "This AI model is unavailable. Continue manually.",
   timeout:
     "AI took too long. No automatic retry was made. Continue manually or try later.",
+  schema:
+    "AI returned an invalid response structure. Nothing was applied. Manual planning is available.",
   output:
     "AI returned information that could not be validated. Nothing was applied. Continue manually.",
   service: "AI is temporarily unavailable. Continue manually.",
 };
 function errorCode(e: unknown) {
   if (e instanceof AIError) return e;
+  if (e instanceof AIValidationError) return new AIError(e.code);
   const x = e as {
     statusCode?: number;
     name?: string;
@@ -88,16 +101,19 @@ function errorCode(e: unknown) {
   return new AIError(
     status === 429
       ? "limit"
-      : status === 402
-        ? "credits"
-        : [400, 404].includes(status ?? 0)
-          ? "model"
-          : x?.name?.includes("Abort")
-            ? "timeout"
-            : x?.name?.includes("NoObject") ||
-                x?.name?.includes("TypeValidation")
-              ? "output"
-              : "service",
+      : status === 401 || status === 403
+        ? "key"
+        : status === 402
+          ? "credits"
+          : [400, 404].includes(status ?? 0)
+            ? "model"
+            : x?.name?.includes("Abort")
+              ? "timeout"
+              : x?.name?.includes("NoObject") ||
+                  x?.name?.includes("NoOutput") ||
+                  x?.name?.includes("TypeValidation")
+                ? "schema"
+                : "service",
     status === 429 ? 429 : 503,
   );
 }
@@ -218,8 +234,7 @@ export function createAIService(
             );
           }),
         ]);
-        const validated = outputs[action].safeParse(raw);
-        if (!validated.success) throw new AIError("output");
+        const validated = { data: validateAIOutput(action, raw) };
         if (action === "discover-equipment") {
           const r = validated.data as {
             recommendations: { equipmentId: string }[];
@@ -233,19 +248,6 @@ export function createAIService(
           )
             throw new AIError("output");
         }
-        if (
-          ["recommend-layout", "spatial-advice", "summarise-report"].includes(
-            action,
-          ) &&
-          /[0-9]/.test(JSON.stringify(validated.data))
-        )
-          throw new AIError("output");
-        if (
-          /medically safe|clinically suitable|guaranteed (fit|delivery)|certified accessible/i.test(
-            JSON.stringify(validated.data),
-          )
-        )
-          throw new AIError("output");
         const data =
           action === "extract-specifications"
             ? normaliseSpecifications(

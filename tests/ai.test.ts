@@ -260,7 +260,7 @@ test("invalid structured output and invented catalogue IDs are rejected", async 
       raw(),
       "ip",
     ),
-    { code: "output" },
+    { code: "schema" },
   );
   await assert.rejects(
     createAIService(

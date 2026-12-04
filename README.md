@@ -77,3 +77,5 @@ Install with `npm ci`. The default model for text and vision is `google/gemini-2
 Before explicit submission, users consent to sending the displayed inputs to an external AI service. Images are compressed locally, not saved by RUANG, and no source photos enter localStorage. AI summaries/confirmed observations use a separate local key and are saved only on request. AI extraction is not supplier verification; unit conversion is deterministic and measurements require review.
 
 See [Phase 8 setup, controls, models, verification and phone testing](docs/PHASE_8.md). Serverless in-memory abuse controls are best effort; the existing Gateway budget and optional kill switch remain important. No automatic requests/retries, new services, paid plans, provider keys or model fallbacks were added.
+
+Phase 8.1 improves layout output validation and partial-result handling, adds a labelled deterministic manual orientation fallback, separates AI extraction review from physical measurement confirmation, and moves the compact AI summary below the saved plan. See [Phase 8.1 reliability notes](docs/PHASE_8_1.md). No 3D/AR processing or Hi3D credentials/workflows are changed.

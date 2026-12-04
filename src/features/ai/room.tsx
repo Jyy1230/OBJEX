@@ -46,6 +46,15 @@ export function RoomAnalysis({ id }: { id: string }) {
           ai.clear();
         }}
       />
+      <p className="text-caption text-muted">
+        {!image
+          ? "Choose a clear room photo, or skip AI and enter measurements manually."
+          : !consent
+            ? "Consent is required to analyse this photo."
+            : ai.busy
+              ? "Room analysis is processing; duplicate submissions are disabled."
+              : "Only tentative visible observations will be returned; confirm them against your room."}
+      </p>
       <Privacy checked={consent} onChange={setConsent} />
       <Button
         type="button"
