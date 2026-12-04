@@ -12,7 +12,7 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Keep a single GlbUpload and existing ModelViewer. Preserve geometry, texture optimisation, proportions and uniform pinch scaling. Local files use WebXR/Quick Look, never blob URLs in native Scene Viewer.
 - Do not make live Hi3D requests or consume credits. Keep HI3D_MOCK_MODE=true; credentials server-only. Generation testing is retained at /tools/generation, away from the primary journey.
 - Keep legacy OBJEX_LIVE_ACCESS_TOKEN, x-objex headers, task storage keys and Blob paths compatible.
-- Git identity: Joan Yee <joanyee2003@gmail.com>. Phase 8.1 uses fix/phase-8-ai-reliability from the latest main; preserve every teammate commit. The user authorises a normal main merge and production deployment only after required checks pass; never force push or rewrite history. Preserve teammate branches.
+- Git identity: Joan Yee <joanyee2003@gmail.com>. Phase 9 uses feature/phase-9-mobile-polish from the latest main; preserve every teammate commit. The user authorises a normal main merge and production deployment only after required checks pass; never force push or rewrite history. Preserve teammate branches.
 - Preserve existing repository visibility and deployment infrastructure. Do not create duplicate repositories/projects or buy domains/plans.
 
 ## Boundaries and security
@@ -36,6 +36,12 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Deterministic spatial/doorway/comparison functions remain authoritative. AI never applies orientations, changes allowances, verifies product dimensions or establishes clinical suitability. Source extraction requires editable review; applying reviewed values must leave physical confirmation false. Independent physical confirmation remains a separate action. Layout labels may contain supported orientation angles/option identifiers; geometric facts and diagrams come only from deterministic calculations. Invalid optional suggestions may be omitted, with a clearly labelled manual fallback.
 - AI records use a separate local key; old plans remain compatible. Save observations/summaries only explicitly, exclude original photos, and mark summaries stale after source plan/confirmed-observation changes. Preserve manual report, copy/text export and A4 printing without AI.
 - Same-origin validation, body/image limits, bounded tokens, cooldown/deduplication and instance limits are required. In-memory serverless controls are best effort, not durable distributed protection; document this and RUANG_AI_ENABLED kill switch. Do not add a paid limiter/database without user instruction.
+
+## Phase 9 presentation rules
+- Preserve PR #3 Discovery intent filtering, conflict handling and English-only interface; keep literal supplier/source information accurate. UI polish must not change server AI prompts, schemas, validation, rate/budget controls or deterministic calculation/storage contracts.
+- Phone comparison uses stacked full-width product cards; tablet/desktop may use columns. Do not squeeze products into narrow mobile columns. Reuse the same shared scenario and existing calculations.
+- Use 16–20px mobile page padding, 16px form input text, 44–48px touch targets and safe-area spacing. Preserve essential privacy/verification notices, explicit consent/physical confirmation, manual alternatives and reduced motion.
+- Viewer UI may change only surrounding markup/classes; preserve loading, geometry, source lifecycle, texture, scaling, USDZ/Quick Look/WebXR and all event/action handlers.
 
 ## Delivery checks
 Use npm and preserve package-lock.json. Run npm test, npm run lint, npm run typecheck, and npm run build after meaningful changes. Test provider contracts using injected fixtures, with no real Hi3D or Blob calls. Run the app and smoke-check the primary and contextual routes. Report actual results and limitations. Do not add tests that only mirror static placeholders. Keep README in sync with the implemented phase.

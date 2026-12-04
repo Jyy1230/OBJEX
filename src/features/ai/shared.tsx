@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Sparkles } from "lucide-react";
+import { Sparkles, ChevronDown } from "lucide-react";
 import { prepareAIImage } from "./image";
 export function AIPanel({
   title,
@@ -13,9 +13,10 @@ export function AIPanel({
     <details className="panel ai-panel my-5">
       <summary className="flex min-h-12 cursor-pointer items-center gap-2 text-small font-semibold">
         <Sparkles aria-hidden size={18} />
-        {title}
+        <span className="min-w-0 flex-1">{title}</span>
+        <ChevronDown size={18} className="ai-chevron" aria-hidden="true" />
       </summary>
-      <div className="mt-4 space-y-4">{children}</div>
+      <div className="ai-panel-content space-y-4">{children}</div>
     </details>
   );
 }
@@ -27,7 +28,7 @@ export function Privacy({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex min-h-11 items-start gap-3 text-caption text-muted">
+    <label className="privacy-consent flex min-h-11 items-start gap-3 text-caption text-muted">
       <input
         type="checkbox"
         checked={checked}

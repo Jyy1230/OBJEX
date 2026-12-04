@@ -4,11 +4,24 @@ import Link from "next/link";
 import { usePlan } from "../spatial/use-plan";
 import { allEquipment } from "../spatial/store";
 import { discoveryPlan } from "./contracts";
-import { discoveryCategories, discoveryConflict, inferCategories, inferredRoom, type DiscoveryCategory, type DiscoveryRoom } from "./discovery-intent";
+import {
+  discoveryCategories,
+  discoveryConflict,
+  inferCategories,
+  inferredRoom,
+  type DiscoveryCategory,
+  type DiscoveryRoom,
+} from "./discovery-intent";
 import { useAI } from "./use-ai";
 import { AIPanel, Privacy, AIState, Lines } from "./shared";
+import { Disclosure } from "../planning/visual-ui";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
-import { Button, primaryActionClass } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+function previewText(text: string) {
+  if (text.length <= 180) return text;
+  const cut = text.lastIndexOf(" ", 180);
+  return text.slice(0, cut > 110 ? cut : 180) + "…";
+}
 export function Discovery() {
   const { plan } = usePlan();
   const ai = useAI("discover-equipment");
@@ -16,11 +29,15 @@ export function Discovery() {
     [activity, setActivity] = useState(""),
     [room, setRoom] = useState<DiscoveryRoom | "">(""),
     [categories, setCategories] = useState<DiscoveryCategory[]>([]),
-    [terms, setTerms] = useState<"Not decided" | "Rent" | "Purchase">("Not decided"),
+    [terms, setTerms] = useState<"Not decided" | "Rent" | "Purchase">(
+      "Not decided",
+    ),
     [budget, setBudget] = useState(""),
     [consent, setConsent] = useState(false);
   const conflict = discoveryConflict(need, room || undefined, categories);
-  const requested = categories.length ? categories : inferCategories(need + "\n" + activity);
+  const requested = categories.length
+    ? categories
+    : inferCategories(need + "\n" + activity);
   return (
     <AIPanel title="Not sure where to start? Find equipment with AI">
       <p className="text-small text-muted">
@@ -30,7 +47,7 @@ export function Discovery() {
         Suggestions are categories to discuss with your care team, not clinical
         prescriptions.
       </p>
-      <div className="flex flex-wrap gap-2">
+      <div className="ai-example-prompts">
         {[
           "Plan space for a hospital bed in a bedroom",
           "Find a wheelchair for use at home",
@@ -73,7 +90,12 @@ export function Discovery() {
           void ai.run({
             text: need,
             room: room || undefined,
-            discovery: { categories: requested, activity, terms, budget: budget ? Number(budget) : undefined },
+            discovery: {
+              categories: requested,
+              activity,
+              terms,
+              budget: budget ? Number(budget) : undefined,
+            },
             plan: discoveryPlan(plan),
           });
         }}
@@ -92,15 +114,34 @@ export function Discovery() {
           />
         </label>
         <fieldset>
-          <legend className="text-small font-medium">Equipment to explore (optional)</legend>
+          <legend className="text-small font-medium">
+            Equipment to explore (optional)
+          </legend>
           <div className="mt-2 flex flex-wrap gap-2">
-            {discoveryCategories.map(category => <button key={category} type="button" aria-pressed={categories.includes(category)}
-              className={categories.includes(category) ? primaryActionClass + " !text-caption" : "secondary !text-caption"}
-              onClick={() => { setCategories(old => old.includes(category) ? old.filter(x => x !== category) : [...old, category]); ai.clear(); }}>
-              {category}
-            </button>)}
+            {discoveryCategories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={categories.includes(category)}
+                className="chip"
+                onClick={() => {
+                  setCategories((old) =>
+                    old.includes(category)
+                      ? old.filter((x) => x !== category)
+                      : [...old, category],
+                  );
+                  ai.clear();
+                }}
+              >
+                {category}
+              </button>
+            ))}
           </div>
-          <p className="mt-2 text-caption text-muted">{requested.length ? `Looking for: ${requested.join(", ")}` : "Not sure? Leave this blank and describe your needs."}</p>
+          <p className="mt-2 text-caption text-muted">
+            {requested.length
+              ? `Looking for: ${requested.join(", ")}`
+              : "Not sure? Leave this blank and describe your needs."}
+          </p>
         </fieldset>
         <label className="block text-small">
           Daily activities needing support (optional)
@@ -161,28 +202,53 @@ export function Discovery() {
             }}
           />
         </label>
-        {budget && <p className="text-caption text-muted">Prices are not verified. Confirm the actual price{terms === "Rent" ? " and rental period" : ""} with your supplier.</p>}
-        {conflict && <p role="alert" className="text-small font-medium">{conflict}</p>}
-        <Privacy checked={consent} onChange={(value) => { setConsent(value); if (!value) ai.clear(); }} />
-        <Button disabled={!consent || ai.busy || !!conflict || !need.trim()} type="submit">
+        {budget && (
+          <p className="text-caption text-muted">
+            Prices are not verified. Confirm the actual price
+            {terms === "Rent" ? " and rental period" : ""} with your supplier.
+          </p>
+        )}
+        {conflict && (
+          <p role="alert" className="text-small font-medium">
+            {conflict}
+          </p>
+        )}
+        <Privacy
+          checked={consent}
+          onChange={(value) => {
+            setConsent(value);
+            if (!value) ai.clear();
+          }}
+        />
+        <Button
+          disabled={!consent || ai.busy || !!conflict || !need.trim()}
+          type="submit"
+        >
           Find equipment with AI
         </Button>
       </form>
       <AIState busy={ai.busy} error={ai.error} available={!!ai.data} />
       {ai.data && (
         <>
-          {ai.data.recommendations.length === 0 && <p className="text-small font-medium">No matching equipment suggestions yet. Clarify your needs or browse equipment manually.</p>}
+          {ai.data.recommendations.length === 0 && (
+            <p className="text-small font-medium">
+              No matching equipment suggestions yet. Clarify your needs or
+              browse equipment manually.
+            </p>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             {ai.data.recommendations.map((r, i) => {
               const item = allEquipment(plan).find(
                 (x) => x.id === r.equipmentId,
               );
-              if (!item || (requested.length && !requested.some(category => item.category === category))) return null;
+              if (
+                !item ||
+                (requested.length &&
+                  !requested.some((category) => item.category === category))
+              )
+                return null;
               return (
-                <article
-                  className="rounded-control border border-border p-4"
-                  key={i}
-                >
+                <article className="ai-result-card" key={i}>
                   <EquipmentThumbnail
                     id={item.id}
                     image={item.referenceImage}
@@ -190,11 +256,26 @@ export function Discovery() {
                   />
                   <h3 className="mt-2 font-semibold">{item.name}</h3>
                   <p className="text-caption text-muted">{item.category}</p>
-                  <p className="my-2 text-small">{r.reason}</p>
-                  <Lines
-                    title="Planning considerations"
-                    items={r.considerations}
-                  />
+                  <p className="my-2 text-small">{previewText(r.reason)}</p>
+                  {r.reason.length > 180 && (
+                    <Disclosure title="Read full suggestion">
+                      <p>{r.reason}</p>
+                    </Disclosure>
+                  )}
+                  {r.considerations.length > 0 && (
+                    <p className="text-caption text-muted">
+                      {previewText(r.considerations[0])}
+                    </p>
+                  )}
+                  {(r.considerations.length > 1 ||
+                    r.considerations[0]?.length > 180) && (
+                    <Disclosure title="More planning considerations">
+                      <Lines
+                        title="Considerations to review"
+                        items={r.considerations}
+                      />
+                    </Disclosure>
+                  )}
                   <Link
                     className="secondary mt-3"
                     href={
@@ -209,11 +290,13 @@ export function Discovery() {
               );
             })}
           </div>
-          <Lines title="Confirm before choosing" items={ai.data.confirm} />
-          <Lines
-            title="Questions for supplier or care team"
-            items={ai.data.questions}
-          />
+          <Disclosure title="Before you choose">
+            <Lines title="Confirm before choosing" items={ai.data.confirm} />
+            <Lines
+              title="Questions for supplier or care team"
+              items={ai.data.questions}
+            />
+          </Disclosure>
           <Link className="secondary" href="/equipment/custom">
             Add custom equipment
           </Link>

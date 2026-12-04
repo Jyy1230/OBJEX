@@ -115,7 +115,7 @@ function SpecReview({
     (s) => Number(s) > 0 && Number(s) <= 10000,
   );
   return (
-    <div className="space-y-3 rounded-control border border-border p-3">
+    <div className="spec-review space-y-3 border border-border">
       <h3 className="font-semibold">Review extracted specifications</h3>
       <p className="safety-note">
         Not supplier-verified. Overall external dimensions must be checked
@@ -158,7 +158,11 @@ function SpecReview({
         {(["width", "depth", "height", "transportWidth"] as const).map((k) => {
           const q = data[k];
           return (
-            <div className="break-words text-small" key={k}>
+            <div
+              className="extracted-field break-words text-small"
+              data-missing={q.cm === null}
+              key={k}
+            >
               <strong>{k === "transportWidth" ? "Transport width" : k}</strong>:{" "}
               {q.cm !== null ? `${q.cm} cm` : "Not established"}
               <p className="text-caption text-muted">

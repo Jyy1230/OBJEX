@@ -1,4 +1,5 @@
 "use client";
+import { Disclosure } from "../planning/visual-ui";
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -155,8 +156,10 @@ function RoomReview({
         </div>
       ))}
       <Lines title="Areas to measure" items={data.measure} />
-      <Lines title="Preparation suggestions" items={data.preparation} />
-      <Lines title="Uncertainties" items={data.limitations} />
+      <Disclosure title="Preparation suggestions & limitations">
+        <Lines title="Preparation suggestions" items={data.preparation} />
+        <Lines title="Uncertainties" items={data.limitations} />
+      </Disclosure>
       <label className="flex min-h-11 gap-3 text-small">
         <input
           type="checkbox"

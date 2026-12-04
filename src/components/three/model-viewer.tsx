@@ -229,11 +229,11 @@ function ViewerSession({ src, file, alt, sample = true, onModelError, retryToken
       {phase === "loading" && <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface/90 p-6"><span className="h-8 w-8 rounded-full border-2 border-border border-t-accent motion-safe:animate-spin" aria-hidden="true"/><p role="status" className="text-small text-muted">Loading 3D model…</p></div>}
       {phase === "error" && <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 p-6 text-center"><p role="alert" className="max-w-md text-small text-error">{error}</p><Button onClick={onRetry}>Retry loading model</Button></div>}
     </div>
-    <div className="flex items-center justify-between gap-2"><p className="text-caption text-muted">Drag to rotate · Pinch to zoom</p><div className="flex gap-1" aria-label="Camera controls">
-      <button type="button" className={controlClass} aria-label="Zoom in" title="Zoom in" disabled={!ready} onClick={()=>viewer.current?.zoom(1)}><ZoomIn size={18}/></button>
-      <button type="button" className={controlClass} aria-label="Zoom out" title="Zoom out" disabled={!ready} onClick={()=>viewer.current?.zoom(-1)}><ZoomOut size={18}/></button>
-      <button type="button" className={controlClass} aria-label="Reset view" title="Reset view" disabled={!ready} onClick={resetCamera}><RotateCcw size={18}/></button>
-      <button type="button" className={controlClass} aria-label={`Auto-rotate ${autoRotate?"on":"off"}`} title={`Auto-rotate ${autoRotate?"on":"off"}`} disabled={!ready} aria-pressed={autoRotate} onClick={toggleRotation}>{autoRotate?<Pause size={18}/>:<Play size={18}/>}</button>
+    <div className="viewer-toolbar"><p className="text-caption text-muted">Drag to rotate · Pinch to zoom</p><div className="viewer-controls" aria-label="Camera controls">
+      <button type="button" className={controlClass+" !flex-col !gap-1 !px-2"} aria-label="Zoom in" title="Zoom in" disabled={!ready} onClick={()=>viewer.current?.zoom(1)}><ZoomIn size={18}/><span aria-hidden="true">Zoom +</span></button>
+      <button type="button" className={controlClass+" !flex-col !gap-1 !px-2"} aria-label="Zoom out" title="Zoom out" disabled={!ready} onClick={()=>viewer.current?.zoom(-1)}><ZoomOut size={18}/><span aria-hidden="true">Zoom −</span></button>
+      <button type="button" className={controlClass+" !flex-col !gap-1 !px-2"} aria-label="Reset view" title="Reset view" disabled={!ready} onClick={resetCamera}><RotateCcw size={18}/><span aria-hidden="true">Reset</span></button>
+      <button type="button" className={controlClass+" !flex-col !gap-1 !px-2"} aria-label={`Auto-rotate ${autoRotate?"on":"off"}`} title={`Auto-rotate ${autoRotate?"on":"off"}`} disabled={!ready} aria-pressed={autoRotate} onClick={toggleRotation}>{autoRotate?<Pause size={18}/>:<Play size={18}/>}<span aria-hidden="true">{autoRotate?"Pause":"Rotate"}</span></button>
     </div></div>
     <Button type="button" className="w-full" disabled={!ready || !arAvailable || iosPreparation === "preparing" || iosPreparation === "failed"} onClick={launchAR} aria-describedby="ar-help"><Maximize size={20} aria-hidden="true"/>View in your room</Button>
     <p className="safety-note">Visual preview — not to scale. Confirm physical equipment dimensions separately.</p>

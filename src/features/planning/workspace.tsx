@@ -3,8 +3,15 @@ import { Discovery } from "../ai/discovery";
 import { usePlan } from "../spatial/use-plan";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight, ArrowLeftRight, Ruler, Check, Upload, ClipboardList } from "lucide-react";
+import { EquipmentCard } from "./equipment-card";
+import { SectionHeading } from "@/components/ui/section-heading";
+import {
+  ArrowLeftRight,
+  Ruler,
+  Check,
+  Upload,
+  ClipboardList,
+} from "lucide-react";
 import { EquipmentThumbnail } from "./equipment-thumbnail";
 import { assetForEquipment, contextPath } from "./assets";
 import { Metrics, Disclosure } from "./visual-ui";
@@ -12,29 +19,198 @@ import { Button } from "@/components/ui/button";
 import { equipment, categories } from "./catalogue";
 import { type PlanningMeasurements } from "./fit";
 
-function dimension(value: unknown) { return typeof value === "number" && value > 0 && Number.isFinite(value) ? `${value} cm` : "Not entered"; }
-function confirmedSizes(m:PlanningMeasurements|undefined){return m?.confirmed===true&&[m.width,m.depth].every(n=>typeof n==='number'&&Number.isFinite(n)&&n>0&&n<=10000);}
+function dimension(value: unknown) {
+  return typeof value === "number" && value > 0 && Number.isFinite(value)
+    ? `${value} cm`
+    : "Not entered";
+}
+function confirmedSizes(m: PlanningMeasurements | undefined) {
+  return (
+    m?.confirmed === true &&
+    [m.width, m.depth].every(
+      (n) => typeof n === "number" && Number.isFinite(n) && n > 0 && n <= 10000,
+    )
+  );
+}
 
 export function Catalogue() {
-  const {plan,ready}=usePlan();
-  const [category,setCategory] = useState("All");
-  useEffect(() => { const category = new URLSearchParams(window.location.search).get("category"); if (category && [...categories,"Other"].some(c => c === category)) { const t = setTimeout(()=>setCategory(category),0); return ()=>clearTimeout(t); } }, []);
-  return <><div className="mb-5"><h1 className="text-h1 font-semibold">Equipment</h1><p className="mt-2 text-body text-muted">Find the right support for home.</p></div><Discovery/><Link href="/import" className="mb-5 flex min-h-13 items-center gap-3 rounded-control border border-[#AAC7C4] bg-[#D5E7E3]/70 px-4 font-medium text-accent"><Upload size={21}/>Import 3D Model</Link><Link href="/equipment/custom" className="secondary mb-4">Add custom equipment</Link><div className="chip-strip" role="group" aria-label="Equipment category">{["All",...categories,"Other"].map(c=><button key={c} className="chip" aria-pressed={category===c} onClick={()=>setCategory(c)}>{c}</button>)}</div><div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">{equipment.filter(i=>category === "All" || i.category === category).map(item=><article key={item.id} className="equipment-card min-w-0 overflow-hidden rounded-card border border-border/70"><Link href={`/equipment/${item.id}`} aria-label={`View details: ${item.name}`}><Image src={assetForEquipment(item.id)!.illustration} width={640} height={640} sizes="(min-width:768px) 260px, 45vw" alt={`${item.name} conceptual clay illustration`} className="equipment-art !rounded-b-none"/><div className="px-3 pt-3 pb-4"><h2 className="text-small font-semibold leading-snug">{item.name}</h2><p className="mt-1 text-caption text-muted">Example equipment</p><p className="mt-1 text-caption text-muted">{ready&&confirmedSizes(plan.measurements[item.id])?"User-confirmed dimensions":"Dimensions unconfirmed"}</p><span className="mt-3 inline-flex min-h-11 items-center gap-1 text-small font-medium text-accent">View details<ArrowRight size={15}/></span>{assetForEquipment(item.id)?.model&&<p className="text-caption text-success">3D preview ready</p>}</div></Link></article>)}</div>{Object.values(plan.customEquipment).length>0&&<section className="mt-6"><h2 className="text-h3 font-semibold">Your custom equipment</h2><div className="mt-3 grid grid-cols-2 gap-3">{Object.values(plan.customEquipment).filter(item=>category==="All"||item.category===category).map(item=><Link className="panel" href={contextPath("/equipment/custom",item.id)} key={item.id}><EquipmentThumbnail id={item.id} image={item.referenceImage} name={item.name}/><h3 className="mt-3 text-small font-semibold">{item.name}</h3><p className="mt-1 text-caption text-muted">{item.category} · Your entry</p><p className="mt-1 text-caption text-muted">{confirmedSizes(plan.measurements[item.id])?"User-confirmed dimensions":"Dimensions unconfirmed"}</p></Link>)}</div></section>}<Disclosure title="About these examples"><p>Illustrations only, not verified supplier products. Confirm dimensions, source/date, prices and availability with your supplier before ordering.</p></Disclosure></>;
-
+  const { plan, ready } = usePlan();
+  const [category, setCategory] = useState("All");
+  useEffect(() => {
+    const category = new URLSearchParams(window.location.search).get(
+      "category",
+    );
+    if (category && [...categories, "Other"].some((c) => c === category)) {
+      const t = setTimeout(() => setCategory(category), 0);
+      return () => clearTimeout(t);
+    }
+  }, []);
+  return (
+    <>
+      <div className="page-intro">
+        <p className="eyebrow">PLAN FOR YOUR HOME</p>
+        <h1 className="text-h1 font-semibold">Equipment</h1>
+        <p className="mt-2 text-body text-muted">
+          Find the right support for home.
+        </p>
+      </div>
+      <div className="catalogue-actions">
+        <Link href="/import" className="secondary">
+          <Upload size={19} />
+          Import 3D Model
+        </Link>
+        <Link href="/equipment/custom" className="secondary">
+          Add custom equipment
+        </Link>
+      </div>
+      <Discovery />
+      <SectionHeading
+        title="Browse equipment"
+        description="Conceptual examples, ready for your measurements."
+      />
+      <div className="chip-strip" role="group" aria-label="Equipment category">
+        {["All", ...categories, "Other"].map((c) => (
+          <button
+            key={c}
+            className="chip"
+            aria-pressed={category === c}
+            onClick={() => setCategory(c)}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+      <div className="catalogue-grid">
+        {equipment
+          .filter((i) => category === "All" || i.category === category)
+          .map((item) => (
+            <EquipmentCard
+              key={item.id}
+              item={item}
+              src={assetForEquipment(item.id)!.illustration}
+              confirmed={ready && confirmedSizes(plan.measurements[item.id])}
+              modelAvailable={!!assetForEquipment(item.id)?.model}
+            />
+          ))}
+      </div>
+      {Object.values(plan.customEquipment).length > 0 && (
+        <section className="mt-6">
+          <h2 className="text-h3 font-semibold">Your custom equipment</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {Object.values(plan.customEquipment)
+              .filter(
+                (item) => category === "All" || item.category === category,
+              )
+              .map((item) => (
+                <Link
+                  className="panel"
+                  href={contextPath("/equipment/custom", item.id)}
+                  key={item.id}
+                >
+                  <EquipmentThumbnail
+                    id={item.id}
+                    image={item.referenceImage}
+                    name={item.name}
+                  />
+                  <h3 className="mt-3 text-small font-semibold">{item.name}</h3>
+                  <p className="mt-1 text-caption text-muted">
+                    {item.category} · Your entry
+                  </p>
+                  <p className="mt-1 text-caption text-muted">
+                    {confirmedSizes(plan.measurements[item.id])
+                      ? "User-confirmed dimensions"
+                      : "Dimensions unconfirmed"}
+                  </p>
+                </Link>
+              ))}
+          </div>
+        </section>
+      )}
+      <Disclosure title="About these examples">
+        <p>
+          Illustrations only, not verified supplier products. Confirm
+          dimensions, source/date, prices and availability with your supplier
+          before ordering.
+        </p>
+      </Disclosure>
+    </>
+  );
 }
-export function EquipmentActions({id}: {id:string}) {
-  const {plan,update,ready,warning,saved} = usePlan();
+export function EquipmentActions({ id }: { id: string }) {
+  const { plan, update, ready, warning, saved } = usePlan();
   const selected = plan.selected.includes(id);
-  return <div className="mt-5"><div className="grid grid-cols-2 gap-3"><Link href={`/space-fit?equipment=${id}`} className="secondary !px-3"><Ruler size={16}/>Check space</Link><Button className="!bg-[#E9EFE8] !px-3 !text-accent" disabled={!ready || selected} onClick={()=>update({...plan,selected:[...plan.selected,id]})}>{selected ? <Check size={16}/> : <ClipboardList size={16}/>} {selected ? "In My Plan" : "Add to My Plan"}</Button></div><Link href={`/compare?equipment=${id}`} className="mt-2 inline-flex min-h-11 items-center gap-2 text-small text-accent"><ArrowLeftRight size={16}/>Add to comparison</Link><Link href={contextPath("/doorway",id)} className="ml-3 inline-flex min-h-11 items-center text-small text-accent">Check doorway</Link>{saved>0&&!warning&&<p key={saved} role="status" className="saved-feedback text-caption text-success">Saved to My Plan</p>}{warning && <p role="alert" className="text-small text-error">{warning}</p>}</div>;
-
+  return (
+    <div className="detail-actions mt-5">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Link href={`/space-fit?equipment=${id}`} className="secondary !px-3">
+          <Ruler size={16} />
+          Check space
+        </Link>
+        <Button
+          className="!bg-[#E9EFE8] !px-3 !text-accent"
+          disabled={!ready || selected}
+          onClick={() => update({ ...plan, selected: [...plan.selected, id] })}
+        >
+          {selected ? <Check size={16} /> : <ClipboardList size={16} />}{" "}
+          {selected ? "In My Plan" : "Add to My Plan"}
+        </Button>
+      </div>
+      <Link
+        href={`/compare?equipment=${id}`}
+        className="mt-2 inline-flex min-h-11 items-center gap-2 text-small text-accent"
+      >
+        <ArrowLeftRight size={16} />
+        Add to comparison
+      </Link>
+      <Link
+        href={contextPath("/doorway", id)}
+        className="ml-3 inline-flex min-h-11 items-center text-small text-accent"
+      >
+        Check doorway
+      </Link>
+      {saved > 0 && !warning && (
+        <p
+          key={saved}
+          role="status"
+          className="saved-feedback text-caption text-success"
+        >
+          Saved to My Plan
+        </p>
+      )}
+      {warning && (
+        <p role="alert" className="text-small text-error">
+          {warning}
+        </p>
+      )}
+    </div>
+  );
 }
 
-export function EquipmentMeasurements({id}: {id:string}) {
-  const {plan,ready}=usePlan();const m=ready?plan.measurements[id]:undefined;
-  return <section className="my-4" aria-label="Physical equipment measurements"><h2 className="text-small font-semibold">Physical equipment measurements</h2><Metrics values={[["Width",dimension(m?.width)],["Depth",dimension(m?.depth)],["Height",dimension(m?.height)]]}/><p className="text-caption text-muted">{confirmedSizes(m)?"Width/depth user-confirmed; height is user-entered. Not independently verified.":"Dimensions unconfirmed. Model geometry and AR preview do not verify physical size."}</p></section>;
+export function EquipmentMeasurements({ id }: { id: string }) {
+  const { plan, ready } = usePlan();
+  const m = ready ? plan.measurements[id] : undefined;
+  return (
+    <section className="my-4" aria-label="Physical equipment measurements">
+      <h2 className="text-small font-semibold">
+        Physical equipment measurements
+      </h2>
+      <Metrics
+        values={[
+          ["Width", dimension(m?.width)],
+          ["Depth", dimension(m?.depth)],
+          ["Height", dimension(m?.height)],
+        ]}
+      />
+      <p className="text-caption text-muted">
+        {confirmedSizes(m)
+          ? "Width/depth user-confirmed; height is user-entered. Not independently verified."
+          : "Dimensions unconfirmed. Model geometry and AR preview do not verify physical size."}
+      </p>
+    </section>
+  );
 }
 
-export { SpaceCheck } from '../spatial/space-check';
+export { SpaceCheck } from "../spatial/space-check";
 
-export { Compare } from '../spatial/compare';
-export { MyPlan } from '../spatial/dashboard';
+export { Compare } from "../spatial/compare";
+export { MyPlan } from "../spatial/dashboard";

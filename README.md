@@ -79,3 +79,9 @@ Before explicit submission, users consent to sending the displayed inputs to an 
 See [Phase 8 setup, controls, models, verification and phone testing](docs/PHASE_8.md). Serverless in-memory abuse controls are best effort; the existing Gateway budget and optional kill switch remain important. No automatic requests/retries, new services, paid plans, provider keys or model fallbacks were added.
 
 Phase 8.1 improves layout output validation and partial-result handling, adds a labelled deterministic manual orientation fallback, separates AI extraction review from physical measurement confirmation, and moves the compact AI summary below the saved plan. See [Phase 8.1 reliability notes](docs/PHASE_8_1.md). No 3D/AR processing or Hi3D credentials/workflows are changed.
+
+## Phase 9 — mobile product polish
+
+The Home journey, reusable equipment/category cards, Discovery presentation, equipment details, viewer toolbar, numbered Space Check sections, extraction/room-analysis panels, stacked mobile comparison and My Plan checklist/report actions share the existing RUANG design system. PR #3 category intent and English-interface behaviour are retained. Primary navigation stays Home / Equipment / My Plan.
+
+See [Phase 9 release and browser verification](docs/PHASE_9.md). `scripts/verify-phase9.mjs` checks stacked mobile cards, tablet/desktop columns, shared calculations, preferences, checklist persistence, report/PDF, 16px form inputs, navigation and real viewer controls at 320–430px and larger sizes. Existing six-workflow, reliability and Discovery browser scripts remain available. No live AI or Hi3D calls are needed for these checks.
