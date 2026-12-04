@@ -55,7 +55,9 @@ export function OrientationCards({
                   ? "Clockwise 90°"
                   : "Qualitative only"}
             </p>
-            {r && <SpatialDiagram m={measurement} r={r} id={category} />}
+            {r && (
+              <SpatialDiagram compact m={measurement} r={r} id={category} />
+            )}
             {o.recommendation && (
               <p className="mt-2 text-small">{o.recommendation}</p>
             )}

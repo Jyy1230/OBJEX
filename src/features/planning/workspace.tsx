@@ -4,7 +4,6 @@ import { usePlan } from "../spatial/use-plan";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { EquipmentCard } from "./equipment-card";
-import { SectionHeading } from "@/components/ui/section-heading";
 import {
   ArrowLeftRight,
   Ruler,
@@ -48,26 +47,8 @@ export function Catalogue() {
   return (
     <>
       <div className="page-intro">
-        <p className="eyebrow">PLAN FOR YOUR HOME</p>
         <h1 className="text-h1 font-semibold">Equipment</h1>
-        <p className="mt-2 text-body text-muted">
-          Find the right support for home.
-        </p>
       </div>
-      <div className="catalogue-actions">
-        <Link href="/import" className="secondary">
-          <Upload size={19} />
-          Import 3D Model
-        </Link>
-        <Link href="/equipment/custom" className="secondary">
-          Add custom equipment
-        </Link>
-      </div>
-      <Discovery />
-      <SectionHeading
-        title="Browse equipment"
-        description="Conceptual examples, ready for your measurements."
-      />
       <div className="chip-strip" role="group" aria-label="Equipment category">
         {["All", ...categories, "Other"].map((c) => (
           <button
@@ -80,6 +61,10 @@ export function Catalogue() {
           </button>
         ))}
       </div>
+      <Discovery />
+      <p className="mb-3 text-caption text-muted">
+        Example equipment · Add your own confirmed sizes.
+      </p>
       <div className="catalogue-grid">
         {equipment
           .filter((i) => category === "All" || i.category === category)
@@ -126,6 +111,15 @@ export function Catalogue() {
           </div>
         </section>
       )}
+      <div className="catalogue-actions">
+        <Link href="/import" className="secondary">
+          <Upload size={19} />
+          Import 3D Model
+        </Link>
+        <Link href="/equipment/custom" className="secondary">
+          Add custom equipment
+        </Link>
+      </div>
       <Disclosure title="About these examples">
         <p>
           Illustrations only, not verified supplier products. Confirm
@@ -142,9 +136,12 @@ export function EquipmentActions({ id }: { id: string }) {
   return (
     <div className="detail-actions mt-5">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Link href={`/space-fit?equipment=${id}`} className="secondary !px-3">
+        <Link
+          href={`/space-fit?equipment=${id}`}
+          className="plan-equipment-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-accent px-3 text-small font-semibold text-white"
+        >
           <Ruler size={16} />
-          Check space
+          Plan with this equipment
         </Link>
         <Button
           className="!bg-[#E9EFE8] !px-3 !text-accent"
@@ -160,7 +157,7 @@ export function EquipmentActions({ id }: { id: string }) {
         className="mt-2 inline-flex min-h-11 items-center gap-2 text-small text-accent"
       >
         <ArrowLeftRight size={16} />
-        Add to comparison
+        Compare options
       </Link>
       <Link
         href={contextPath("/doorway", id)}
@@ -191,9 +188,7 @@ export function EquipmentMeasurements({ id }: { id: string }) {
   const m = ready ? plan.measurements[id] : undefined;
   return (
     <section className="my-4" aria-label="Physical equipment measurements">
-      <h2 className="text-small font-semibold">
-        Physical equipment measurements
-      </h2>
+      <h2 className="text-small font-semibold">Equipment size</h2>
       <Metrics
         values={[
           ["Width", dimension(m?.width)],

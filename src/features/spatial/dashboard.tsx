@@ -84,7 +84,7 @@ export function MyPlan() {
       </section>
       {facts.issues.length > 0 && (
         <section className="panel mb-5">
-          <h2 className="text-h3 font-semibold">Unresolved planning issues</h2>
+          <h2 className="text-h3 font-semibold">Needs attention</h2>
           <ul className="mt-3 space-y-3 text-small">
             {facts.issues.map((issue) => (
               <li key={issue.id}>
@@ -206,11 +206,17 @@ export function MyPlan() {
                     </dd>
                   </div>
                 </dl>
-                <p className="mt-4 rounded-control bg-[#E9EFE8] p-3 text-small">
-                  <strong>Next:</strong>{" "}
+                <Link
+                  href={
+                    facts.entries.find((f) => f.id === item.id)?.issues[0]
+                      ?.action.href ?? "/report"
+                  }
+                  className="text-action mt-3"
+                >
                   {facts.entries.find((f) => f.id === item.id)?.issues[0]
-                    ?.text ?? e.next}
-                </p>
+                    ?.action.label ?? "View report"}{" "}
+                  →
+                </Link>
                 <details
                   id={`preparation-${item.id}`}
                   className="disclosure mt-5"
@@ -337,7 +343,11 @@ export function MyPlan() {
         <Link className={primaryActionClass} href="/report">
           View report
         </Link>
-        <Button disabled={!progress.entries.length} onClick={() => void copy()}>
+        <Button
+          className="secondary"
+          disabled={!progress.entries.length}
+          onClick={() => void copy()}
+        >
           Copy summary
         </Button>
         <button

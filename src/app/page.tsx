@@ -1,58 +1,28 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, Box, ScanLine, Ruler } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { primaryActionClass } from "@/components/ui/button";
-import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { equipment } from "@/features/planning/catalogue";
 import { assetForEquipment } from "@/features/planning/assets";
 import { EquipmentCard } from "@/features/planning/equipment-card";
 import { Discovery } from "@/features/ai/discovery";
 const steps = [
-  {
-    title: "Choose your equipment",
-    text: "Explore care equipment or add your own.",
-    icon: Box,
-    href: "/equipment",
-  },
-  {
-    title: "See it in your room",
-    text: "Import a matching model to try an AR preview.",
-    icon: ScanLine,
-    href: "/import",
-  },
-  {
-    title: "Measure. Compare. Prepare.",
-    text: "Check your space and build a plan to discuss.",
-    icon: Ruler,
-    href: "/space-fit",
-  },
+  { title: "Choose equipment", image: "step-choose.webp", href: "/equipment" },
+  { title: "See it at home", image: "step-ar.webp", href: "/import" },
+  { title: "Check your space", image: "step-measure.webp", href: "/space-fit" },
 ];
 export default function Home() {
   return (
     <>
-      <section className="home-hero">
-        <div className="hero-enter">
-          <p className="eyebrow">FOR FAMILIES. FOR CAREGIVERS.</p>
+      <section className="home-hero warm-section">
+        <div className="hero-copy">
           <h1 className="hero-title">
             Make room
             <br />
             for care.
           </h1>
-          <p className="hero-description">
-            A little clarity before care comes home. Explore equipment, preview
-            it with AR and plan with your measurements.
-          </p>
-          <div className="hero-actions">
-            <Link href="/equipment" className={primaryActionClass}>
-              Start planning
-              <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-            <Link href="/my-plan" className="text-action">
-              Resume My Plan
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
+          <p className="hero-description">Find equipment. Plan your space.</p>
         </div>
         <figure className="hero-illustration">
           <Image
@@ -67,16 +37,24 @@ export default function Home() {
             Conceptual brand illustration.
           </figcaption>
         </figure>
+        <div className="hero-actions">
+          <Link href="/equipment" className={primaryActionClass}>
+            Start planning
+            <ArrowRight size={18} aria-hidden />
+          </Link>
+          <Link href="/my-plan" className="text-action">
+            Resume plan
+          </Link>
+        </div>
       </section>
       <Discovery />
       <section className="home-section" aria-labelledby="equipment-categories">
         <SectionHeading
           title="Explore equipment"
-          description="Find a starting point for your home."
           action={
             <Link href="/equipment" className="text-action">
               View all
-              <ArrowRight size={16} />
+              <ArrowRight size={16} aria-hidden />
             </Link>
           }
         />
@@ -97,42 +75,41 @@ export default function Home() {
           Illustrative examples. Confirm actual equipment details with your
           supplier.
         </p>
-        <Link href="/equipment/custom" className="text-action mt-3">
-          Have something else in mind? Add custom equipment
-          <ArrowRight size={16} />
+        <Link href="/equipment/custom" className="text-action mt-2">
+          Add custom equipment
+          <ArrowRight size={16} aria-hidden />
         </Link>
       </section>
-      <section className="home-section" aria-labelledby="how-it-works">
-        <p className="eyebrow">FROM QUESTIONS TO A PLAN</p>
+      <section
+        className="home-section how-section warm-section"
+        aria-labelledby="how-it-works"
+      >
         <h2 id="how-it-works" className="text-h2 font-semibold">
-          Three steps to a clearer space.
+          How it works
         </h2>
         <ol className="journey-steps">
           {steps.map((step, index) => (
             <li key={step.title}>
-              <Reveal delay={index * 60}>
-                <Link href={step.href} className="journey-step">
-                  <div className="journey-step-top">
-                    <span className="section-step">0{index + 1}</span>
-                    <step.icon size={24} strokeWidth={1.6} aria-hidden="true" />
-                  </div>
-                  <h3 className="font-semibold">{step.title}</h3>
-                  <p className="mt-2 text-small text-muted">{step.text}</p>
-                  <ArrowRight
-                    size={18}
-                    className="mt-4 text-accent"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </Reveal>
+              <Link href={step.href} className="journey-step">
+                <span className="section-step">{index + 1}</span>
+                <Image
+                  src={`/images/${step.image}`}
+                  alt=""
+                  width={80}
+                  height={64}
+                  sizes="80px"
+                />
+                <h3 className="font-semibold">{step.title}</h3>
+                <ArrowRight size={17} aria-hidden />
+              </Link>
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-caption text-muted">
-          AR is an optional visual preview. Space checks use confirmed
-          measurements, not a room scan or clinical assessment.
-        </p>
       </section>
+      <p className="mt-5 text-caption text-muted">
+        AR is an optional visual preview. Space checks use confirmed
+        measurements, not a room scan or clinical assessment.
+      </p>
     </>
   );
 }

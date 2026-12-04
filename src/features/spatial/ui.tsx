@@ -108,7 +108,13 @@ export function Status({
     </p>
   );
 }
-export function PlanningLinks({ id }: { id: string }) {
+export function PlanningLinks({
+  id,
+  omitPaths = [],
+}: {
+  id: string;
+  omitPaths?: string[];
+}) {
   const pathname = usePathname();
   return (
     <div className="planning-links mt-4 text-small text-accent">
@@ -118,7 +124,7 @@ export function PlanningLinks({ id }: { id: string }) {
         ["/import", "Import matching model"],
         ["/compare", "Compare options"],
       ]
-        .filter(([path]) => path !== pathname)
+        .filter(([path]) => path !== pathname && !omitPaths.includes(path))
         .map(([path, label]) => (
           <Link
             className="inline-flex min-h-11 items-center gap-1"
@@ -135,7 +141,9 @@ export function PlanningLinks({ id }: { id: string }) {
 export function PhysicalFields({
   m,
   set,
+  compact = false,
 }: {
+  compact?: boolean;
   m: SpatialMeasurements;
   set: (next: SpatialMeasurements) => void;
 }) {
@@ -154,18 +162,39 @@ export function PhysicalFields({
           onChange={(v) => set({ ...m, depth: number(v), confirmed: false })}
           required
         />
-        <Field
-          label="Optional equipment height (cm)"
-          value={m.height}
-          onChange={(v) => set({ ...m, height: number(v) })}
-        />
       </div>
-      <Field
-        label="Measurement source"
-        type="text"
-        value={m.source}
-        onChange={(v) => set({ ...m, source: v })}
-      />
+      {compact ? (
+        <details className="size-source-details">
+          <summary className="min-h-11 cursor-pointer text-small font-medium">
+            Optional height & measurement source
+          </summary>
+          <Field
+            label="Optional equipment height (cm)"
+            value={m.height}
+            onChange={(v) => set({ ...m, height: number(v) })}
+          />
+          <Field
+            label="Measurement source"
+            type="text"
+            value={m.source}
+            onChange={(v) => set({ ...m, source: v })}
+          />
+        </details>
+      ) : (
+        <>
+          <Field
+            label="Optional equipment height (cm)"
+            value={m.height}
+            onChange={(v) => set({ ...m, height: number(v) })}
+          />
+          <Field
+            label="Measurement source"
+            type="text"
+            value={m.source}
+            onChange={(v) => set({ ...m, source: v })}
+          />
+        </>
+      )}
       <label className="flex min-h-12 items-start gap-3 text-small">
         <input
           type="checkbox"

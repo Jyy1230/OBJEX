@@ -109,11 +109,12 @@ try {
   await panel.getByRole("checkbox").check();
   const before = await p.evaluate(() => localStorage.getItem("ruang:plan:v1"));
   await panel
-    .getByRole("button", { name: "Explain planning results", exact: true })
+    .getByRole("button", { name: "Get AI insights", exact: true })
     .click();
   await panel
     .getByRole("heading", { name: "Review your delivery arrangements." })
     .waitFor();
+  await panel.getByText("Calculated planning facts", { exact: true }).click();
   await panel.getByText("85 / 55 cm", { exact: true }).waitFor();
   await panel.getByText("5 cm", { exact: true }).waitFor();
   assert.equal(
@@ -227,6 +228,9 @@ try {
     ),
   );
   await summary
+    .getByText("Saved facts & missing information", { exact: true })
+    .click();
+  await summary
     .getByText("Fully assembled · confirmed", { exact: true })
     .first()
     .waitFor();
@@ -258,7 +262,7 @@ try {
   await panel.getByRole("checkbox").check();
   fail = true;
   await panel
-    .getByRole("button", { name: "Explain planning results", exact: true })
+    .getByRole("button", { name: "Get AI insights", exact: true })
     .click();
   await panel
     .getByRole("heading", {

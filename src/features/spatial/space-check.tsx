@@ -1,4 +1,7 @@
 "use client";
+import { RoomMeasurementGuide } from "./measurement-guide";
+import { SavedDoorwaySummary } from "./doorway-summary";
+import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
 import { contextPath } from "../planning/assets";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PlanningAI } from "../ai/planning";
@@ -110,53 +113,65 @@ export function SpaceCheck({
     );
   return (
     <>
-      <p className="eyebrow">SPATIAL PLANNING</p>
       <h1 className="text-h1 font-semibold">Check your space</h1>
       <p className="safety-note my-4">
         Footprint planning only — not clinical safety, accessibility or delivery
         clearance.
       </p>
-      <RoomAnalysis key={id} id={id} />
       <div className="grid items-start gap-6 md:grid-cols-2">
         <form
           id="space-measurements"
           className="panel planning-form space-y-4"
           onSubmit={submit}
         >
-          <EquipmentSelect plan={plan} id={id} onChange={choose} />
+          <div className="selected-equipment-row mb-4">
+            <EquipmentThumbnail id={id} className="h-14 w-14" />
+            <div className="min-w-0 flex-1">
+              <EquipmentSelect plan={plan} id={id} onChange={choose} />
+            </div>
+          </div>
           <section className="measurement-section !mt-0 !border-0 !pt-0">
             <SectionHeading
               step={1}
-              title="Equipment dimensions"
+              title="Equipment size"
               description="Use external dimensions from your supplier or a physical measurement."
             />
-            <PhysicalFields m={m} set={edit} />
+            <PhysicalFields m={m} set={edit} compact />
           </section>
           <section className="measurement-section">
             <SectionHeading
               step={2}
-              title="Available room space"
+              title="Room size"
               description="Measure the clear rectangle you plan to use."
             />
-            <div className="grid grid-cols-2 gap-3">
-              <Field
-                label="Available floor width (cm)"
-                value={m.roomWidth}
-                onChange={(v) => edit({ ...m, roomWidth: number(v) })}
-                required
-              />
-              <Field
-                label="Available floor depth (cm)"
-                value={m.roomDepth}
-                onChange={(v) => edit({ ...m, roomDepth: number(v) })}
-                required
-              />
+            <div className="room-input-layout">
+              <RoomMeasurementGuide width={m.roomWidth} depth={m.roomDepth} />
+              <div className="grid grid-cols-2 gap-3">
+                <Field
+                  label="Available floor width (cm)"
+                  value={m.roomWidth}
+                  onChange={(v) => edit({ ...m, roomWidth: number(v) })}
+                  required
+                />
+                <Field
+                  label="Available floor depth (cm)"
+                  value={m.roomDepth}
+                  onChange={(v) => edit({ ...m, roomDepth: number(v) })}
+                  required
+                />
+              </div>
             </div>
           </section>
-          <section className="measurement-section">
+          <details
+            className="measurement-section access-disclosure"
+            open={m.mode === "advanced" || undefined}
+          >
+            <summary className="min-h-11 cursor-pointer font-semibold">
+              Access allowances & orientation
+            </summary>
             <SectionHeading
               step={3}
-              title="Access and clearance"
+              title="Extra space"
               description="Choose a footprint check or include your own access allowances."
             />
             <fieldset className="space-y-3">
@@ -288,9 +303,9 @@ export function SpaceCheck({
                 onChange={(v) => edit({ ...m, sourceDate: v })}
               />
             </Disclosure>
-          </section>
+          </details>
           <Button className="w-full" type="submit">
-            Check fit & save
+            Save to My Plan
           </Button>
           {error && (
             <p role="alert" className="text-small text-error">
@@ -308,18 +323,25 @@ export function SpaceCheck({
             </p>
           )}
         </form>
-        <section className="panel">
+        <section className="panel space-results">
           <SectionHeading step={4} title="Space check results" />
           <h2 className="text-h3 font-semibold">
             {resolveEquipment(plan, id)?.name} footprint
           </h2>
           {r ? (
             <div className="result-enter">
-              <div className="my-4 space-y-3">
+              <div
+                className={`footprint-result my-4 space-y-2 ${r.footprintFits ? "is-fit" : "is-overflow"}`}
+              >
                 <Status
                   tone={r.footprintFits ? "success" : "error"}
                   text={`Equipment footprint: ${r.footprintFits ? "Fits" : "Does not fit"}`}
                 />
+                <p className="text-small">
+                  Room: {m.roomWidth} × {m.roomDepth} cm
+                  <br />
+                  Equipment: {r.width} × {r.depth} cm
+                </p>
                 {r.advanced && (
                   <Status
                     tone={
@@ -354,6 +376,7 @@ export function SpaceCheck({
                 Rotate 90°
               </button>
               <SpatialDiagram
+                compact
                 m={m}
                 r={r}
                 id={resolveEquipment(plan, id)?.category ?? id}
@@ -389,6 +412,15 @@ export function SpaceCheck({
               equipment dimensions.
             </p>
           )}
+          <SavedDoorwaySummary
+            input={plan.doorways[id]}
+            action={saved === 0}
+            id={id}
+            notApplicable={plan.optional[id]?.doorway === "na"}
+          />
+          <a href="#space-measurements" className="text-action mt-3">
+            Edit measurements
+          </a>
           {saved > 0 && !warning && (
             <Link
               className={primaryActionClass + " mt-4"}
@@ -397,7 +429,7 @@ export function SpaceCheck({
               Check doorway
             </Link>
           )}
-          <PlanningLinks id={id} />
+          <PlanningLinks id={id} omitPaths={["/doorway"]} />
           <Link href="/my-plan" className="secondary mt-4">
             Review My Plan
           </Link>
@@ -410,6 +442,7 @@ export function SpaceCheck({
           />
         </section>
       </div>
+      <RoomAnalysis key={id} id={id} />
     </>
   );
 }

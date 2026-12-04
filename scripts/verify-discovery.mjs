@@ -11,7 +11,7 @@ try {
     await route.fulfill({json:{data:{recommendations:[item("wheelchair"),item("care-bed"),item("commode")],confirm:[],questions:[]},source:"live-ai",model:"mock-browser",reviewRequired:true}});
   });
   await p.goto(process.env.RUANG_TEST_BASE_URL ?? "http://localhost:3000");
-  const panel=p.locator("details").filter({has:p.getByText("Not sure where to start? Find equipment with AI",{exact:true})});
+  const panel=p.locator("details").filter({has:p.getByText("Find equipment with AI",{exact:true})});
   await panel.locator(":scope > summary").click();
   const text=await panel.innerText();
   assert.doesNotMatch(text,/Merancang|想为|Bahasa Melayu|Mandarin/);

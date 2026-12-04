@@ -54,7 +54,6 @@ export function EquipmentCard({
           </div>
           {!categoryOnly && (
             <>
-              <p className="mt-1 text-caption text-muted">{item.category}</p>
               {confirmed && (
                 <p className="mt-2 text-caption text-success">
                   User-confirmed dimensions
@@ -65,9 +64,6 @@ export function EquipmentCard({
                   Matching 3D model available
                 </p>
               )}
-              <span className="mt-3 inline-flex items-center text-small font-medium text-accent">
-                View details
-              </span>
             </>
           )}
         </div>

@@ -45,7 +45,7 @@ const fixtures = JSON.parse(
       "/equipment",
     );
     let panel = p.locator("details").filter({
-      has: p.getByText("Not sure where to start? Find equipment with AI", {
+      has: p.getByText("Find equipment with AI", {
         exact: true,
       }),
     });
@@ -123,6 +123,9 @@ const fixtures = JSON.parse(
     await p
       .getByRole("link", { name: "Check your space", exact: true })
       .click();
+    await p
+      .getByText("Access allowances & orientation", { exact: true })
+      .click();
     await p.getByLabel("Advanced Space Planning", { exact: true }).check();
     for (const [label, value] of [
       ["Available floor width (cm)", "180"],
@@ -141,7 +144,7 @@ const fixtures = JSON.parse(
       .filter({ has: p.locator('option[value="auto"]') })
       .first()
       .selectOption("original");
-    await p.getByRole("button", { name: "Check fit & save" }).click();
+    await p.getByRole("button", { name: "Save to My Plan" }).click();
     panel = p
       .locator("details")
       .filter({ has: p.getByText("Understand your room", { exact: true }) });
@@ -172,11 +175,10 @@ const fixtures = JSON.parse(
       .locator("details")
       .filter({ has: p.getByText("AI Planning Insights", { exact: true }) });
     await panel.locator(":scope > summary").click();
+    await panel.getByText("Calculated planning facts", { exact: true }).click();
     await panel.getByText("210 × 240 cm", { exact: true }).first().waitFor();
     await panel.getByRole("checkbox").check();
-    await panel
-      .getByRole("button", { name: "Explain planning results" })
-      .click();
+    await panel.getByRole("button", { name: "Get AI insights" }).click();
     await panel
       .getByRole("heading", { name: "Review your selected access allowances" })
       .waitFor();
@@ -298,7 +300,7 @@ const fixtures = JSON.parse(
     });
     await p.goto(base);
     panel = p.locator("details").filter({
-      has: p.getByText("Not sure where to start? Find equipment with AI", {
+      has: p.getByText("Find equipment with AI", {
         exact: true,
       }),
     });

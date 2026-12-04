@@ -122,7 +122,16 @@ export function AISummary({
         {local.warning && <p role="alert">{local.warning}</p>}
       </div>
       <div className="mt-5">
-        <FactCards facts={facts} showIssues={false} />
+        {compact ? (
+          <details>
+            <summary className="min-h-11 cursor-pointer text-small font-semibold">
+              Saved facts & missing information
+            </summary>
+            <FactCards facts={facts} showIssues={false} />
+          </details>
+        ) : (
+          <FactCards facts={facts} showIssues={false} />
+        )}
       </div>
       {data && (
         <div className="space-y-3 break-words">

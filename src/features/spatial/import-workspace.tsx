@@ -1,4 +1,105 @@
 "use client";
-import Link from'next/link';import{ArrowLeft,Box,Download,Upload}from'lucide-react';import{GlbUpload}from'../create/glb-upload';import{ARPreparation}from'../planning/ar-preparation';import{EquipmentMeasurements}from'../planning/workspace';import{chairSample,contextPath}from'../planning/assets';import{usePlan}from'./use-plan';import{resolveEquipment}from'./store';
-export function ImportWorkspace({equipmentId}:{equipmentId?:string}){const{plan,ready}=usePlan();if(!ready)return <p role="status">Loading import workspace…</p>;const item=equipmentId?resolveEquipment(plan,equipmentId):undefined;if(equipmentId&&!item)return <><h1 className="text-h1 font-semibold">Equipment not found on this device</h1><Link className="secondary mt-4" href="/import">Import without saved equipment context</Link></>;
-return <div className="mx-auto max-w-3xl"><Link href={item?.custom?contextPath('/equipment/custom',item.id):item?`/equipment/${item.id}`:'/equipment'} className="mb-3 inline-flex min-h-11 items-center gap-2 text-small text-accent"><ArrowLeft size={17}/>{item?.name??'Equipment'}</Link><h1 className="text-h1 font-semibold">Import a 3D model</h1><p className="mt-2 mb-5 text-small text-muted">{item?`For your plan: ${item.name}. Import a model that matches this equipment.`:'Bring your model. Picture it at home.'}</p><div className="mb-5 grid gap-3 sm:grid-cols-2"><Link href={contextPath('/preview',item?.id)} className="secondary justify-start"><Box size={19}/><span>Try {chairSample.name}<span className="mt-1 block text-caption font-normal text-muted">{chairSample.description}</span></span></Link><a href="#model-import" className="secondary justify-start"><Upload size={19}/>Import your own model</a></div><ol className="mb-5 grid grid-cols-3 gap-3 text-caption text-muted">{[{Icon:Box,text:'Generate on Hi3D'},{Icon:Download,text:'Download GLB'},{Icon:Upload,text:'Import in RUANG'}].map(({Icon,text})=><li key={text} className="flex items-center gap-2"><Icon size={17} className="shrink-0 text-accent"/>{text}</li>)}</ol><div id="model-import"><GlbUpload key={item?.id??'custom'} equipmentId={item?.id}/></div>{item&&<EquipmentMeasurements id={item.id}/>}<ARPreparation/></div>;}
+import Link from "next/link";
+import { ArrowLeft, Box, Download, Upload } from "lucide-react";
+import { GlbUpload } from "../create/glb-upload";
+import { ARPreparation } from "../planning/ar-preparation";
+import { EquipmentMeasurements } from "../planning/workspace";
+import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
+import { Disclosure } from "../planning/visual-ui";
+import { chairSample, contextPath } from "../planning/assets";
+import { usePlan } from "./use-plan";
+import { resolveEquipment } from "./store";
+export function ImportWorkspace({ equipmentId }: { equipmentId?: string }) {
+  const { plan, ready } = usePlan();
+  if (!ready) return <p role="status">Loading import workspace…</p>;
+  const item = equipmentId ? resolveEquipment(plan, equipmentId) : undefined;
+  if (equipmentId && !item)
+    return (
+      <>
+        <h1 className="text-h1 font-semibold">
+          Equipment not found on this device
+        </h1>
+        <Link className="secondary mt-4" href="/import">
+          Import without saved equipment context
+        </Link>
+      </>
+    );
+  return (
+    <div className="import-workspace mx-auto max-w-3xl">
+      <Link
+        href={
+          item?.custom
+            ? contextPath("/equipment/custom", item.id)
+            : item
+              ? `/equipment/${item.id}`
+              : "/equipment"
+        }
+        className="mb-3 inline-flex min-h-11 items-center gap-2 text-small text-accent"
+      >
+        <ArrowLeft size={17} />
+        {item?.name ?? "Equipment"}
+      </Link>
+      <h1 className="text-h1 font-semibold">Bring it into view</h1>
+      {item ? (
+        <div className="selected-equipment-row my-4">
+          <EquipmentThumbnail
+            id={item.id}
+            image={item.referenceImage}
+            name={item.name}
+            className="h-14 w-14"
+          />
+          <div>
+            <p className="text-caption text-muted">Selected equipment</p>
+            <p className="font-semibold">{item.name}</p>
+          </div>
+        </div>
+      ) : (
+        <p className="my-3 text-small text-muted">
+          Import your GLB for a visual preview at home.
+        </p>
+      )}
+      <div id="model-import" className="my-4">
+        <GlbUpload
+          key={item?.id ?? "custom"}
+          equipmentId={item?.id}
+          showNext={false}
+        />
+      </div>
+      <ol className="import-process my-4">
+        {[
+          { Icon: Box, text: "Generate on Hi3D" },
+          { Icon: Download, text: "Download GLB" },
+          { Icon: Upload, text: "Import" },
+        ].map(({ Icon, text }) => (
+          <li key={text}>
+            <Icon size={21} aria-hidden />
+            <span>{text}</span>
+          </li>
+        ))}
+      </ol>
+      {item && <EquipmentMeasurements id={item.id} />}
+      <ARPreparation />
+      <Link
+        href={contextPath("/space-fit", item?.id)}
+        className="secondary w-full mt-4"
+      >
+        Continue to space check →
+      </Link>
+      <Link
+        href={contextPath("/space-fit", item?.id)}
+        className="text-action mx-auto mt-1 justify-center"
+      >
+        Skip for now
+      </Link>
+      <Disclosure title="Separate sample viewer">
+        <p>
+          The sample chair is a viewer test asset, not a matching care-equipment
+          model.
+        </p>
+        <Link href={contextPath("/preview", item?.id)} className="text-action">
+          Try {chairSample.name}
+        </Link>
+      </Disclosure>
+    </div>
+  );
+}

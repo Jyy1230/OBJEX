@@ -56,7 +56,12 @@ export function PlanningAI({
         Optional explanations of your current inputs. The measurement engine
         below remains the source of truth.
       </p>
-      <FactCards facts={facts} />
+      <details className="planning-facts-disclosure">
+        <summary className="min-h-11 cursor-pointer text-small font-semibold">
+          Calculated planning facts
+        </summary>
+        <FactCards facts={facts} />
+      </details>
       <p className="text-caption text-muted">
         {!consent
           ? "Consent is required for AI requests. Manual comparison below needs no AI consent."
@@ -74,7 +79,7 @@ export function PlanningAI({
           void advice.run(input);
         }}
       >
-        Explain planning results
+        Get AI insights
       </Button>
       {onApply && (
         <Button
@@ -104,9 +109,10 @@ export function PlanningAI({
             Manual planning fallback · Not AI-generated
           </h3>
           <p className="text-small">
-            Use the calculated facts above. Recheck any shortfall, confirm the
-            actual transport configuration with your supplier, and review your
-            preparation checklist. No AI suggestion was applied.
+            Use the calculated results and review your measurements. Recheck any
+            shortfall, confirm the actual transport configuration with your
+            supplier, and review your preparation checklist. No AI suggestion
+            was applied.
           </p>
         </section>
       )}
@@ -121,9 +127,30 @@ export function PlanningAI({
           {advice.data.headline && (
             <h3 className="font-semibold">{advice.data.headline}</h3>
           )}
-          <Lines title="Findings" items={advice.data.findings} />
-          <Lines title="Next steps" items={advice.data.nextSteps} />
-          <Lines title="Information to verify" items={advice.data.verify} />
+          <Lines title="Findings" items={advice.data.findings.slice(0, 2)} />
+          <Lines title="Next steps" items={advice.data.nextSteps.slice(0, 2)} />
+          {(advice.data.findings.length > 2 ||
+            advice.data.nextSteps.length > 2) && (
+            <details>
+              <summary className="min-h-11 cursor-pointer text-small font-semibold">
+                More insights
+              </summary>
+              <Lines
+                title="Further findings"
+                items={advice.data.findings.slice(2)}
+              />
+              <Lines
+                title="Further steps"
+                items={advice.data.nextSteps.slice(2)}
+              />
+            </details>
+          )}
+          <details>
+            <summary className="min-h-11 cursor-pointer text-small font-semibold">
+              More to verify
+            </summary>
+            <Lines title="Information to verify" items={advice.data.verify} />
+          </details>
         </div>
       )}
       {onApply && (

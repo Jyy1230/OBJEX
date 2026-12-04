@@ -74,7 +74,7 @@ export function DoorwayCheck() {
       <div className="grid items-start gap-6 md:grid-cols-2">
         <form
           id="doorway-measurements"
-          className="panel space-y-4"
+          className="panel doorway-input-panel space-y-4"
           onSubmit={save}
         >
           <EquipmentSelect plan={plan} id={id} onChange={choose} />
@@ -87,9 +87,9 @@ export function DoorwayCheck() {
             }
           />
           <label className="block text-small">
-            Transportation configuration
+            Delivery setup
             <select
-              aria-label="Transportation configuration"
+              aria-label="Delivery setup"
               className="field"
               required
               value={d.configuration ?? ""}

@@ -19,16 +19,6 @@ export function AIPanel({
         <Sparkles aria-hidden size={18} />
         <span className="min-w-0 flex-1">
           <span>{title}</span>
-          {entry && (
-            <>
-              <span className="mt-1 block text-caption font-normal text-muted">
-                Explore equipment for your space. AI is optional.
-              </span>
-              <span className="mt-3 inline-flex min-h-11 items-center rounded-control bg-accent px-4 text-white">
-                Open AI Discovery
-              </span>
-            </>
-          )}
         </span>
         <ChevronDown size={18} className="ai-chevron" aria-hidden="true" />
       </summary>

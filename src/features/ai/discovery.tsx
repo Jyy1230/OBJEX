@@ -39,7 +39,7 @@ export function Discovery() {
     ? categories
     : inferCategories(need + "\n" + activity);
   return (
-    <AIPanel entry title="Not sure where to start? Find equipment with AI">
+    <AIPanel entry title="Find equipment with AI">
       <p className="text-small text-muted">
         Tell us what equipment you are looking for and where you plan to use it.
       </p>
