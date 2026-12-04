@@ -216,3 +216,56 @@ test("qualitative visible counts and advice orientation labels are not mistaken 
     }),
   );
 });
+
+test("vision context isolates visual analysis from known geometry and fit outcomes", async () => {
+  const { buildContext } = await import("../src/lib/ai/context");
+  const plan = emptyPlan();
+  plan.measurements["care-bed"] = {
+    width: 90,
+    depth: 200,
+    roomWidth: 180,
+    roomDepth: 280,
+    confirmed: true,
+  };
+  const context = buildContext("analyse-room", {
+    session: "11111111-1111-4111-8111-111111111111",
+    consent: true,
+    plan,
+    room: "Bedroom",
+    equipmentId: "care-bed",
+  });
+  assert.equal("space" in context, false);
+  assert.equal("measurements" in context, false);
+  assert.equal("doorway" in context, false);
+  assert.equal("planningIntent" in context, true);
+});
+test("captured visual fit assumptions and optional layout claims are removed without losing observations or orientations", () => {
+  const room = validateAIOutput("analyse-room", {
+    description: "A bedroom with a bedside table.",
+    observations: ["A table appears beside the bed."],
+    concerns: ["The doorway is too narrow for required clearances."],
+    measure: ["Measure the doorway."],
+    preparation: [],
+    limitations: [],
+  });
+  assert.equal(room.observations.length, 1);
+  assert.equal(room.concerns.length, 0);
+  assert.match(room.limitations.join(), /Non-visual fit claims/);
+  const layout = validateAIOutput("recommend-layout", {
+    options: [
+      {
+        orientation: "rotated",
+        title: "Rotate 90 degrees",
+        recommendation: "Review this orientation.",
+        benefits: [],
+        tradeoffs: [
+          "Requires more room depth, potentially conflicting with furniture.",
+          "Review movable furniture.",
+        ],
+        measure: [],
+      },
+    ],
+    limitations: [],
+  });
+  assert.deepEqual(layout.options[0].tradeoffs, ["Review movable furniture."]);
+});

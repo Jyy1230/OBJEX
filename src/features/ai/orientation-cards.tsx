@@ -52,7 +52,7 @@ export function OrientationCards({
             </p>
             <p className="mt-2 text-small">{o.recommendation}</p>
             {r ? (
-              <div className="safety-note my-3 space-y-1 text-small">
+              <div className="safety-note !block my-3 space-y-1 text-small">
                 <p>
                   Calculated footprint:{" "}
                   {r.footprintFits ? "Fits" : "Does not fit"}

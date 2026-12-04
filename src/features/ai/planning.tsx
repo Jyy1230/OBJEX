@@ -64,7 +64,7 @@ export function PlanningAI({
         below remains the source of truth.
       </p>
       <div
-        className="safety-note space-y-1 text-small"
+        className="safety-note !block space-y-1 text-small"
         aria-label="Calculated facts"
       >
         {comparison ? (

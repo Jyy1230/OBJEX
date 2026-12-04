@@ -9,6 +9,8 @@ const guarantee =
   /medically safe|clinically suitable|guaranteed (?:to )?(?:fit|delivery)|(?:layout|room|plan|equipment)\s+(?:is|will be)\s+(?:safe|ready|accessible)\b|safe to use|certified accessible|clinically verified|medically (?:required|necessary) (?:clearance|allowance)/i;
 const structural =
   /\b(?:widen|enlarge|demolish|rebuild)\b.{0,35}\b(?:doorway|door|wall|opening)\b|\bremove\s+(?:(?:the|a|an|existing|internal|partition|load-bearing)\s+){0,3}(?:door(?:way)?|wall)\b|\b(?:doorway|wall)\b.{0,25}\b(?:widen|demolish|rebuild)\b|\bstructural(?:ly)?\s+(?:modif\w*|alter\w*)\b/i;
+const nonVisualFit =
+  /\b(?:does not fit|do not fit|will fit|fits within|too narrow|insufficient (?:space|width)|required (?:clearances?|space)|necessary clearances?|essential caregiver access|increased depth requirement|requires more room depth)\b/i;
 function strings(value: unknown): string[] {
   if (typeof value === "string") return [value];
   if (Array.isArray(value)) return value.flatMap(strings);
@@ -56,25 +58,35 @@ export function validateAIOutput<K extends AIAction>(
     if (!envelope.success) throw new AIValidationError("schema");
     const item = outputs["recommend-layout"].shape.options.element.strict();
     const options: AIResults["recommend-layout"]["options"] = [];
+    let omitted = false;
     for (const candidate of envelope.data.options) {
       const parsed = item.safeParse(candidate);
       if (
-        parsed.success &&
-        strings(parsed.data).every((s) =>
-          safeLayoutText(s, parsed.data.orientation),
-        ) &&
-        !options.some((o) => o.orientation === parsed.data.orientation)
-      )
-        options.push(parsed.data);
+        !parsed.success ||
+        !safeLayoutText(parsed.data.title, parsed.data.orientation) ||
+        !safeLayoutText(parsed.data.recommendation, parsed.data.orientation) ||
+        nonVisualFit.test(parsed.data.recommendation) ||
+        strings(parsed.data).some((s) => guarantee.test(s)) ||
+        options.some((o) => o.orientation === parsed.data.orientation)
+      ) {
+        omitted = true;
+        continue;
+      }
+      const option = parsed.data;
+      for (const key of ["benefits", "tradeoffs", "measure"] as const) {
+        const safe = option[key].filter(
+          (s) => safeLayoutText(s, option.orientation) && !nonVisualFit.test(s),
+        );
+        if (safe.length !== option[key].length) omitted = true;
+        option[key] = safe;
+      }
+      options.push(option);
     }
     if (!options.length) throw new AIValidationError("output");
-    const limitations = envelope.data.limitations.filter((s) =>
-      safeLayoutText(s, "qualitative"),
+    const limitations = envelope.data.limitations.filter(
+      (s) => safeLayoutText(s, "qualitative") && !nonVisualFit.test(s),
     );
-    if (
-      options.length !== envelope.data.options.length ||
-      limitations.length !== envelope.data.limitations.length
-    ) {
+    if (omitted || limitations.length !== envelope.data.limitations.length) {
       limitations.splice(4);
       limitations.push(
         "Some optional suggestions could not be validated and were omitted.",
@@ -110,6 +122,30 @@ export function validateAIOutput<K extends AIAction>(
     )
   )
     throw new AIValidationError("output");
+  if (action === "analyse-room") {
+    const room = outputs["analyse-room"].parse(parsed.data);
+    let omitted = false;
+    for (const key of [
+      "observations",
+      "concerns",
+      "measure",
+      "preparation",
+      "limitations",
+    ] as const) {
+      const safe = room[key].filter((s) => !nonVisualFit.test(s));
+      omitted ||= safe.length !== room[key].length;
+      room[key] = safe;
+    }
+    if (nonVisualFit.test(room.description))
+      throw new AIValidationError("output");
+    if (omitted) {
+      room.limitations = room.limitations.slice(0, 4);
+      room.limitations.push(
+        "Non-visual fit claims were omitted. A room image cannot establish physical dimensions or fit; use measured Space Check and Doorway Check.",
+      );
+    }
+    return room as AIResults[K];
+  }
   // Lists are concise and de-duplicated; source measurements themselves are left intact.
   const dedupe = (v: unknown): unknown =>
     Array.isArray(v)
