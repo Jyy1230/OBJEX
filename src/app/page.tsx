@@ -42,7 +42,7 @@ export default function Home() {
             Start planning
             <ArrowRight size={18} aria-hidden />
           </Link>
-          <Link href="/my-plan" className="text-action">
+          <Link href="/my-plan" className="secondary hero-resume">
             Resume plan
           </Link>
         </div>

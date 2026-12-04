@@ -9,6 +9,7 @@ import {
   Ruler,
   Check,
   Upload,
+  Plus,
   ClipboardList,
 } from "lucide-react";
 import { EquipmentThumbnail } from "./equipment-thumbnail";
@@ -112,11 +113,12 @@ export function Catalogue() {
         </section>
       )}
       <div className="catalogue-actions">
-        <Link href="/import" className="secondary">
-          <Upload size={19} />
+        <Link href="/import" className="secondary catalogue-import">
+          <Upload size={19} aria-hidden="true"/>
           Import 3D Model
         </Link>
         <Link href="/equipment/custom" className="secondary">
+          <Plus size={19} aria-hidden="true"/>
           Add custom equipment
         </Link>
       </div>
