@@ -137,7 +137,7 @@ try {
   };
   await goto("/equipment");
   await p.evaluate(
-    ({ plan, id }) => {
+    ({ plan }) => {
       localStorage.setItem("ruang:plan:v1", JSON.stringify(plan));
       localStorage.setItem(
         "ruang:ai:v1",
@@ -162,7 +162,7 @@ try {
           JSON.stringify({ width: 999, roomWidth: 999 }),
         );
     },
-    { plan: savedPlan, id: customId },
+    { plan: savedPlan },
   );
   await goto("/my-plan#preparation-wc-001");
   await p
