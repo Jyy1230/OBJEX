@@ -4,24 +4,27 @@ import Link from "next/link";
 import { usePlan } from "../spatial/use-plan";
 import { allEquipment } from "../spatial/store";
 import { discoveryPlan } from "./contracts";
+import { discoveryCategories, discoveryConflict, inferCategories, inferredRoom, type DiscoveryCategory, type DiscoveryRoom } from "./discovery-intent";
 import { useAI } from "./use-ai";
 import { AIPanel, Privacy, AIState, Lines } from "./shared";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
-import { Button } from "@/components/ui/button";
+import { Button, primaryActionClass } from "@/components/ui/button";
 export function Discovery() {
   const { plan } = usePlan();
   const ai = useAI("discover-equipment");
   const [need, setNeed] = useState(""),
     [activity, setActivity] = useState(""),
-    [room, setRoom] = useState("Bedroom"),
-    [terms, setTerms] = useState("Not decided"),
+    [room, setRoom] = useState<DiscoveryRoom | "">(""),
+    [categories, setCategories] = useState<DiscoveryCategory[]>([]),
+    [terms, setTerms] = useState<"Not decided" | "Rent" | "Purchase">("Not decided"),
     [budget, setBudget] = useState(""),
     [consent, setConsent] = useState(false);
+  const conflict = discoveryConflict(need, room || undefined, categories);
+  const requested = categories.length ? categories : inferCategories(need + "\n" + activity);
   return (
     <AIPanel title="Not sure where to start? Find equipment with AI">
       <p className="text-small text-muted">
-        Describe your planning needs in English, Bahasa Melayu or Mandarin.
-        Browse manually at any time.
+        Tell us what equipment you are looking for and where you plan to use it.
       </p>
       <p className="text-caption text-muted">
         Suggestions are categories to discuss with your care team, not clinical
@@ -29,9 +32,9 @@ export function Discovery() {
       </p>
       <div className="flex flex-wrap gap-2">
         {[
-          "Preparing a small bedroom for a parent returning home",
-          "Merancang ruang untuk kerusi roda di rumah",
-          "想为长辈准备卧室，需要先量哪些位置？",
+          "Plan space for a hospital bed in a bedroom",
+          "Find a wheelchair for use at home",
+          "Explore a commode chair for the bathroom",
         ].map((example) => (
           <button
             className="secondary !text-caption"
@@ -39,6 +42,9 @@ export function Discovery() {
             key={example}
             onClick={() => {
               setNeed(example);
+              setCategories(inferCategories(example));
+              setRoom(inferredRoom(example) ?? "");
+              setActivity("");
               ai.clear();
             }}
           >
@@ -63,8 +69,11 @@ export function Discovery() {
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
+          if (!consent || conflict) return;
           void ai.run({
-            text: `Home preparation: ${need}\nDaily activities: ${activity}\nRoom: ${room}\nRent or purchase: ${terms}\nBudget RM: ${budget || "Not provided"}`,
+            text: need,
+            room: room || undefined,
+            discovery: { categories: requested, activity, terms, budget: budget ? Number(budget) : undefined },
             plan: discoveryPlan(plan),
           });
         }}
@@ -82,6 +91,17 @@ export function Discovery() {
             }}
           />
         </label>
+        <fieldset>
+          <legend className="text-small font-medium">Equipment to explore (optional)</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {discoveryCategories.map(category => <button key={category} type="button" aria-pressed={categories.includes(category)}
+              className={categories.includes(category) ? primaryActionClass + " !text-caption" : "secondary !text-caption"}
+              onClick={() => { setCategories(old => old.includes(category) ? old.filter(x => x !== category) : [...old, category]); ai.clear(); }}>
+              {category}
+            </button>)}
+          </div>
+          <p className="mt-2 text-caption text-muted">{requested.length ? `Looking for: ${requested.join(", ")}` : "Not sure? Leave this blank and describe your needs."}</p>
+        </fieldset>
         <label className="block text-small">
           Daily activities needing support (optional)
           <input
@@ -101,10 +121,11 @@ export function Discovery() {
               className="field"
               value={room}
               onChange={(e) => {
-                setRoom(e.target.value);
+                setRoom(e.target.value as DiscoveryRoom | "");
                 ai.clear();
               }}
             >
+              <option value="">Select room (optional)</option>
               {["Bedroom", "Living room", "Bathroom", "Other"].map((x) => (
                 <option key={x}>{x}</option>
               ))}
@@ -116,7 +137,7 @@ export function Discovery() {
               className="field"
               value={terms}
               onChange={(e) => {
-                setTerms(e.target.value);
+                setTerms(e.target.value as typeof terms);
                 ai.clear();
               }}
             >
@@ -140,20 +161,23 @@ export function Discovery() {
             }}
           />
         </label>
-        <Privacy checked={consent} onChange={setConsent} />
-        <Button disabled={!consent || ai.busy} type="submit">
+        {budget && <p className="text-caption text-muted">Prices are not verified. Confirm the actual price{terms === "Rent" ? " and rental period" : ""} with your supplier.</p>}
+        {conflict && <p role="alert" className="text-small font-medium">{conflict}</p>}
+        <Privacy checked={consent} onChange={(value) => { setConsent(value); if (!value) ai.clear(); }} />
+        <Button disabled={!consent || ai.busy || !!conflict || !need.trim()} type="submit">
           Find equipment with AI
         </Button>
       </form>
       <AIState busy={ai.busy} error={ai.error} available={!!ai.data} />
       {ai.data && (
         <>
+          {ai.data.recommendations.length === 0 && <p className="text-small font-medium">No matching equipment suggestions yet. Clarify your needs or browse equipment manually.</p>}
           <div className="grid gap-3 sm:grid-cols-2">
             {ai.data.recommendations.map((r, i) => {
               const item = allEquipment(plan).find(
                 (x) => x.id === r.equipmentId,
               );
-              if (!item) return null;
+              if (!item || (requested.length && !requested.some(category => item.category === category))) return null;
               return (
                 <article
                   className="rounded-control border border-border p-4"
@@ -164,7 +188,8 @@ export function Discovery() {
                     image={item.referenceImage}
                     name={item.custom ? item.name : undefined}
                   />
-                  <h3 className="mt-2 font-semibold">{item.category}</h3>
+                  <h3 className="mt-2 font-semibold">{item.name}</h3>
+                  <p className="text-caption text-muted">{item.category}</p>
                   <p className="my-2 text-small">{r.reason}</p>
                   <Lines
                     title="Planning considerations"

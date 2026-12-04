@@ -9,7 +9,7 @@ const fixtures = JSON.parse(
 );
 (async () => {
   const b = await chromium.launch({
-    executablePath: "/usr/bin/chromium",
+    executablePath: process.env.RUANG_CHROMIUM_PATH ?? "/usr/bin/chromium",
     headless: true,
     args: ["--no-sandbox", "--enable-unsafe-swiftshader"],
   });

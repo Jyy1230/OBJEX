@@ -44,7 +44,7 @@ const plan = {
   preparation: {},
 };
 const browser = await chromium.launch({
-  executablePath: "/usr/bin/chromium",
+  executablePath: process.env.RUANG_CHROMIUM_PATH ?? "/usr/bin/chromium",
   headless: true,
   args: ["--no-sandbox"],
 });

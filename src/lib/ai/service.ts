@@ -16,6 +16,7 @@ import {
   type AIAction,
   type AIInput,
 } from "@/features/ai/contracts";
+import { discoveryConflict, inferCategories } from "@/features/ai/discovery-intent";
 import { buildContext, systemPrompt, instructions } from "./context";
 export class AIError extends Error {
   constructor(
@@ -77,6 +78,7 @@ export const messages: Record<string, string> = {
   input:
     "Review your inputs. Use a supported image and avoid sensitive information.",
   origin: "Use the AI form on this website.",
+  conflict: "Your description and selected room or equipment do not match. Review your inputs before trying again.",
   limit:
     "AI request limit reached. Wait before trying again; manual planning is available.",
   credits: "AI budget or credits are unavailable. Continue manually.",
@@ -151,6 +153,8 @@ export function createAIService(
         !input.plan)
     )
       throw new AIError("input", 400);
+    if (action === "discover-equipment" && discoveryConflict(input.text ?? "", input.room, input.discovery?.categories))
+      throw new AIError("conflict", 400);
     const model =
       (input.image
         ? settings.RUANG_AI_VISION_MODEL
@@ -236,17 +240,35 @@ export function createAIService(
         ]);
         const validated = { data: validateAIOutput(action, raw) };
         if (action === "discover-equipment") {
-          const r = validated.data as {
-            recommendations: { equipmentId: string }[];
-          };
-          if (
-            r.recommendations.some(
-              (x) =>
-                !("catalogue" in context) ||
-                !context.catalogue?.some((c) => c.id === x.equipmentId),
-            )
-          )
+          if (!("catalogue" in context) || !context.catalogue)
             throw new AIError("output");
+          const r = validated.data as import("@/features/ai/contracts").AIResults["discover-equipment"];
+          const eligible = new Set(context.catalogue.map(c => c.id));
+          const known = new Set(buildContext("discover-equipment", { ...input, text: "", discovery: undefined }).catalogue?.map(c => c.id));
+          if (r.recommendations.some(x => !known.has(x.equipmentId)))
+            throw new AIError("output");
+          const seen = new Set<string>();
+          const filtered = r.recommendations.filter(x => {
+            if (!eligible.has(x.equipmentId) || seen.has(x.equipmentId)) return false;
+            seen.add(x.equipmentId);
+            return true;
+          });
+          const requested = context.requestedCategories ?? [];
+          const relevant = (line: string) =>
+            !requested.length || inferCategories(line).every(category => requested.includes(category));
+          for (const recommendation of filtered) {
+            if (!relevant(recommendation.reason))
+              recommendation.reason = "Matches your requested equipment type. Confirm its actual dimensions with the supplier.";
+            recommendation.considerations = recommendation.considerations.filter(relevant);
+          }
+          r.confirm = r.confirm.filter(relevant);
+          r.questions = r.questions.filter(relevant);
+          if (filtered.length !== r.recommendations.length) {
+            r.recommendations = filtered;
+            r.confirm = ["Confirm actual equipment dimensions and price with your supplier."];
+            r.questions = ["Which model and transport configuration should you plan for?"];
+          }
+
         }
         const data =
           action === "extract-specifications"
