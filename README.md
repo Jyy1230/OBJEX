@@ -89,3 +89,9 @@ See [Phase 9 release and browser verification](docs/PHASE_9.md). `scripts/verify
 ## Phase 9.1
 
 AI planning responses retain safe optional content, while calculated facts and recorded missing-field states remain application-owned. Layout options lead with diagrams; the optional four-stage journey connects existing pages. See [implementation and verification](docs/PHASE_9_1.md). Existing GLB/AR processing and Hi3D mock mode are unchanged.
+
+## Brand assets
+
+The supplied doorway-r reference is recreated as flat, font-independent SVG paths in `public/logo.svg`; the symbol replaces the first letter rather than accompanying another “r”. `public/logo-icon.svg` is the standalone mark, and `public/favicon.svg` is the small-icon version. Shared placement uses `src/components/brand/logo.tsx`. The header, footer and printable report use the same wordmark. Brand artwork uses Deep Teal #205D60, Sand #D9C0A2 and Terracotta #B96F54; social/Apple backgrounds use Linen #F7F5EF. No application-wide colour tokens or features were changed.
+
+PNG bookmark icons (192/512px), the Apple icon (180px), the Next.js icon copy and the 1200×630 sharing card are derived assets. Regenerate with `node scripts/generate-brand-assets.mjs` after changing the master SVGs. This does not add PWA installation or offline functionality.

@@ -7,6 +7,11 @@ import "./globals.css";
 import { AppShell } from "@/components/layout/app-shell";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://ruang-homecare.vercel.app"),
+  applicationName: "RUANG",
+  icons: { icon: [{url:"/favicon.svg",type:"image/svg+xml"}], apple:"/apple-icon.png" },
+  openGraph: { title:"RUANG — Make room for care.", description:"Make room for care. Plan your home care space with RUANG.", images:[{url:"/brand/social.png",width:1200,height:630,alt:"ruang. — Make room for care."}] },
+  twitter: { card:"summary_large_image",title:"RUANG — Make room for care.", images:["/brand/social.png"] },
   title: { default: "RUANG — Make room for care.", template: "%s | RUANG" },
   description: "An AR home care readiness planner for Malaysian families and caregivers. Explore equipment, visualise your room and prepare a practical care plan.",
 };

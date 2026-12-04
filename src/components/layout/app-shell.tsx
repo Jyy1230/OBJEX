@@ -1,3 +1,4 @@
+import { Logo } from "@/components/brand/logo";
 import { Suspense } from "react";
 import { Journey } from "./journey";
 import Link from "next/link";
@@ -15,9 +16,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link
           href="/"
           aria-label="RUANG home"
-          className="font-heading text-[28px] font-semibold tracking-tight text-accent"
+          className="brand-home inline-flex min-h-12 shrink-0 items-center"
         >
-          ruang<span>.</span>
+          <Logo decorative />
         </Link>
         <Navigation />
       </header>
@@ -31,7 +32,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <footer className="app-footer mx-auto mb-[calc(5rem+env(safe-area-inset-bottom))] flex w-full max-w-6xl flex-wrap justify-between gap-4 border-t border-border px-5 py-6 text-small text-muted md:mb-0 md:px-8">
-        <p>ruang. · Make room for care.</p>
+        <div className="flex flex-wrap items-center gap-3"><Logo className="brand-logo-footer"/><p>Make room for care.</p></div>
         <p>Planning support, not clinical advice.</p>
       </footer>
     </>

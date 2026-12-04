@@ -297,3 +297,11 @@ h1,h2,h3 { overflow-wrap: anywhere; }
 .ai-discovery-entry { border-color:#A7C6C2;background:linear-gradient(110deg,#fff,#EDF4F1); }
 @media(min-width:640px){.journey a{flex-direction:row;gap:8px;font-size:14px}.summary-insights{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.journey a,.orientation-option{transition:none}}
+
+/* Shared path-based brand wordmark; preserve the reference proportions. */
+.brand-logo { display:block;width:128px;height:auto;max-width:100%;object-fit:contain; }
+.brand-logo-footer { width:96px; }
+.brand-logo-report { width:152px; }
+.brand-home { padding-block:4px; }
+@media(min-width:768px){.brand-home .brand-logo{width:144px}}
+@media print{.brand-logo-report{width:40mm;height:auto;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
