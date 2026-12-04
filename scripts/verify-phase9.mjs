@@ -161,35 +161,29 @@ try {
     999,
   );
   await p.goto(base + "/my-plan");
-  await p.getByRole("heading", { name: "My Plan", exact: true }).waitFor();
-  let card = p.locator("section.panel").filter({
-    has: p.getByRole("heading", { name: "QA family bed A", exact: true }),
-  });
-  await card
-    .locator("details")
-    .getByText("Preparation checklist", { exact: false })
-    .click();
-  await card
+  await p
+    .getByRole("heading", { name: "Your home care plan", exact: true })
+    .waitFor();
+  await p.goto(base + "/my-plan?view=checklist&equipment=" + a);
+  await p
+    .getByRole("heading", { name: "Preparation checklist", exact: true })
+    .waitFor();
+  await p
     .getByLabel("Delivery arrangements confirmed", { exact: false })
     .check();
   await p.reload();
-  await p.getByRole("heading", { name: "My Plan", exact: true }).waitFor();
-  card = p.locator("section.panel").filter({
-    has: p.getByRole("heading", { name: "QA family bed A", exact: true }),
-  });
-  await card
-    .locator("details")
-    .getByText("Preparation checklist", { exact: false })
-    .click();
+  await p
+    .getByRole("heading", { name: "Preparation checklist", exact: true })
+    .waitFor();
   assert.equal(
-    await card
+    await p
       .getByLabel("Delivery arrangements confirmed", { exact: false })
       .isChecked(),
     true,
   );
-  await p.getByRole("link", { name: "View report", exact: true }).click();
+  await p.goto(base + "/report");
   await p
-    .getByRole("heading", { name: "Home Care Preparation Plan", exact: true })
+    .getByRole("heading", { name: "Home care preparation report", exact: true })
     .waitFor();
   assert.match(
     await p.locator("article.preparation-report").innerText(),

@@ -109,3 +109,5 @@ Space Check now uses Equipment → Room → Access → Results with persistent p
 Phase 10.3 refines doorway input/results and comparison setup, shared criteria, stacked results, option details and explicit preferred-option confirmation. Existing calculations and individual plans remain authoritative. See [implementation and validation notes](docs/PHASE_10_3.md).
 
 Space Check uses a consistent sequential progress stepper with equipment-specific resume checkpoints; saved measurements stay prefilled and separate from completion states. See [progress behaviour and regression notes](docs/PROGRESS_STEPPER.md).
+
+My Plan now provides focused dashboard, grouped issues, equipment detail, checklist and AI summary views, with shared preparation progress and a complete expandable/printable report. Text downloads and manual reporting remain available without AI. See [preparation journey notes](docs/PREPARATION_JOURNEY.md).

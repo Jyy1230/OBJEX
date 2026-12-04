@@ -14,3 +14,7 @@ New `clay-family.webp` is a standalone caregiver/elderly parent illustration; `c
 ## Phase 6 workflow artwork
 
 `step-choose.webp`, `step-ar.webp`, `step-measure.webp` are locally optimised 512px clay illustrations for equipment selection, a phone/AR concept, and a measuring tape/floor plan. They were extracted from a newly generated contact sheet, not a UI screenshot. They explain the workflow and are not actual AR screenshots, product measurements or the dynamic footprint result.
+
+## Preparation house and clipboard
+
+`preparation-clay.webp` is a generated decorative brand illustration created with OpenAI image generation for this preparation-journey redesign. It depicts a conceptual clay house/clipboard in RUANG's palette, with no product specifications, supplier identity, equipment geometry or measurement claims. Original output: `exec-026b06fc-d0f2-42ce-a063-a897101c7d4a.png` (kept outside the repository in the execution artifacts). Deployment asset: trimmed transparent WebP, 384 × 278, 18,544 bytes. It is not a supplier photograph, a matching GLB or an AR model.

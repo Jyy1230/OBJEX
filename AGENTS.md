@@ -58,6 +58,10 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Use the shared ProgressStepper only on Equipment/Room/Access/Results, not summary/AI/layout subviews or unrelated pages. Complete only the valid prefix before the current step; saved future inputs never imply completion.
 - Normal Check starts at Equipment; explicit Resume uses equipment-specific checkpoints and validates prerequisites. Keep saved measurements, fit drafts, My Plan preparation progress and numerical/AI/model contracts unchanged.
 
+## Preparation journey
+- Use shared PreparationProgress with the unchanged readiness counts on My Plan, checklist and report; handled does not mean fit or clinical readiness. Automatic steps are not user-toggleable checkboxes.
+- Keep focused My Plan views and legacy preparation anchors, exact issue-resolution links, explicit manual/N/A edits, local summary save/staleness and reporting without AI. All collapsed report data must remain printable/exportable. See docs/PREPARATION_JOURNEY.md.
+
 ## Delivery checks
 Use npm and preserve package-lock.json. Run npm test, npm run lint, npm run typecheck, and npm run build after meaningful changes. Test provider contracts using injected fixtures, with no real Hi3D or Blob calls. Run the app and smoke-check the primary and contextual routes. Report actual results and limitations. Do not add tests that only mirror static placeholders. Keep README in sync with the implemented phase.
 

@@ -231,11 +231,13 @@ const fixtures = JSON.parse(
       await p.getByLabel("Left allowance (cm)", { exact: true }).inputValue(),
       "60",
     );
-    await p.goto(base + "/my-plan");
+    await p.goto(base + "/my-plan?view=ai");
     panel = p.getByRole("region", { name: "AI preparation summary" });
     await panel.getByRole("checkbox").check();
     await panel.getByRole("button", { name: "Generate AI Summary" }).click();
-    await panel.getByText("View full AI summary", { exact: true }).click();
+    await panel
+      .getByText("Full AI summary & questions", { exact: true })
+      .click();
     await panel
       .getByRole("heading", { name: "Preparation overview" })
       .waitFor();
@@ -254,6 +256,7 @@ const fixtures = JSON.parse(
       ),
     );
     await p.goto(base + "/report");
+    await p.getByText("AI summary", { exact: true }).click();
     await p.getByRole("heading", { name: "Preparation overview" }).waitFor();
     assert.ok(
       await p.getByRole("button", { name: "Print / Save as PDF" }).isVisible(),

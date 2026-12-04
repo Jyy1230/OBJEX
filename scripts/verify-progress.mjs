@@ -162,6 +162,10 @@ try {
   await p.reload();
   await states(["complete", "current", "upcoming", "upcoming"]);
   await p.goto(base + "/my-plan");
+  await p
+    .getByRole("link", { name: /QA family bed A/ })
+    .first()
+    .click();
   const resume = p
     .getByRole("link", { name: "Resume space check", exact: true })
     .first();

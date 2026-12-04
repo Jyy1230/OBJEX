@@ -192,13 +192,12 @@ try {
   );
   await p.getByRole("button", { name: "Check & save", exact: true }).click();
   await p.getByRole("link", { name: "Review My Plan", exact: true }).click();
-  await p.getByRole("heading", { name: "My Plan", exact: true }).waitFor();
   await p
-    .getByText(
-      /Everyday wheelchair: the confirmed transport width and extra allowance exceed the doorway by 5 cm\./,
-    )
-    .first()
+    .getByRole("heading", { name: "Your home care plan", exact: true })
     .waitFor();
+  await p.getByRole("link", { name: "View all issues", exact: true }).click();
+  await p.getByText("5 cm doorway shortfall", { exact: true }).waitFor();
+  await p.goto(base + "/my-plan?view=ai");
   const summary = p.getByRole("region", { name: "AI preparation summary" });
   await summary.getByRole("checkbox").check();
   await summary
@@ -229,7 +228,7 @@ try {
     ),
   );
   await summary
-    .getByText("Saved facts & missing information", { exact: true })
+    .getByText("Calculated facts & sources", { exact: true })
     .click();
   await summary
     .getByText("Fully assembled · confirmed", { exact: true })

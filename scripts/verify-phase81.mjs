@@ -225,8 +225,10 @@ try {
   assert.equal(saved.confirmed, true);
   assert.equal(saved.reviewedSpecifications.width.original, "900 mm");
   assert.equal(saved.reviewedSpecifications.height.cm, null);
-  await p.goto(base + "/my-plan");
-  await p.getByRole("heading", { name: "My Plan", exact: true }).waitFor();
+  await p.goto(base + "/my-plan?view=ai");
+  await p
+    .getByRole("heading", { name: "AI preparation summary", exact: true })
+    .waitFor();
   const order = await p.evaluate(() => {
     const h = document.querySelector("h1");
     const ai = document.querySelector('[aria-label="AI preparation summary"]');
