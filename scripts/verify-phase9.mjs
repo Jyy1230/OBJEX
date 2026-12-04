@@ -100,7 +100,18 @@ try {
     await p
       .getByRole("button", { name: "Compare options", exact: true })
       .click();
+    await p
+      .getByRole("heading", { name: "Compare your options", exact: true })
+      .waitFor();
     const cards = p.getByTestId("compare-option-card");
+    await cards
+      .nth(0)
+      .getByRole("button", { name: "View details", exact: true })
+      .waitFor();
+    await cards
+      .nth(1)
+      .getByRole("button", { name: "View details", exact: true })
+      .waitFor();
     const first = await cards.nth(0).boundingBox(),
       second = await cards.nth(1).boundingBox();
     assert.ok(first && second);

@@ -439,13 +439,17 @@ h1,h2,h3 { overflow-wrap: anywhere; }
  .planning-workflow { max-width:720px;margin-inline:auto;padding-block:8px 24px;font-size:15px;line-height:1.5; }
  .workflow-topline { display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;font-weight:600;margin-bottom:16px; }
  .workflow-back { display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;border-radius:12px;background:var(--soft-sand); }
- .space-step-progress ol { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-block:0 28px; }
- .space-step-progress li { position:relative;min-width:0; }
- .space-step-progress li:not(:last-child)::after { content:'';position:absolute;top:10px;left:50%;width:100%;height:1px;background:var(--border);z-index:0; }
- .space-step-progress button { position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;min-height:52px;font-size:12px; }
- .space-step-progress [aria-current=step] { font-weight:600; }
- .step-dot { width:21px;height:21px;border-radius:50%;background:var(--background);border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;color:white; }
- .step-dot.step-complete,.step-dot.step-current { background:var(--accent);border-color:var(--accent); }
+ .progress-stepper { margin-bottom:28px; }
+ .progress-stepper ol { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0; }
+ .progress-stepper li { position:relative;min-width:0; }
+ .progress-stepper li:not(:last-child)::after { content:'';position:absolute;top:12px;left:50%;width:100%;height:2px;background:var(--border);z-index:0;transition:background-color 180ms; }
+ .progress-stepper li[data-state=complete]::after { background:var(--accent); }
+ .progress-stepper button { position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;min-height:52px;font-size:12px;line-height:1.5;color:var(--muted); }
+ .progress-stepper [aria-current=step] { font-weight:600;color:var(--ink); }
+ .progress-step-dot { width:26px;height:26px;flex-shrink:0;border-radius:50%;background:var(--background);border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600; }
+ .progress-stepper [data-state=complete] .progress-step-dot,.progress-stepper [data-state=current] .progress-step-dot { background:var(--accent);border-color:var(--accent);color:white; }
+ .workflow-data-status { font-size:13px;line-height:1.5;color:var(--muted);margin-bottom:24px; }
+ @media(prefers-reduced-motion:reduce){.progress-stepper li::after{transition:none}}
  .workflow-heading { font-size:30px;margin-bottom:8px; }
  .workflow-heading:focus { outline:none; }
  .workflow-limitation { font-size:13px;color:var(--muted);margin-bottom:24px; }

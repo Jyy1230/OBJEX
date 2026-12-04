@@ -1,4 +1,5 @@
 "use client";
+import { ResumeSpaceCheck } from "./resume-space-check";
 import { planningFacts } from "./planning-facts";
 import { ChevronDown } from "lucide-react";
 import { AISummary } from "../ai/summary";
@@ -310,6 +311,7 @@ export function MyPlan() {
                     ))}
                   </ul>
                 </details>
+                <ResumeSpaceCheck id={item.id} saved={m ?? {}} />
                 <PlanningLinks id={item.id} />
                 {item.custom && item.id !== "custom" && (
                   <Link

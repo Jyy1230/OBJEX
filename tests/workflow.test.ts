@@ -138,3 +138,57 @@ test("step and view URLs retain equipment context and reject unrecognised query 
   assert.equal(parseSpaceStep("unknown"), "equipment");
   assert.equal(parsePlanningView("unknown"), "result");
 });
+
+test("progress is a valid sequential prefix, never future saved-data completion", async () => {
+  const { spaceProgressStates, resumeSpaceStep } =
+    await import("../src/features/spatial/workflow");
+  const m = valid(),
+    before = JSON.stringify(m);
+  assert.deepEqual(spaceProgressStates("equipment", m), [
+    "current",
+    "upcoming",
+    "upcoming",
+    "upcoming",
+  ]);
+  assert.deepEqual(spaceProgressStates("room", m), [
+    "complete",
+    "current",
+    "upcoming",
+    "upcoming",
+  ]);
+  assert.deepEqual(spaceProgressStates("access", m), [
+    "complete",
+    "complete",
+    "current",
+    "upcoming",
+  ]);
+  assert.deepEqual(spaceProgressStates("results", m), [
+    "complete",
+    "complete",
+    "complete",
+    "current",
+  ]);
+  assert.deepEqual(
+    spaceProgressStates("results", { ...m, roomWidth: undefined }),
+    ["complete", "upcoming", "upcoming", "current"],
+  );
+  assert.equal(resumeSpaceStep(m, "access"), "access");
+  assert.equal(
+    resumeSpaceStep({ ...m, confirmed: false }, "results"),
+    "equipment",
+  );
+  assert.equal(
+    resumeSpaceStep({ ...m, roomDepth: undefined }, "results"),
+    "room",
+  );
+  assert.equal(
+    resumeSpaceStep(
+      { ...m, mode: "advanced", allowances: blankAllowances() },
+      "results",
+    ),
+    "access",
+  );
+  assert.equal(resumeSpaceStep({}, undefined), "equipment");
+  assert.equal(resumeSpaceStep(m, undefined), "results");
+  assert.equal(JSON.stringify(m), before);
+});

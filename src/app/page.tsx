@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ResumePlanAction } from "@/features/spatial/resume-space-check";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { primaryActionClass } from "@/components/ui/button";
@@ -42,9 +43,7 @@ export default function Home() {
             Start planning
             <ArrowRight size={18} aria-hidden />
           </Link>
-          <Link href="/my-plan" className="secondary hero-resume">
-            Resume plan
-          </Link>
+          <ResumePlanAction />
         </div>
       </section>
       <Discovery />

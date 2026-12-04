@@ -84,3 +84,38 @@ export function restoreSpaceDraft(
   return { mode: "basic", orientation: "auto", ...saved };
 }
 export const displayCm = (n: number) => Number(n.toFixed(2));
+
+/** Only a valid sequential prefix before the current step is completed. */
+export function spaceProgressStates(
+  step: SpaceStep,
+  m: SpatialMeasurements,
+): ("complete" | "current" | "upcoming")[] {
+  const current = spaceSteps.indexOf(step);
+  let validPrefix = true;
+  return spaceSteps.map((s, i) => {
+    validPrefix = validPrefix && !stepError(s, m);
+    return i === current
+      ? "current"
+      : i < current && validPrefix
+        ? "complete"
+        : "upcoming";
+  });
+}
+export const spaceCheckpointKey = (id: string) =>
+  `ruang:space-checkpoint:v1:${id}`;
+/** Resume uses only this equipment's checkpoint and clamps to invalid prerequisites. */
+export function resumeSpaceStep(
+  m: SpatialMeasurements,
+  checkpoint: unknown,
+): SpaceStep {
+  const target =
+    typeof checkpoint === "string" &&
+    spaceSteps.includes(checkpoint as SpaceStep)
+      ? (checkpoint as SpaceStep)
+      : !stepError("access", m)
+        ? "results"
+        : "equipment";
+  for (const prior of spaceSteps.slice(0, spaceSteps.indexOf(target)))
+    if (stepError(prior, m)) return prior;
+  return target;
+}

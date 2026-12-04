@@ -31,6 +31,7 @@ import { SpaceProgress } from "./space-progress";
 import { PlanningSummary } from "./planning-summary";
 import {
   spaceSteps,
+  spaceCheckpointKey,
   parseSpaceStep,
   parsePlanningView,
   spacePath,
@@ -74,6 +75,12 @@ export function SpaceCheck({
     );
     return () => clearTimeout(t);
   }, [step, view]);
+  useEffect(() => {
+    if (loaded !== id || !q.get("step")) return;
+    try {
+      localStorage.setItem(spaceCheckpointKey(id), step);
+    } catch {}
+  }, [id, loaded, step, q]);
   const equipment = resolveEquipment(plan, id),
     r = loaded === id ? safePlanning(m) : null;
   function go(
@@ -81,11 +88,17 @@ export function SpaceCheck({
     nextView: PlanningView = "result",
     equipmentId = id,
   ) {
+    try {
+      localStorage.setItem(spaceCheckpointKey(equipmentId), next);
+    } catch {}
     window.history.pushState(null, "", spacePath(equipmentId, next, nextView));
     setError("");
     window.scrollTo({ top: 0, behavior: "instant" });
   }
   function edit(next: SpatialMeasurements) {
+    try {
+      localStorage.setItem(spaceCheckpointKey(id), step);
+    } catch {}
     setM(next);
     setError("");
     setNotice("");
@@ -210,7 +223,9 @@ export function SpaceCheck({
         </button>
         <span>Check your space</span>
       </div>
-      <SpaceProgress step={step} m={m} onChange={navigate} />
+      {(step !== "results" || view === "result") && (
+        <SpaceProgress step={step} m={m} onChange={navigate} />
+      )}
       <h1
         ref={heading}
         tabIndex={-1}
@@ -221,6 +236,18 @@ export function SpaceCheck({
       <p className="workflow-limitation">
         Planning support, not a safety or delivery assessment.
       </p>
+      {step !== "results" && plan.measurements[id] && (
+        <p className="workflow-data-status" role="status">
+          {stable({ mode: "basic", orientation: "auto", ...m }) ===
+          stable({
+            mode: "basic",
+            orientation: "auto",
+            ...plan.measurements[id],
+          })
+            ? "Saved measurements prefilled. Review each step before continuing."
+            : "Measurements changed. Results need recalculation and an explicit save; My Plan still uses the saved measurements."}
+        </p>
+      )}
       {step !== "results" ? (
         <form
           id="space-measurements"
