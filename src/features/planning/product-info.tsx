@@ -1,0 +1,83 @@
+import Link from "next/link";
+import { findEquipment, priceLabel } from "./catalogue";
+import { assetForEquipment } from "./assets";
+import { catalogueCalibrations } from "./calibration";
+export function ProductInfo({
+  id,
+  compact = false,
+}: {
+  id: string;
+  compact?: boolean;
+}) {
+  const item = findEquipment(id),
+    r = item?.research;
+  if (!item) return null;
+  if (!r)
+    return (
+      <p className="text-caption text-muted">
+        Legacy example planning item · Not reassigned to a supplier product.{" "}
+        <Link
+          className="text-action"
+          href={`/equipment?category=${encodeURIComponent(item.category)}`}
+        >
+          Choose a researched replacement
+        </Link>{" "}
+        Add it separately; this saved item remains until you explicitly remove
+        it.
+      </p>
+    );
+  const model = assetForEquipment(id)?.model,
+    c = catalogueCalibrations[id];
+  return (
+    <div className="product-info space-y-2">
+      <p className="text-small font-semibold">{r.supplier}</p>
+      <p className="text-small font-semibold text-accent">{priceLabel(item)}</p>
+      <p className="text-caption text-muted">
+        Indicative research price · 4 December 2026 · Confirm current quotation.
+      </p>
+      {!compact && (
+        <>
+          <p className="text-small">
+            Supplier-listed footprint: {r.dimensions.width} ×{" "}
+            {r.dimensions.depth} cm{r.provisional ? " · provisional" : ""}
+            {r.dimensions.height !== undefined
+              ? ` · Height ${r.dimensions.height} cm`
+              : ""}
+          </p>
+          {r.heightNote && (
+            <p className="text-caption text-warning">{r.heightNote}</p>
+          )}
+          <p className="text-small">
+            Maximum listed load: {r.maxLoadKg} kg · Weight: {r.weight}
+          </p>
+          <ul className="list-disc pl-5 text-small">
+            {r.features.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          {r.folded && <p className="text-caption">Folded: {r.folded}</p>}
+          {r.packaging && <p className="text-caption">{r.packaging}</p>}
+          {r.notes.map((x) => (
+            <p className="text-caption text-muted" key={x}>
+              {x}
+            </p>
+          ))}
+          <p className="text-caption">
+            {model ? "Hi3D-generated model" : "3D model coming soon"}
+            {c
+              ? ` · ${c.status === "matched" ? "Model dimensions matched" : "Approximate model preview · dimensions require confirmation"} · Fixed-scale preview`
+              : ""}
+          </p>
+        </>
+      )}
+      <a
+        className="text-action"
+        href={r.source}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        View supplier <span className="sr-only">for {item.name}</span>↗
+      </a>
+    </div>
+  );
+}

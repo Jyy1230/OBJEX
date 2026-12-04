@@ -1,0 +1,146 @@
+[
+  {
+    "id": "wc-001",
+    "sha256": "6177f9e59a24ccb6e4c0abdb289d2e5b01ae533f3fc8db4cd5b566fa3d838079",
+    "bytes": 8550940,
+    "vertices": 87582,
+    "boundsMetres": {
+      "min": [
+        -0.33000001311302185,
+        0,
+        -0.5
+      ],
+      "max": [
+        0.33000001311302185,
+        0.9399999976158142,
+        0.5
+      ]
+    },
+    "dimensionsMetres": [
+      0.6600000262260437,
+      0.9399999976158142,
+      1
+    ],
+    "identityTransforms": true,
+    "units": "meter",
+    "materials": [
+      {
+        "name": "pbr_material",
+        "pbr": true,
+        "extensions": {},
+        "baseColorTexture": 0
+      }
+    ],
+    "textures": [
+      {
+        "mimeType": "image/jpeg",
+        "embedded": true
+      },
+      {
+        "mimeType": "image/png",
+        "embedded": true
+      }
+    ],
+    "validation": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "deviceVerified": false
+  },
+  {
+    "id": "wf-001",
+    "sha256": "21469821bddfe1f8ed0dbe97689cb1fef4f3e00e3a9d1fdf043c8c4d37dc89b7",
+    "bytes": 4093140,
+    "vertices": 59707,
+    "boundsMetres": {
+      "min": [
+        -0.28999999165534973,
+        -6.16253922891552e-12,
+        -0.26499998569488525
+      ],
+      "max": [
+        0.28999999165534973,
+        0.8799999952316284,
+        0.26499998569488525
+      ]
+    },
+    "dimensionsMetres": [
+      0.5799999833106995,
+      0.8799999952377909,
+      0.5299999713897705
+    ],
+    "identityTransforms": true,
+    "units": "meter",
+    "materials": [
+      {
+        "name": "pbr_material",
+        "pbr": true,
+        "extensions": {},
+        "baseColorTexture": 0
+      }
+    ],
+    "textures": [
+      {
+        "mimeType": "image/jpeg",
+        "embedded": true
+      },
+      {
+        "mimeType": "image/png",
+        "embedded": true
+      }
+    ],
+    "validation": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "deviceVerified": false
+  },
+  {
+    "id": "cc-001",
+    "sha256": "6bfe3bca01bb1aae7ed61763fb8af2d7d7183afdbe3ba370fb443b8c2897e3b3",
+    "bytes": 5793744,
+    "vertices": 66901,
+    "boundsMetres": {
+      "min": [
+        -0.23499999940395355,
+        -3.1664967869993177e-10,
+        -0.3499999940395355
+      ],
+      "max": [
+        0.23499999940395355,
+        0.9399999976158142,
+        0.3499999940395355
+      ]
+    },
+    "dimensionsMetres": [
+      0.4699999988079071,
+      0.9399999979324639,
+      0.699999988079071
+    ],
+    "identityTransforms": true,
+    "units": "meter",
+    "materials": [
+      {
+        "name": "pbr_material",
+        "pbr": true,
+        "extensions": {},
+        "baseColorTexture": 0
+      }
+    ],
+    "textures": [
+      {
+        "mimeType": "image/jpeg",
+        "embedded": true
+      },
+      {
+        "mimeType": "image/png",
+        "embedded": true
+      }
+    ],
+    "validation": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "deviceVerified": false
+  }
+]

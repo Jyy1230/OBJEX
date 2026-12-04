@@ -100,9 +100,10 @@ try {
   }
   await p.setViewportSize({ width: 390, height: 844 });
   await p
-    .getByRole("link", { name: "View details: Everyday wheelchair" })
+    .getByRole("link", { name: "View details: Lynx Lite 20-inch" })
     .click();
-  await p.waitForURL("**/equipment/wheelchair");
+  await p.waitForURL("**/equipment/wc-001");
+  await p.goto(base + "/equipment/wheelchair");
   await p.getByRole("link", { name: "Plan with this equipment" }).waitFor();
   assert.equal(
     await p.getByText("65 cm", { exact: true }).count(),

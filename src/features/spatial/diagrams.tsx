@@ -1,4 +1,5 @@
 "use client";
+import { findEquipment } from "../planning/catalogue";
 import { useId } from "react";
 import type { assessPlanning } from "./engine";
 import type { SpatialMeasurements, DoorwayInput } from "./types";
@@ -14,7 +15,7 @@ export function SpatialDiagram({
   id: string;
   compact?: boolean;
 }) {
-  const kind = id.toLowerCase();
+  const kind = (findEquipment(id)?.category ?? id).toLowerCase();
   const uid = useId().replace(/:/g, "");
   const { width: w, depth: d, values: v } = r;
   const rw = m.roomWidth!,

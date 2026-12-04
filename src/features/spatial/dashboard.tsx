@@ -14,6 +14,7 @@ import { primaryActionClass } from "@/components/ui/button";
 import { Disclosure } from "../planning/visual-ui";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
 import { assetForEquipment, contextPath } from "../planning/assets";
+import { ProductInfo } from "../planning/product-info";
 import { AISummary } from "../ai/summary";
 import { usePlan } from "./use-plan";
 import { resolveEquipment } from "./store";
@@ -288,6 +289,7 @@ export function MyPlan() {
                 className="preparation-detail-image"
               />
               <h2>{item.name}</h2>
+              <ProductInfo id={id} compact />
               <div className="preparation-badges">
                 <span className="preparation-badge">{e.status}</span>
                 {plan.preferred === id && (
@@ -437,6 +439,7 @@ export function MyPlan() {
                   className="h-24 w-24"
                 />
                 <h2>{item.name}</h2>
+                <ProductInfo id={id} compact />
               </div>
               <PreparationProgress
                 completed={e.completed}

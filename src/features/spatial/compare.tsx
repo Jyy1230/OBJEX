@@ -1,5 +1,7 @@
 "use client";
 import { stable } from "../ai/contracts";
+import { catalogueMeasurements } from "../planning/default-measurements";
+import { ProductInfo } from "../planning/product-info";
 import { PlanningAI } from "../ai/planning";
 import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -128,7 +130,7 @@ export function Compare() {
       .map((x) => ({
         id: x.id,
         category: x.category,
-        measurements: plan.measurements[x.id] ?? {},
+        measurements: catalogueMeasurements(x.id, plan.measurements[x.id]),
         doorway:
           plan.optional[x.id]?.doorway === "na"
             ? undefined
@@ -199,6 +201,7 @@ export function Compare() {
               />
               <div>
                 <h2>{item.name}</h2>
+                <ProductInfo id={item.id} compact />
                 <button
                   className="text-action"
                   onClick={() => setChoosing(choosing === index ? null : index)}
@@ -494,6 +497,7 @@ export function Compare() {
             Option {detail.id === left ? "A" : "B"}
           </span>
           <h2>{detail.name}</h2>
+          <ProductInfo id={detail.id} compact />
           <EquipmentThumbnail
             id={detail.id}
             image={detail.referenceImage}
@@ -555,6 +559,7 @@ export function Compare() {
             </>
           )}
           <Disclosure title="Measurements & sources">
+            <ProductInfo id={detail.id} />
             <p>
               {row.measurements.confirmed
                 ? "User-confirmed width/depth"
@@ -667,6 +672,7 @@ export function Compare() {
                         Option {index === 0 ? "A" : "B"}
                       </span>
                       <h2>{item.name}</h2>
+                      <ProductInfo id={item.id} compact />
                       <div className="comparison-result-content">
                         <EquipmentThumbnail
                           id={item.id}

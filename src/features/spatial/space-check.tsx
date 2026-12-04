@@ -257,6 +257,14 @@ export function SpaceCheck({
           {step === "equipment" && (
             <>
               {selected}
+              {m.confirmed !== true &&
+                m.source?.includes("supplier research") && (
+                  <p className="text-caption text-muted">
+                    Supplier research values are prefilled, not user-confirmed.
+                    Review the source and any provisional dimensions before
+                    continuing; model geometry is separate.
+                  </p>
+                )}
               {choosing && (
                 <EquipmentSelect
                   plan={plan}

@@ -31,7 +31,11 @@ export function EquipmentThumbnail({
           alt={
             image
               ? `${name ?? "Equipment"} reference image`
-              : `${item!.name} conceptual illustration`
+              : item?.research
+                ? asset?.model
+                  ? `${item.name} Hi3D-generated model render`
+                  : `${item.category} category illustration — not this product`
+                : `${item!.name} conceptual illustration`
           }
           className={image ? "object-contain" : "object-cover"}
           onError={() => setFailedSrc(source)}

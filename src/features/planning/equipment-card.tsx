@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { findEquipment, priceLabel } from "./catalogue";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 export function EquipmentCard({
@@ -14,6 +15,7 @@ export function EquipmentCard({
   modelAvailable?: boolean;
   categoryOnly?: boolean;
 }) {
+  const research = findEquipment(item.id)?.research;
   return (
     <article
       className={`equipment-card ${categoryOnly ? "category-card" : ""}`}
@@ -34,12 +36,28 @@ export function EquipmentCard({
         <div className="equipment-card-image">
           <Image
             src={src}
-            alt={`${item.name} conceptual clay illustration`}
+            alt={
+              categoryOnly
+                ? `${item.category} conceptual category illustration`
+                : research
+                  ? modelAvailable
+                    ? `${item.name} Hi3D-generated model render`
+                    : `${item.category} category illustration — not this product`
+                  : `${item.name} legacy example illustration`
+            }
             width={640}
             height={640}
             sizes="(min-width:1024px) 250px, (min-width:640px) 30vw, 45vw"
           />
-          {!categoryOnly && <span className="equipment-example">Example</span>}
+          {!categoryOnly && (
+            <span className="equipment-example">
+              {research
+                ? modelAvailable
+                  ? "Hi3D model render"
+                  : "Category illustration"
+                : "Legacy example"}
+            </span>
+          )}
         </div>
         <div className="equipment-card-body">
           <div className="flex items-start justify-between gap-2">
@@ -54,6 +72,14 @@ export function EquipmentCard({
           </div>
           {!categoryOnly && (
             <>
+              {research && (
+                <>
+                  <p className="mt-2 text-caption">{research.supplier}</p>
+                  <p className="text-caption font-semibold text-accent">
+                    {priceLabel(findEquipment(item.id)!)}
+                  </p>
+                </>
+              )}
               {confirmed && (
                 <p className="mt-2 text-caption text-success">
                   User-confirmed dimensions

@@ -62,6 +62,13 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Use shared PreparationProgress with the unchanged readiness counts on My Plan, checklist and report; handled does not mean fit or clinical readiness. Automatic steps are not user-toggleable checkboxes.
 - Keep focused My Plan views and legacy preparation anchors, exact issue-resolution links, explicit manual/N/A edits, local summary save/staleness and reporting without AI. All collapsed report data must remain printable/exportable. See docs/PREPARATION_JOURNEY.md.
 
+## Real catalogue and fixed-scale AR
+- Current request authorises catalogue AR logic changes beyond the older UI-only viewer rule. Known wc-001/wf-001/cc-001 assets use fixed scale; arbitrary imports retain their existing uncalibrated, uniformly scalable workflow. Camera zoom never changes model geometry.
+- Central catalogue research is dated 4 December 2026. Preserve all uncertainties, price kinds and source links. Do not infer bed external height, frame overall height or transport width from platform/grip heights, model geometry, folded triplets or packaging.
+- Keep legacy IDs separate and all saved data intact; supplier defaults never overwrite confirmed user values or auto-confirm them. Real discovery uses current IDs; do not silently remap generic records.
+- Preserve original GLB bytes, audited metre-scale geometry and static USDZ equivalents. Verify hashes, geometry/floor/materials, MIME/ranges and native launch flags. Native AR and physical scale remain pending until tested on supported devices.
+- Embedded research photos lack confirmed usage permission; deploy labelled model renders/category placeholders. See docs/REAL_CATALOGUE_AND_AR.md.
+
 ## Delivery checks
 Use npm and preserve package-lock.json. Run npm test, npm run lint, npm run typecheck, and npm run build after meaningful changes. Test provider contracts using injected fixtures, with no real Hi3D or Blob calls. Run the app and smoke-check the primary and contextual routes. Report actual results and limitations. Do not add tests that only mirror static placeholders. Keep README in sync with the implemented phase.
 

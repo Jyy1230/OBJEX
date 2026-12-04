@@ -1,0 +1,86 @@
+[
+  {
+    "id": "wc-001",
+    "sourceGLBSha256": "6177f9e59a24ccb6e4c0abdb289d2e5b01ae533f3fc8db4cd5b566fa3d838079",
+    "sha256": "c83f2e53ec57869a00126ac79ae4c6adb69275d834b26abedfac6828ae710547",
+    "bytes": 21845190,
+    "dimensionsMetres": [
+      0.66,
+      0.94,
+      1.0
+    ],
+    "floorY": 0.0,
+    "vertices": 87582,
+    "identityTransforms": true,
+    "metresPerUnit": 1,
+    "textures": [
+      {
+        "name": "textures/Texture_15_false.png",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "name": "textures/Texture_14_false.png",
+        "width": 2048,
+        "height": 2048
+      }
+    ],
+    "physicalDeviceVerified": false
+  },
+  {
+    "id": "wf-001",
+    "sourceGLBSha256": "21469821bddfe1f8ed0dbe97689cb1fef4f3e00e3a9d1fdf043c8c4d37dc89b7",
+    "sha256": "627afb8c1df87c8284d73b9eaf4006189eb7661ad01c9f02601abc6c7aa6b6f7",
+    "bytes": 13136725,
+    "dimensionsMetres": [
+      0.58,
+      0.8800000000061625,
+      0.53
+    ],
+    "floorY": -6.162539e-12,
+    "vertices": 59707,
+    "identityTransforms": true,
+    "metresPerUnit": 1,
+    "textures": [
+      {
+        "name": "textures/Texture_15_false.png",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "name": "textures/Texture_14_false.png",
+        "width": 1280,
+        "height": 1280
+      }
+    ],
+    "physicalDeviceVerified": false
+  },
+  {
+    "id": "cc-001",
+    "sourceGLBSha256": "6bfe3bca01bb1aae7ed61763fb8af2d7d7183afdbe3ba370fb443b8c2897e3b3",
+    "sha256": "c8fe020cccda963e4b2d373e76aac8114f8ccd553e9964c2f2ce6850553a9cce",
+    "bytes": 16175904,
+    "dimensionsMetres": [
+      0.47,
+      0.9400000003166497,
+      0.7
+    ],
+    "floorY": -3.166497e-10,
+    "vertices": 66901,
+    "identityTransforms": true,
+    "metresPerUnit": 1,
+    "textures": [
+      {
+        "name": "textures/Texture_14_false.png",
+        "width": 2048,
+        "height": 2048
+      },
+      {
+        "name": "textures/Texture_15_false.png",
+        "width": 1536,
+        "height": 1536
+      }
+    ],
+    "physicalDeviceVerified": false
+  }
+]

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { primaryActionClass } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { equipment } from "@/features/planning/catalogue";
+import { legacyEquipment as equipment } from "@/features/planning/catalogue";
 import { assetForEquipment } from "@/features/planning/assets";
 import { EquipmentCard } from "@/features/planning/equipment-card";
 import { Discovery } from "@/features/ai/discovery";

@@ -1,3 +1,4 @@
+import { catalogueMeasurements } from "../planning/default-measurements";
 import type { SpatialMeasurements } from "./types";
 import { sides } from "./types";
 import { safePlanning } from "./engine";
@@ -78,10 +79,18 @@ export function restoreSpaceDraft(
           draft[k] = draft[k].trim() === "" ? undefined : Number(draft[k]);
       if (typeof draft.confirmed === "string")
         draft.confirmed = draft.confirmed === "true";
-      return { ...saved, ...draft, mode: draft.mode ?? saved.mode ?? "basic" };
+      return {
+        ...catalogueMeasurements(id, saved),
+        ...draft,
+        mode: draft.mode ?? saved.mode ?? "basic",
+      };
     }
   } catch {}
-  return { mode: "basic", orientation: "auto", ...saved };
+  return {
+    mode: "basic",
+    orientation: "auto",
+    ...catalogueMeasurements(id, saved),
+  };
 }
 export const displayCm = (n: number) => Number(n.toFixed(2));
 

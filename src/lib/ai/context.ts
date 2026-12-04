@@ -1,5 +1,5 @@
 import { planningFacts } from "@/features/spatial/planning-facts";
-import { equipment } from "@/features/planning/catalogue";
+import { equipment, findEquipment } from "@/features/planning/catalogue";
 import {
   allEquipment,
   migratePlan,
@@ -15,6 +15,7 @@ export function buildContext(action: AIAction, input: AIInput) {
     name: x.name,
     category: x.category,
     description: x.description,
+    research: findEquipment(x.id)?.research,
   }));
   if (action === "analyse-room") {
     const selected = resolveEquipment(plan, id);
@@ -34,8 +35,10 @@ export function buildContext(action: AIAction, input: AIInput) {
     return {
       catalogue: catalogue.filter(
         (item) =>
-          !categories.length ||
-          categories.some((category) => item.category === category),
+          (Boolean(findEquipment(item.id)?.research) ||
+            item.id.startsWith("user-")) &&
+          (!categories.length ||
+            categories.some((category) => item.category === category)),
       ),
       requestedCategories: categories,
       room: input.room ?? "Not specified",
@@ -43,7 +46,7 @@ export function buildContext(action: AIAction, input: AIInput) {
       terms: input.discovery?.terms ?? "Not decided",
       budgetRM: input.discovery?.budget ?? null,
       priceAvailability:
-        "No verified catalogue price or rental period is supplied. Never claim an item is within budget.",
+        "Structured research prices are indicative, dated 4 December 2026, not current quotations. Purchase and monthly rental differ. Render product facts from catalogue fields, never invent prices, specifications or clinical suitability.",
     };
   }
   if (action === "extract-specifications")

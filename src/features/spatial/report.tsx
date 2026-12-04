@@ -11,6 +11,9 @@ import { ReportActions } from "./report-actions";
 import { planningProgress } from "./readiness";
 import { planningFacts } from "./planning-facts";
 import { useAIState } from "../ai/use-ai";
+import { findEquipment } from "../planning/catalogue";
+import { assetForEquipment } from "../planning/assets";
+import { ProductInfo } from "../planning/product-info";
 import { Logo } from "@/components/brand/logo";
 import { AISummary } from "../ai/summary";
 import { useEffect, useState } from "react";
@@ -160,18 +163,25 @@ export function PreparationReport() {
                       <h2 className="text-h2 font-semibold">
                         {e.equipment.name}
                       </h2>
+                      <ProductInfo id={e.id} />
                       <p className="text-small">
                         {e.equipment.category} ·{" "}
                         {e.equipment.custom
                           ? "Custom user entry"
-                          : "Demonstration catalogue entry"}
+                          : findEquipment(e.id)?.research
+                            ? "Supplier research catalogue entry"
+                            : "Legacy demonstration entry"}
                       </p>
                       <p className="text-caption text-muted">
                         {e.equipment.referenceImage
                           ? "Reference image — not an interactive model"
                           : e.equipment.custom
                             ? "No reference image"
-                            : "Conceptual illustration — not verified supplier photography"}
+                            : findEquipment(e.id)?.research
+                              ? assetForEquipment(e.id)?.model
+                                ? "Hi3D-generated model render — not supplier photography"
+                                : "Category illustration — not this product"
+                              : "Legacy conceptual illustration — not supplier photography"}
                       </p>
                     </div>
                   </div>

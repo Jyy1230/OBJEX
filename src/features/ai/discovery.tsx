@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePlan } from "../spatial/use-plan";
+import { ProductInfo } from "../planning/product-info";
 import { allEquipment } from "../spatial/store";
 import { discoveryPlan } from "./contracts";
 import {
@@ -255,6 +256,7 @@ export function Discovery() {
                     name={item.custom ? item.name : undefined}
                   />
                   <h3 className="mt-2 font-semibold">{item.name}</h3>
+                  <ProductInfo id={item.id} compact />
                   <p className="text-caption text-muted">{item.category}</p>
                   <p className="my-2 text-small">{previewText(r.reason)}</p>
                   {r.reason.length > 180 && (

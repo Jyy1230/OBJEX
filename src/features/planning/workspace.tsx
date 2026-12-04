@@ -16,6 +16,8 @@ import { EquipmentThumbnail } from "./equipment-thumbnail";
 import { assetForEquipment, contextPath } from "./assets";
 import { Metrics, Disclosure } from "./visual-ui";
 import { Button } from "@/components/ui/button";
+import { catalogueCalibrations } from "./calibration";
+import { catalogueMeasurements } from "./default-measurements";
 import { equipment, categories } from "./catalogue";
 import { type PlanningMeasurements } from "./fit";
 
@@ -64,7 +66,8 @@ export function Catalogue() {
       </div>
       <Discovery />
       <p className="mb-3 text-caption text-muted">
-        Example equipment · Add your own confirmed sizes.
+        Malaysian supplier research · 4 December 2026 · Indicative prices;
+        confirm specifications and current quotations.
       </p>
       <div className="catalogue-grid">
         {equipment
@@ -114,17 +117,18 @@ export function Catalogue() {
       )}
       <div className="catalogue-actions">
         <Link href="/import" className="secondary catalogue-import">
-          <Upload size={19} aria-hidden="true"/>
+          <Upload size={19} aria-hidden="true" />
           Import 3D Model
         </Link>
         <Link href="/equipment/custom" className="secondary">
-          <Plus size={19} aria-hidden="true"/>
+          <Plus size={19} aria-hidden="true" />
           Add custom equipment
         </Link>
       </div>
-      <Disclosure title="About these examples">
+      <Disclosure title="Research sources & limitations">
         <p>
-          Illustrations only, not verified supplier products. Confirm
+          Supplier information is research, not a current quotation. Product
+          visuals are labelled model renders or category placeholders. Confirm
           dimensions, source/date, prices and availability with your supplier
           before ordering.
         </p>
@@ -148,7 +152,16 @@ export function EquipmentActions({ id }: { id: string }) {
         <Button
           className="!bg-[#E9EFE8] !px-3 !text-accent"
           disabled={!ready || selected}
-          onClick={() => update({ ...plan, selected: [...plan.selected, id] })}
+          onClick={() =>
+            update({
+              ...plan,
+              selected: [...plan.selected, id],
+              measurements: {
+                ...plan.measurements,
+                [id]: catalogueMeasurements(id, plan.measurements[id]),
+              },
+            })
+          }
         >
           {selected ? <Check size={16} /> : <ClipboardList size={16} />}{" "}
           {selected ? "In My Plan" : "Add to My Plan"}
@@ -187,7 +200,10 @@ export function EquipmentActions({ id }: { id: string }) {
 
 export function EquipmentMeasurements({ id }: { id: string }) {
   const { plan, ready } = usePlan();
-  const m = ready ? plan.measurements[id] : undefined;
+  const m = catalogueMeasurements(
+    id,
+    ready ? plan.measurements[id] : undefined,
+  );
   return (
     <section className="my-4" aria-label="Physical equipment measurements">
       <h2 className="text-small font-semibold">Equipment size</h2>
@@ -198,10 +214,27 @@ export function EquipmentMeasurements({ id }: { id: string }) {
           ["Height", dimension(m?.height)],
         ]}
       />
+      {confirmedSizes(m) &&
+        catalogueCalibrations[id] &&
+        (Math.abs(
+          (m.width ?? 0) - catalogueCalibrations[id].dimensions.x * 100,
+        ) > 2 ||
+          Math.abs(
+            (m.depth ?? 0) - catalogueCalibrations[id].dimensions.z * 100,
+          ) > 2 ||
+          (m.height !== undefined &&
+            Math.abs(m.height - catalogueCalibrations[id].dimensions.y * 100) >
+              2)) && (
+          <p className="safety-note">
+            Your confirmed measurements differ from this catalogue model.
+            Fixed-scale AR retains the configured model dimensions; verify
+            physical fit separately.
+          </p>
+        )}
       <p className="text-caption text-muted">
         {confirmedSizes(m)
           ? "Width/depth user-confirmed; height is user-entered. Not independently verified."
-          : "Dimensions unconfirmed. Model geometry and AR preview do not verify physical size."}
+          : "Supplier research or entered dimensions, unconfirmed. Review source and confirm before checking fit. Model geometry is separate."}
       </p>
     </section>
   );

@@ -111,3 +111,5 @@ Phase 10.3 refines doorway input/results and comparison setup, shared criteria, 
 Space Check uses a consistent sequential progress stepper with equipment-specific resume checkpoints; saved measurements stay prefilled and separate from completion states. See [progress behaviour and regression notes](docs/PROGRESS_STEPPER.md).
 
 My Plan now provides focused dashboard, grouped issues, equipment detail, checklist and AI summary views, with shared preparation progress and a complete expandable/printable report. Text downloads and manual reporting remain available without AI. See [preparation journey notes](docs/PREPARATION_JOURNEY.md).
+
+Real supplier catalogue: six researched products (4 December 2026), three original Hi3D GLBs, audited hosted USDZ copies and dimension-configured fixed-scale catalogue AR. Legacy plans and uncalibrated custom imports remain separate. See [sources, geometry audits, compatibility and physical-device test procedure](docs/REAL_CATALOGUE_AND_AR.md). Photos with unconfirmed rights are not republished; model renders/category placeholders are labelled.

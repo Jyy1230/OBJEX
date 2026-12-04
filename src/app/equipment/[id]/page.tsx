@@ -2,16 +2,22 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, Scan, Upload } from "lucide-react";
 import { notFound } from "next/navigation";
-import { equipment, findEquipment } from "@/features/planning/catalogue";
+import {
+  equipment,
+  legacyEquipment,
+  findEquipment,
+} from "@/features/planning/catalogue";
 import {
   EquipmentActions,
   EquipmentMeasurements,
 } from "@/features/planning/workspace";
 import { Disclosure } from "@/features/planning/visual-ui";
+import { ProductInfo } from "@/features/planning/product-info";
+import { catalogueCalibrations } from "@/features/planning/calibration";
 import { ModelViewer } from "@/components/three/model-viewer";
 import { assetForEquipment, contextPath } from "@/features/planning/assets";
 export function generateStaticParams() {
-  return equipment.map(({ id }) => ({ id }));
+  return [...equipment, ...legacyEquipment].map(({ id }) => ({ id }));
 }
 export async function generateMetadata({
   params,
@@ -40,7 +46,10 @@ export default async function Page({
       </Link>
       <div className="detail-title mb-4">
         <p className="text-caption text-muted">
-          Example equipment · {item.category}
+          {item.research
+            ? `${item.id.toUpperCase()} · Supplier research`
+            : "Legacy example planning item"}{" "}
+          · {item.category}
         </p>
         <h1 className="text-h1 font-semibold">{item.name}</h1>
       </div>
@@ -51,6 +60,8 @@ export default async function Page({
               src={asset.model.src}
               alt={asset.model.alt}
               sample={false}
+              calibration={catalogueCalibrations[item.id]}
+              iosSrc={asset.model.usdz}
             />
           ) : (
             <>
@@ -60,18 +71,19 @@ export default async function Page({
                 height={640}
                 sizes="(min-width:768px) 45vw, 100vw"
                 priority
-                alt={`${item.name} conceptual illustration`}
+                alt={`${item.category} category illustration — not this product`}
                 className="equipment-art max-h-80 md:max-h-none"
               />
               <span className="absolute bottom-3 left-3">
                 <span className="rounded-control bg-background/90 px-2 py-1 text-caption text-muted">
-                  Example illustration
+                  Category illustration · Not product photography
                 </span>
               </span>
             </>
           )}
         </div>
         <div>
+          <ProductInfo id={item.id} compact />
           <EquipmentMeasurements id={item.id} />
           <EquipmentActions id={item.id} />
           {!asset.model && (
@@ -84,31 +96,30 @@ export default async function Page({
                 Import matching model
               </Link>
               <p className="mt-2 text-caption text-muted">
-                This illustration is not a 3D model. Import a matching GLB to
-                use AR.
+                3D preview unavailable for this product. Measurement-based
+                planning and comparison remain available. Import a matching GLB
+                optionally.
               </p>
             </>
           )}
           <Disclosure title="Specifications & source">
             <p>{item.description}</p>
-            <p>
-              Physical dimensions, supplier, source/date, price and availability
-              are not supplied. The image is a generated concept, not a verified
-              supplier product.
-            </p>
+            <ProductInfo id={item.id} />
           </Disclosure>
           <Disclosure title="3D preview & accuracy">
             <p>
-              Import a matching GLB from your supplier or Hi3D. The model keeps
-              its proportions. AR is a free-scale visual preview, not a
-              calibrated measurement.
+              {asset.model
+                ? "Hi3D-generated catalogue model with configured, fixed AR scale. Numerical geometry matching is not independent physical verification."
+                : "A matching GLB is not supplied. Arbitrary imports remain uncalibrated visual previews."}
             </p>
             <Link
-              href={contextPath("/preview", item.id)}
+              href={asset.model ? contextPath("/preview", item.id) : "/preview"}
               className="inline-flex min-h-11 items-center gap-2 font-medium text-accent"
             >
               <Scan size={16} />
-              Open sample chair viewer
+              {asset.model
+                ? "Explore 3D model"
+                : "Open separate sample chair viewer"}
             </Link>
           </Disclosure>
         </div>

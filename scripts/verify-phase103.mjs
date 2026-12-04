@@ -332,7 +332,7 @@ try {
   await p.goto(base + "/compare");
   await p
     .getByRole("combobox", { name: "Same equipment category", exact: true })
-    .selectOption("Wheelchairs");
+    .selectOption("Walking Aids");
   await p
     .getByRole("heading", { name: "Add a second option", exact: true })
     .waitFor();
@@ -353,7 +353,7 @@ try {
     .click();
   await p
     .getByLabel("Equipment name", { exact: true })
-    .fill("QA second wheelchair");
+    .fill("QA second walking aid");
   await p.getByLabel("Equipment width (cm)", { exact: true }).fill("65");
   await p.getByLabel("Equipment depth (cm)", { exact: true }).fill("105");
   await p
@@ -366,17 +366,17 @@ try {
     })
     .click();
   await p
-    .getByRole("heading", { name: "QA second wheelchair", exact: true })
+    .getByRole("heading", { name: "QA second walking aid", exact: true })
     .waitFor();
   await p.goto(base + "/compare");
   await p
-    .getByRole("heading", { name: "QA second wheelchair", exact: true })
+    .getByRole("heading", { name: "QA second walking aid", exact: true })
     .waitFor();
   assert.equal(
     await p
       .getByRole("combobox", { name: "Same equipment category", exact: true })
       .inputValue(),
-    "Wheelchairs",
+    "Walking Aids",
   );
   assert.deepEqual(report.errors, []);
   assert.deepEqual(report.posts, []);

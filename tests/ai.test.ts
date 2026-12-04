@@ -70,7 +70,7 @@ export const fixtures: Record<AIAction, unknown> = {
   "discover-equipment": {
     recommendations: [
       {
-        equipmentId: "care-bed",
+        equipmentId: "bed-001",
         reason: "Explore bedside planning with your care team.",
         considerations: ["Measure external dimensions."],
       },

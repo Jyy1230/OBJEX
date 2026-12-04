@@ -18,3 +18,7 @@ New `clay-family.webp` is a standalone caregiver/elderly parent illustration; `c
 ## Preparation house and clipboard
 
 `preparation-clay.webp` is a generated decorative brand illustration created with OpenAI image generation for this preparation-journey redesign. It depicts a conceptual clay house/clipboard in RUANG's palette, with no product specifications, supplier identity, equipment geometry or measurement claims. Original output: `exec-026b06fc-d0f2-42ce-a063-a897101c7d4a.png` (kept outside the repository in the execution artifacts). Deployment asset: trimmed transparent WebP, 384 × 278, 18,544 bytes. It is not a supplier photograph, a matching GLB or an AR model.
+
+## Researched catalogue model posters
+
+`products/wc-001.webp`, `products/wf-001.webp` and `products/cc-001.webp` are lightweight 480px static renders captured from their exact user-supplied Hi3D GLB assets using the existing Google model-viewer. They are labelled "Hi3D model render", not supplier photographs or independent physical verification. Embedded research-document images 1–4 were matched to BED-001/WC-001/WF-001/CC-001 but are not deployed: the document says image usage permissions remain unconfirmed. Products lacking supplied models use explicitly labelled category illustrations. Existing clay assets remain on Home/category/supporting UI.
