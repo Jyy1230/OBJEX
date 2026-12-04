@@ -105,3 +105,5 @@ The landing hero and How it works backgrounds extend to both mobile viewport edg
 ## Phase 10.2 — Guided space planning
 
 Space Check now uses Equipment → Room → Access → Results with persistent per-equipment drafts, followed by an independent doorway check and saved results summary. AI consent/insights and stacked layout comparisons remain optional, with all numerical facts owned by the original engine. See [workflow, boundaries and verification](docs/PHASE_10_2.md). No model-processing or paid-provider changes were made.
+
+Phase 10.3 refines doorway input/results and comparison setup, shared criteria, stacked results, option details and explicit preferred-option confirmation. Existing calculations and individual plans remain authoritative. See [implementation and validation notes](docs/PHASE_10_3.md).

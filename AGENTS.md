@@ -49,6 +49,11 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Saved summaries use saved facts; dirty previews are labelled. Room photos stay transient/in memory, never in draft/plan storage. Do not infer measurements from the new schematic guides.
 - Keep the original numerical engine, AI service contracts and GLB/AR processing authoritative. See docs/PHASE_10_2.md for new UI routes and regression checks.
 
+## Phase 10.3 comparison rules
+- Keep doorway input/results separate; results use saved facts and explicit N/A is never a pass. Preserve configuration/confirmation resets and transport-plus-extra calculations.
+- Comparison views share one scenario without overwriting individual plans. Preserve draft selections, all allowance purposes, same-category duplicate prevention and independent unknown states. Preference changes only preferred/selected IDs.
+- Use explicit `new=true` for comparison custom-creation links, preserving existing equipment editing. See docs/PHASE_10_3.md.
+
 ## Delivery checks
 Use npm and preserve package-lock.json. Run npm test, npm run lint, npm run typecheck, and npm run build after meaningful changes. Test provider contracts using injected fixtures, with no real Hi3D or Blob calls. Run the app and smoke-check the primary and contextual routes. Report actual results and limitations. Do not add tests that only mirror static placeholders. Keep README in sync with the implemented phase.
 

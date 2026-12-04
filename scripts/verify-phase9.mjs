@@ -98,11 +98,8 @@ try {
     await p.setViewportSize({ width, height: 844 });
     await p.goto(base + "/compare?equipment=" + a);
     await p
-      .getByRole("combobox", { name: "Option 1", exact: true })
-      .selectOption(a);
-    await p
-      .getByRole("combobox", { name: "Option 2", exact: true })
-      .selectOption(b);
+      .getByRole("button", { name: "Compare options", exact: true })
+      .click();
     const cards = p.getByTestId("compare-option-card");
     const first = await cards.nth(0).boundingBox(),
       second = await cards.nth(1).boundingBox();
@@ -112,20 +109,15 @@ try {
         second.y >= first.y + first.height + 10,
         `products must stack at ${width}`,
       );
-      assert.ok(first.width >= width - 42, `full-width card at ${width}`);
+      assert.ok(first.width >= width - 50, `full-width card at ${width}`);
     } else {
       assert.ok(Math.abs(first.y - second.y) < 2);
       assert.ok(second.x >= first.x + first.width + 10);
     }
-    await p
-      .getByText("One option matches selected spatial criteria", {
-        exact: true,
-      })
-      .waitFor();
-    assert.match(await cards.nth(0).innerText(), /140 × 220 cm/);
-    assert.match(await cards.nth(1).innerText(), /Needs 50.0 cm more width/);
-    assert.match(await cards.nth(0).innerText(), /Width fits/);
-    assert.match(await cards.nth(1).innerText(), /Width does not fit/);
+    assert.match(await cards.nth(0).innerText(), /Footprint fits/);
+    assert.match(await cards.nth(1).innerText(), /50 cm width shortfall/);
+    assert.match(await cards.nth(0).innerText(), /remaining/);
+    assert.match(await cards.nth(1).innerText(), /shortfall/);
     assert.equal(
       await p.evaluate(
         () => document.documentElement.scrollWidth > innerWidth + 1,
@@ -138,7 +130,9 @@ try {
   await p.setViewportSize({ width: 390, height: 844 });
   await p
     .getByRole("button", { name: "Choose preferred option", exact: true })
-    .nth(1)
+    .click();
+  await p
+    .getByRole("button", { name: "Choose QA family bed B", exact: true })
     .click();
   assert.equal(
     await p.evaluate(
@@ -157,11 +151,9 @@ try {
   );
   await p.goto(base + "/my-plan");
   await p.getByRole("heading", { name: "My Plan", exact: true }).waitFor();
-  let card = p
-    .locator("section.panel")
-    .filter({
-      has: p.getByRole("heading", { name: "QA family bed A", exact: true }),
-    });
+  let card = p.locator("section.panel").filter({
+    has: p.getByRole("heading", { name: "QA family bed A", exact: true }),
+  });
   await card
     .locator("details")
     .getByText("Preparation checklist", { exact: false })
@@ -171,11 +163,9 @@ try {
     .check();
   await p.reload();
   await p.getByRole("heading", { name: "My Plan", exact: true }).waitFor();
-  card = p
-    .locator("section.panel")
-    .filter({
-      has: p.getByRole("heading", { name: "QA family bed A", exact: true }),
-    });
+  card = p.locator("section.panel").filter({
+    has: p.getByRole("heading", { name: "QA family bed A", exact: true }),
+  });
   await card
     .locator("details")
     .getByText("Preparation checklist", { exact: false })

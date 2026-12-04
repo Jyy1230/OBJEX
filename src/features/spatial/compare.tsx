@@ -1,8 +1,11 @@
 "use client";
+import { stable } from "../ai/contracts";
 import { PlanningAI } from "../ai/planning";
 import { useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { ArrowLeft, CheckCircle2, Plus, Bed, Pencil } from "lucide-react";
+import { Button, primaryActionClass } from "@/components/ui/button";
 import { Disclosure } from "../planning/visual-ui";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
 import { usePlan } from "./use-plan";
@@ -14,44 +17,111 @@ import {
   purposes,
   type SpatialMeasurements,
 } from "./types";
-import { assessPlanning, compareSpatial } from "./engine";
-import { Field, number, useEquipmentId, Status } from "./ui";
+import { compareSpatial } from "./engine";
+import { Field, number, useEquipmentId } from "./ui";
 import { contextPath } from "../planning/assets";
+import {
+  comparisonCriteriaError,
+  comparisonDraftKey,
+  comparisonView,
+} from "./comparison-workflow";
+import { ComparisonStatuses } from "./comparison-result";
+import { AccessDirectionGuide, RoomSizeGuide } from "./planning-visuals";
+import { SpatialDiagram } from "./diagrams";
+import { displayCm } from "./workflow";
 export function Compare() {
-  const { plan, ready, update, warning, saved } = usePlan();
-  const [id] = useEquipmentId(plan);
-  const [category, setCategory] = useState<string>("Hospital Beds"),
+  const router = useRouter();
+  const { plan, ready, update, warning } = usePlan(),
+    [id] = useEquipmentId(plan),
+    q = useSearchParams(),
+    view = comparisonView(q.get("view"));
+  const [category, setCategory] = useState("Hospital Beds"),
     [left, setLeft] = useState(""),
     [right, setRight] = useState(""),
+    [loaded, setLoaded] = useState(false),
     [scenario, setScenario] = useState<SpatialMeasurements>({
       mode: "basic",
       orientation: "auto",
     }),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [choosing, setChoosing] = useState<number | null>(null);
   useEffect(() => {
     if (!ready) return;
     const t = setTimeout(() => {
       const p = readPlan(),
         item = resolveEquipment(p, id);
-      const cat = item?.category ?? "Hospital Beds";
+      let draft: {
+        category?: string;
+        left?: string;
+        right?: string;
+        scenario?: SpatialMeasurements;
+      } = {};
+      try {
+        draft =
+          JSON.parse(localStorage.getItem(comparisonDraftKey) ?? "{}") ?? {};
+      } catch {}
+      const cat = equipmentCategories.includes(
+          draft.category as (typeof equipmentCategories)[number],
+        )
+          ? draft.category!
+          : (item?.category ?? "Hospital Beds"),
+        options = allEquipment(p).filter((x) => x.category === cat);
       setCategory(cat);
-      const candidates = allEquipment(p).filter((x) => x.category === cat);
-      setLeft(
-        candidates.some((x) => x.id === id) ? id : (candidates[0]?.id ?? ""),
+      const selectedLeft = options.some((x) => x.id === draft.left)
+        ? draft.left!
+        : options.some((x) => x.id === id)
+          ? id
+          : (options[0]?.id ?? "");
+      setLeft(selectedLeft);
+      setRight(
+        options.some((x) => x.id === draft.right) &&
+          draft.right !== selectedLeft
+          ? draft.right!
+          : (p.selected.find(
+              (key) =>
+                key !== selectedLeft && options.some((x) => x.id === key),
+            ) ??
+              options.find((x) => x.id !== selectedLeft)?.id ??
+              ""),
       );
-      setRight(candidates.find((x) => x.id !== id)?.id ?? "");
       setScenario(
-        p.scenario ?? {
-          ...p.measurements[id],
-          mode: p.measurements[id]?.mode ?? "basic",
-          orientation: "auto",
-        },
+        draft.scenario && typeof draft.scenario === "object"
+          ? draft.scenario
+          : (p.scenario ?? {
+              ...p.measurements[id],
+              mode: p.measurements[id]?.mode ?? "basic",
+              orientation: "auto",
+            }),
       );
+      setLoaded(true);
     }, 0);
     return () => clearTimeout(t);
   }, [ready, id]);
-  const available = allEquipment(plan).filter((x) => x.category === category);
-  const selected = [left, right].map((id) => resolveEquipment(plan, id));
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      localStorage.setItem(
+        comparisonDraftKey,
+        JSON.stringify({ category, left, right, scenario }),
+      );
+    } catch {
+      /* Current screen remains usable without storage. */
+    }
+  }, [loaded, category, left, right, scenario]);
+  function go(next: string, option?: string) {
+    const query = new URLSearchParams(window.location.search);
+    query.set("view", next);
+    if (option) query.set("option", option);
+    else query.delete("option");
+    window.history.pushState(null, "", `/compare?${query}`);
+    setError("");
+    setTimeout(() => {
+      document.querySelector<HTMLElement>(".comparison-workflow h1")?.focus();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }, 0);
+  }
+  const available = allEquipment(plan).filter((x) => x.category === category),
+    selected = [left, right].map((x) => resolveEquipment(plan, x));
   const insights = compareSpatial(
     selected
       .filter((x) => x !== undefined)
@@ -66,124 +136,204 @@ export function Compare() {
       })),
     scenario,
   );
+  const criteriaError = comparisonCriteriaError(scenario),
+    selectionValid = Boolean(
+      left &&
+      right &&
+      left !== right &&
+      selected.every((x) => x?.category === category),
+    ),
+    canCompare = selectionValid && !criteriaError;
+  const detailId = q.get("option"),
+    detail = selected.find((x) => x?.id === detailId),
+    row = insights.rows.find((x) => x.id === detail?.id);
   function chooseCategory(cat: string) {
     setCategory(cat);
     const options = allEquipment(plan).filter((x) => x.category === cat);
     setLeft(options[0]?.id ?? "");
     setRight(options[1]?.id ?? "");
+    setChoosing(null);
   }
   function save(e: React.SubmitEvent) {
     e.preventDefault();
-    try {
-      assessPlanning({ ...scenario, width: 1, depth: 1, confirmed: true });
-      if (
-        scenario.comparisonDoorwayWidth !== undefined &&
-        (!Number.isFinite(scenario.comparisonDoorwayWidth) ||
-          scenario.comparisonDoorwayWidth <= 0)
-      )
-        throw new Error("Enter a valid shared doorway width.");
-      if (
-        scenario.comparisonDoorwayExtra !== undefined &&
-        (!Number.isFinite(scenario.comparisonDoorwayExtra) ||
-          scenario.comparisonDoorwayExtra < 0 ||
-          scenario.comparisonDoorwayWidth === undefined)
-      )
-        throw new Error(
-          "Enter a valid extra allowance with a shared doorway width, or clear both optional fields.",
-        );
-      update({ ...plan, scenario });
-      setError("");
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Check shared criteria.");
+    if (criteriaError) {
+      setError(criteriaError);
+      return;
     }
+    if (update({ ...plan, scenario })) go("setup");
   }
-  if (!ready) return <p role="status">Loading comparison…</p>;
-  const labels = [
-    "Physical size",
-    "Footprint",
-    "Doorway",
-    "Selected allowances",
-    "Required size",
-    "Unused total width/depth",
-    "Confirmation",
-    "Missing information",
-  ];
-  function value(row: (typeof insights.rows)[number], label: string) {
-    const m = row.measurements,
-      s = row.space;
-    return label === "Physical size"
-      ? `${m.width ?? "—"} × ${m.depth ?? "—"} × ${m.height ?? "—"} cm`
-      : label === "Confirmation"
-        ? m.confirmed
-          ? "User-confirmed width/depth"
-          : "Unconfirmed"
-        : label === "Footprint"
-          ? s
-            ? s.footprintFits
-              ? "Fits"
-              : "Does not fit"
-            : "Measurements needed"
-          : label === "Selected allowances"
-            ? s
-              ? s.advanced
-                ? s.reviewed
-                  ? s.allowanceFits
-                    ? "Fit"
-                    : "Do not fit"
-                  : "Review required"
-                : "Not requested"
-              : "Unknown"
-            : label === "Required size"
-              ? s
-                ? `${s.requiredWidth} × ${s.requiredDepth} cm`
-                : "Unknown"
-              : label === "Unused total width/depth"
-                ? s
-                  ? `${s.unusedWidth.toFixed(1)} / ${s.unusedDepth.toFixed(1)} cm`
-                  : "Unknown"
-                : label === "Doorway"
-                  ? plan.optional[row.id]?.doorway === "na"
-                    ? "Not applicable by user"
-                    : row.doorway.state
-                  : row.missing.join("; ") || "None under current criteria";
+  function prefer(itemId: string) {
+    if (!canCompare) return;
+    if (
+      update({
+        ...plan,
+        preferred: itemId,
+        selected: plan.selected.includes(itemId)
+          ? plan.selected
+          : [...plan.selected, itemId],
+      })
+    )
+      go("details", itemId);
   }
-  return (
-    <>
-      <div className="page-intro">
-        <p className="eyebrow">A SHARED SPACE. A CLEARER CHOICE.</p>
-        <h1 className="text-h1 font-semibold">Compare your options</h1>
-        <p className="mt-2 text-small text-muted">
-          Review two options in the same category, using one room and the same
-          selected allowances.
+  function selection(index: number) {
+    const item = selected[index],
+      current = index === 0 ? left : right,
+      other = index === 0 ? right : left;
+    return (
+      <article
+        key={index}
+        className="comparison-choice"
+        data-testid="compare-option-card"
+      >
+        <span className={`option-tag option-${index}`}>
+          Option {index === 0 ? "A" : "B"}
+        </span>
+        {item ? (
+          <>
+            <div className="comparison-choice-heading">
+              <EquipmentThumbnail
+                id={item.id}
+                image={item.referenceImage}
+                name={item.name}
+                className="h-24 w-24"
+              />
+              <div>
+                <h2>{item.name}</h2>
+                <button
+                  className="text-action"
+                  onClick={() => setChoosing(choosing === index ? null : index)}
+                >
+                  Change equipment
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="comparison-empty">
+            <Bed size={64} aria-hidden />
+            <h2>Add a second option</h2>
+            <p>Choose another entry in {category.toLowerCase()} to compare.</p>
+            <button
+              className={
+                available.some((x) => x.id !== other)
+                  ? "secondary"
+                  : "text-action"
+              }
+              onClick={() => setChoosing(index)}
+            >
+              Select equipment
+            </button>
+            <Link
+              className={
+                available.some((x) => x.id !== other)
+                  ? "text-action"
+                  : "secondary"
+              }
+              href={`/equipment/custom?new=true&category=${encodeURIComponent(category)}`}
+            >
+              <Plus size={18} aria-hidden />
+              Add custom equipment
+            </Link>
+          </div>
+        )}
+        {choosing === index && (
+          <label className="block text-small">
+            Choose an option
+            <select
+              className="field"
+              aria-label={`Option ${index + 1}`}
+              value={current}
+              onChange={(e) => {
+                if (e.target.value === other) return;
+                if (index === 0) setLeft(e.target.value);
+                else setRight(e.target.value);
+                setChoosing(null);
+              }}
+            >
+              <option value="">Select an option</option>
+              {available.map((x) => (
+                <option disabled={x.id === other} key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </article>
+    );
+  }
+  const summary = (
+    <section className="comparison-shared">
+      <div className="comparison-room-icon">
+        <RoomSizeGuide />
+      </div>
+      <div>
+        <h2>
+          Same room · {scenario.roomWidth ?? "—"} × {scenario.roomDepth ?? "—"}{" "}
+          cm
+        </h2>
+        <p>
+          {scenario.mode === "advanced"
+            ? "Advanced · Selected allowances"
+            : "Basic · Footprint only"}
+        </p>
+        <p>
+          {scenario.orientation === "original"
+            ? "Original only"
+            : scenario.orientation === "rotated"
+              ? "Clockwise 90° only"
+              : "Both orientations"}
         </p>
       </div>
-      <p className="safety-note mb-5">
-        Spatial planning only. A matching category does not establish clinical
-        suitability or confirmed accessibility.
-      </p>
-      <label className="mb-5 block max-w-sm text-small font-medium">
-        Same equipment category
-        <select
-          aria-label="Same equipment category"
-          className="field"
-          value={category}
-          onChange={(e) => chooseCategory(e.target.value)}
-        >
-          {equipmentCategories.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-      </label>
-      <div className="grid items-start gap-6 xl:grid-cols-[300px_1fr]">
-        <form className="panel space-y-4" onSubmit={save}>
-          <h2 className="text-h3 font-semibold">Shared planning criteria</h2>
-          <p className="text-caption text-muted">
-            Both options use these inputs. Your individual saved room checks
+      {stable(scenario) !== stable(plan.scenario) && (
+        <p className="text-caption">
+          Shared criteria draft · individual plans unchanged
+        </p>
+      )}
+      <button className="text-action" onClick={() => go("criteria")}>
+        <Pencil size={17} aria-hidden />
+        Edit shared criteria
+      </button>
+    </section>
+  );
+  if (!ready || !loaded) return <p role="status">Loading comparison…</p>;
+  return (
+    <div className="planning-workflow comparison-workflow">
+      <button
+        className="text-action mb-4"
+        onClick={() =>
+          view === "setup"
+            ? router.push("/my-plan")
+            : go(
+                view === "details" || view === "preference"
+                  ? "results"
+                  : "setup",
+              )
+        }
+      >
+        <ArrowLeft size={18} aria-hidden />
+        Back
+      </button>
+      <h1 tabIndex={-1} className="text-h1 font-semibold">
+        {view === "criteria"
+          ? "Shared planning criteria"
+          : view === "details"
+            ? "Option details"
+            : view === "results" || view === "preference"
+              ? "Compare your options"
+              : "Compare equipment"}
+      </h1>
+      {view === "criteria" ? (
+        <form className="workflow-step criteria-editor" onSubmit={save}>
+          <p>
+            The same room and allowances apply to both options. Individual plans
             stay separate.
           </p>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+          <div className="criteria-fields">
             <Field
               label="Shared floor width (cm)"
+              displayLabel="Width"
+              unit="cm"
               value={scenario.roomWidth}
               onChange={(v) =>
                 setScenario({ ...scenario, roomWidth: number(v) })
@@ -192,6 +342,8 @@ export function Compare() {
             />
             <Field
               label="Shared floor depth (cm)"
+              displayLabel="Depth"
+              unit="cm"
               value={scenario.roomDepth}
               onChange={(v) =>
                 setScenario({ ...scenario, roomDepth: number(v) })
@@ -236,30 +388,61 @@ export function Compare() {
           </label>
           {scenario.mode === "advanced" && (
             <>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+              <AccessDirectionGuide category={category} />
+              <div className="criteria-fields">
                 {sides.map((side) => (
-                  <Field
-                    key={side}
-                    label={`Shared ${side} allowance (cm)`}
-                    value={scenario.allowances?.[side]?.value}
-                    required
-                    onChange={(v) =>
-                      setScenario({
-                        ...scenario,
-                        allowancesConfirmed: false,
-                        allowances: {
-                          ...(scenario.allowances ?? blankAllowances()),
-                          [side]: {
-                            ...scenario.allowances?.[side],
-                            value: number(v),
-                            purpose:
-                              scenario.allowances?.[side]?.purpose ??
-                              purposes[4],
+                  <div key={side} className="criteria-allowance">
+                    <Field
+                      label={`Shared ${side} allowance (cm)`}
+                      displayLabel={side[0].toUpperCase() + side.slice(1)}
+                      unit="cm"
+                      value={scenario.allowances?.[side]?.value}
+                      required
+                      onChange={(v) =>
+                        setScenario({
+                          ...scenario,
+                          allowancesConfirmed: false,
+                          allowances: {
+                            ...(scenario.allowances ?? blankAllowances()),
+                            [side]: {
+                              ...scenario.allowances?.[side],
+                              value: number(v),
+                              purpose:
+                                scenario.allowances?.[side]?.purpose ??
+                                purposes[4],
+                            },
                           },
-                        },
-                      })
-                    }
-                  />
+                        })
+                      }
+                    />
+                    <label className="text-caption">
+                      Purpose
+                      <select
+                        className="field"
+                        aria-label={`Shared ${side} purpose`}
+                        value={
+                          scenario.allowances?.[side]?.purpose ?? purposes[4]
+                        }
+                        onChange={(e) =>
+                          setScenario({
+                            ...scenario,
+                            allowancesConfirmed: false,
+                            allowances: {
+                              ...(scenario.allowances ?? blankAllowances()),
+                              [side]: {
+                                ...scenario.allowances?.[side],
+                                purpose: e.target.value,
+                              },
+                            },
+                          })
+                        }
+                      >
+                        {purposes.map((p) => (
+                          <option key={p}>{p}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
                 ))}
               </div>
               <label className="flex min-h-12 items-start gap-3 text-small">
@@ -280,6 +463,8 @@ export function Compare() {
           <Disclosure title="Optional shared doorway criteria">
             <Field
               label="Shared doorway width (cm)"
+              displayLabel="Doorway width"
+              unit="cm"
               value={scenario.comparisonDoorwayWidth}
               onChange={(v) =>
                 setScenario({ ...scenario, comparisonDoorwayWidth: number(v) })
@@ -287,6 +472,8 @@ export function Compare() {
             />
             <Field
               label="Shared doorway extra allowance (cm)"
+              displayLabel="Extra allowance"
+              unit="cm"
               value={scenario.comparisonDoorwayExtra}
               onChange={(v) =>
                 setScenario({ ...scenario, comparisonDoorwayExtra: number(v) })
@@ -297,205 +484,325 @@ export function Compare() {
               configuration. These are never inferred.
             </p>
           </Disclosure>
-          <Button className="w-full" type="submit">
+          <Button className="workflow-primary" type="submit">
             Save shared criteria
           </Button>
-          {error && (
-            <p role="alert" className="text-small text-error">
-              {error}
-            </p>
-          )}
         </form>
-        <section className="min-w-0" aria-label="Equipment comparison">
-          <div className="comparison-options">
-            {selected.map((item, index) => {
-              const row = insights.rows.find((x) => x.id === item?.id);
-              return (
-                <article
-                  className="panel comparison-option"
-                  data-testid="compare-option-card"
-                  data-preferred={Boolean(item && plan.preferred === item.id)}
-                  key={index}
-                >
-                  <p className="eyebrow">EQUIPMENT {index === 0 ? "A" : "B"}</p>
-                  <label className="block text-small">
-                    Choose an option
-                    <select
-                      aria-label={`Option ${index + 1}`}
-                      className="field mb-4"
-                      value={index === 0 ? left : right}
-                      onChange={(e) =>
-                        index === 0
-                          ? setLeft(e.target.value)
-                          : setRight(e.target.value)
-                      }
+      ) : view === "details" && detail && row ? (
+        <section className="comparison-details">
+          <span className="option-tag">
+            Option {detail.id === left ? "A" : "B"}
+          </span>
+          <h2>{detail.name}</h2>
+          <EquipmentThumbnail
+            id={detail.id}
+            image={detail.referenceImage}
+            name={detail.name}
+            className="comparison-detail-image"
+          />
+          <dl className="comparison-dimensions">
+            {(["width", "depth", "height"] as const).map((k) => (
+              <div key={k}>
+                <dt>{k[0].toUpperCase() + k.slice(1)}</dt>
+                <dd>
+                  {row.measurements[k] ?? "—"}
+                  {row.measurements[k] !== undefined ? " cm" : ""}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <ComparisonStatuses
+            row={row}
+            na={plan.optional[detail.id]?.doorway === "na"}
+          />
+          {row.space && (
+            <>
+              <SpatialDiagram
+                id={detail.id}
+                m={{ ...row.measurements, ...scenario }}
+                r={row.space}
+              />
+              <dl className="comparison-facts">
+                <div>
+                  <dt>Available room</dt>
+                  <dd>
+                    {scenario.roomWidth} × {scenario.roomDepth} cm
+                  </dd>
+                </div>
+                <div>
+                  <dt>Required space</dt>
+                  <dd>
+                    {displayCm(row.space.requiredWidth)} ×{" "}
+                    {displayCm(row.space.requiredDepth)} cm
+                  </dd>
+                </div>
+                <div>
+                  <dt>Orientation</dt>
+                  <dd>
+                    {row.space.orientation === "rotated"
+                      ? "Clockwise 90°"
+                      : "Original · 0°"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Unused total width/depth</dt>
+                  <dd>
+                    {displayCm(row.space.unusedWidth)} /{" "}
+                    {displayCm(row.space.unusedDepth)} cm
+                  </dd>
+                </div>
+              </dl>
+            </>
+          )}
+          <Disclosure title="Measurements & sources">
+            <p>
+              {row.measurements.confirmed
+                ? "User-confirmed width/depth"
+                : "Dimensions unconfirmed"}
+              . Not independently verified.
+            </p>
+            <p>Source: {row.measurements.source || "Not supplied"}</p>
+            <p>Source date: {row.measurements.sourceDate || "Not supplied"}</p>
+            <p>
+              Transport configuration:{" "}
+              {row.doorInput?.configuration ?? "Not confirmed"}
+            </p>
+            <p>
+              Doorway: {row.doorInput?.doorwayWidth ?? "—"} cm · Transport:{" "}
+              {row.doorInput?.transportWidth ?? "—"} cm · Extra:{" "}
+              {row.doorInput?.extra ?? 0} cm
+            </p>
+            <p>
+              Required transport:{" "}
+              {row.doorway.required === null
+                ? "Not assessed"
+                : `${displayCm(row.doorway.required)} cm`}
+            </p>
+          </Disclosure>
+          <Disclosure title="Missing information">
+            <p>{row.missing.join(". ") || "None under current criteria."}</p>
+            {row.measurements.height === undefined && (
+              <p>Height not recorded.</p>
+            )}
+          </Disclosure>
+          <Disclosure title="Calculation details">
+            <p>{insights.explanation}</p>
+            <p>
+              {insights.doorwayComparable
+                ? "Same opening and extra allowance for both options."
+                : "Doorway criteria are incomplete or differ; they are not used for ranking."}
+            </p>
+            <p>
+              Allowance purposes:{" "}
+              {sides
+                .map(
+                  (side) =>
+                    `${side}: ${scenario.allowances?.[side]?.purpose ?? "Not entered"}`,
+                )
+                .join("; ")}
+            </p>
+          </Disclosure>
+          {plan.preferred === detail.id ? (
+            <>
+              <p className="preferred-confirmation" role="status">
+                <CheckCircle2 size={20} aria-hidden />
+                Preferred option saved · {detail.name}
+              </p>
+              <Link
+                className={primaryActionClass + " workflow-primary"}
+                href="/my-plan"
+              >
+                Review My Plan
+              </Link>
+              <button className="text-action" onClick={() => go("preference")}>
+                Change preferred option
+              </button>
+            </>
+          ) : (
+            <Button
+              className="workflow-primary"
+              disabled={!canCompare}
+              onClick={() => prefer(detail.id)}
+            >
+              Set as preferred option
+            </Button>
+          )}
+          <Link
+            className="secondary"
+            href={contextPath("/space-fit", detail.id)}
+          >
+            Edit measurements
+          </Link>
+          <button className="secondary" onClick={() => go("results")}>
+            Back to results
+          </button>
+        </section>
+      ) : view === "results" || view === "preference" ? (
+        <>
+          {summary}
+          {!canCompare ? (
+            <>
+              <p role="alert" className="safety-note">
+                {!selectionValid
+                  ? "Choose two different entries in the same category."
+                  : criteriaError}
+              </p>
+              <button className="secondary" onClick={() => go("setup")}>
+                Review comparison setup
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="comparison-options">
+                {selected.map((item, index) => {
+                  const row = insights.rows.find((x) => x.id === item?.id);
+                  return item && row ? (
+                    <article
+                      key={item.id}
+                      className="comparison-option comparison-choice"
+                      data-testid="compare-option-card"
+                      data-preferred={plan.preferred === item.id}
                     >
-                      <option value="">Select an option</option>
-                      {available.map((x) => (
-                        <option key={x.id} value={x.id}>
-                          {x.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  {item && row ? (
-                    <>
-                      <div className="flex items-center gap-4">
+                      <span className={`option-tag option-${index}`}>
+                        Option {index === 0 ? "A" : "B"}
+                      </span>
+                      <h2>{item.name}</h2>
+                      <div className="comparison-result-content">
                         <EquipmentThumbnail
                           id={item.id}
                           image={item.referenceImage}
-                          name={item.custom ? item.name : undefined}
-                          className="h-24 w-24 shrink-0"
+                          name={item.name}
+                          className="comparison-result-image"
                         />
-                        <div className="min-w-0">
-                          <h2 className="text-h3 font-semibold">{item.name}</h2>
-                          <p className="mt-1 text-caption text-muted">
-                            {item.custom
-                              ? "Your equipment"
-                              : "Example equipment"}
+                        <div>
+                          <p className="comparison-footprint">
+                            Physical footprint
+                            <strong>
+                              {row.measurements.width ?? "—"} ×{" "}
+                              {row.measurements.depth ?? "—"} cm
+                            </strong>
                           </p>
+                          <ComparisonStatuses
+                            row={row}
+                            na={plan.optional[item.id]?.doorway === "na"}
+                          />
                         </div>
                       </div>
-                      <dl className="comparison-facts">
-                        {labels.map((label) => (
-                          <div key={label}>
-                            <dt>{label}</dt>
-                            <dd>
-                              {value(row, label)}
-                              {label === "Required size" &&
-                                row.space &&
-                                (row.space.unusedWidth < 0 ||
-                                  row.space.unusedDepth < 0) && (
-                                  <p className="mt-2 text-caption text-error">
-                                    Needs{" "}
-                                    {Math.max(
-                                      0,
-                                      -row.space.unusedWidth,
-                                    ).toFixed(1)}{" "}
-                                    cm more width and{" "}
-                                    {Math.max(
-                                      0,
-                                      -row.space.unusedDepth,
-                                    ).toFixed(1)}{" "}
-                                    cm more depth.
-                                  </p>
-                                )}
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                      <p className="mt-3 text-caption text-muted">
-                        Dimensions are user-entered, not independently verified.
-                        Smaller equipment is not automatically better.
-                      </p>
-                      <div className="mt-4 space-y-2">
-                        <Button
-                          className="w-full"
-                          disabled={plan.preferred === item.id}
-                          onClick={() =>
-                            update({
-                              ...plan,
-                              preferred: item.id,
-                              selected: plan.selected.includes(item.id)
-                                ? plan.selected
-                                : [...plan.selected, item.id],
-                            })
-                          }
-                        >
-                          {plan.preferred === item.id
-                            ? "Preferred option saved"
-                            : "Choose preferred option"}
-                        </Button>
-                        <Link
-                          className="text-action"
-                          href={contextPath("/space-fit", item.id)}
-                        >
-                          Edit measurements →
-                        </Link>
-                        <Link
-                          className="text-action ml-3"
-                          href={contextPath("/doorway", item.id)}
-                        >
-                          Review doorway →
-                        </Link>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="py-5 text-small text-muted">
-                      <p>
-                        Add another real option in this category to compare.
-                      </p>
-                      <Link
-                        className="text-action mt-3"
-                        href={`/equipment/custom?category=${encodeURIComponent(category)}`}
+                      {plan.preferred === item.id && (
+                        <p className="preferred-confirmation">
+                          <CheckCircle2 size={18} aria-hidden />
+                          Preferred option saved
+                        </p>
+                      )}
+                      <button
+                        className="secondary w-full"
+                        onClick={() => go("details", item.id)}
                       >
-                        Add custom equipment →
-                      </Link>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-          {left && right && left !== right ? (
-            <section
-              className="comparison-summary panel"
-              aria-label="Comparison summary"
-            >
-              <Status
-                text={
-                  insights.preferred
-                    ? "One option matches selected spatial criteria"
-                    : insights.definitive
-                      ? "Review the comparison"
-                      : "Measurements needed"
-                }
-                tone={insights.preferred ? "success" : "review"}
+                        View details
+                      </button>
+                      {view === "preference" && (
+                        <Button
+                          className="workflow-primary mt-3"
+                          onClick={() => prefer(item.id)}
+                        >
+                          Choose {item.name}
+                        </Button>
+                      )}
+                    </article>
+                  ) : null;
+                })}
+              </div>
+              <Disclosure title="Comparison explanation">
+                <p>{insights.explanation}</p>
+                <p>
+                  {insights.doorwayComparable
+                    ? "Same doorway opening and extra allowance."
+                    : "Doorway information is missing or differs, so it is not used for ranking."}
+                </p>
+              </Disclosure>
+              {view !== "preference" && (
+                <Button
+                  className="workflow-primary"
+                  onClick={() => go("preference")}
+                >
+                  Choose preferred option
+                </Button>
+              )}
+              <Link className="secondary mt-3" href="/my-plan">
+                Review My Plan
+              </Link>
+              <PlanningAI
+                plan={plan}
+                id={left}
+                m={scenario}
+                comparisonIds={[left, right]}
               />
-              <p className="mt-3 text-small">{insights.explanation}</p>
-              <p className="mt-2 text-caption text-muted">
-                {insights.doorwayComparable
-                  ? "Doorway comparison uses the same opening and extra allowance."
-                  : "Doorway information is missing or differs, so it is not used for ranking."}
-              </p>
-            </section>
-          ) : (
-            <p className="safety-note mt-4">
-              Choose two different entries in this category. Add your own
-              measured equipment if the catalogue has no matching alternative.
+            </>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="workflow-description">
+            Compare two options in the same room.
+          </p>
+          <label className="block text-small">
+            Equipment category
+            <select
+              aria-label="Same equipment category"
+              className="field"
+              value={category}
+              onChange={(e) => chooseCategory(e.target.value)}
+            >
+              {equipmentCategories.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <div className="comparison-options">
+            {selection(0)}
+            {selection(1)}
+          </div>
+          {summary}
+          {selectionValid && (
+            <Link
+              className="text-action"
+              href={`/equipment/custom?new=true&category=${encodeURIComponent(category)}`}
+            >
+              Add custom equipment
+            </Link>
+          )}
+          <Button
+            className="workflow-primary"
+            disabled={!canCompare}
+            onClick={() => go("results")}
+          >
+            Compare options
+          </Button>
+          {!canCompare && (
+            <p className="text-small text-muted">
+              {!selectionValid
+                ? "Choose two different options in this category."
+                : criteriaError}
             </p>
           )}
-          <div className="action-row mt-5 flex flex-wrap gap-3">
-            <Link
-              className="secondary"
-              href={`/equipment/custom?category=${encodeURIComponent(category)}`}
-            >
-              Add custom equipment in this category
-            </Link>
-            <Link className="secondary" href="/my-plan">
-              Review My Plan
-            </Link>
-          </div>
-        </section>
-      </div>
-      {left && right && left !== right && (
-        <PlanningAI
-          plan={plan}
-          id={left}
-          m={scenario}
-          comparisonIds={[left, right]}
-        />
+          <Link className="secondary" href="/my-plan">
+            Review My Plan
+          </Link>
+        </>
+      )}
+      {error && (
+        <p role="alert" className="safety-note text-error">
+          {error}
+        </p>
       )}
       {warning && (
-        <p role="alert" className="text-error text-small">
+        <p role="alert" className="safety-note text-error">
           {warning}
         </p>
       )}
-      {saved > 0 && !warning && (
-        <p role="status" className="saved-feedback text-success text-small">
-          Planning choice saved
-        </p>
-      )}
-    </>
+      <p className="workflow-limitation">
+        Spatial planning only. Confirm suitability with your care team.
+      </p>
+    </div>
   );
 }

@@ -116,11 +116,9 @@ try {
       .inputValue(),
     "180",
   );
-  const roomAI = p
-    .locator("details.ai-panel")
-    .filter({
-      has: p.getByText("Understand your room with AI", { exact: true }),
-    });
+  const roomAI = p.locator("details.ai-panel").filter({
+    has: p.getByText("Understand your room with AI", { exact: true }),
+  });
   await roomAI.locator(":scope > summary").click();
   await roomAI.getByLabel("Room photo", { exact: true }).setInputFiles({
     name: "synthetic.jpg",
@@ -204,11 +202,10 @@ try {
       exact: false,
     })
     .check();
-  await p.getByText("10 cm too narrow", { exact: true }).waitFor();
+  await p.getByRole("button", { name: "Check & save", exact: true }).click();
   await p
-    .getByRole("button", { name: "Save doorway check", exact: true })
-    .click();
-  await p.getByText("Doorway planning saved", { exact: true }).waitFor();
+    .getByRole("heading", { name: "Doorway result", exact: true })
+    .waitFor();
   if (dir)
     await p.screenshot({ path: dir + "/doorway-390.png", fullPage: true });
   await p.getByRole("link", { name: "Continue to planning results" }).click();

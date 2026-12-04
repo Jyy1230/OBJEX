@@ -190,9 +190,7 @@ try {
     await p.locator('.planning-links a[href*="/doorway"]').count(),
     0,
   );
-  await p
-    .getByRole("button", { name: "Save doorway check", exact: true })
-    .click();
+  await p.getByRole("button", { name: "Check & save", exact: true }).click();
   await p.getByRole("link", { name: "Review My Plan", exact: true }).click();
   await p.getByRole("heading", { name: "My Plan", exact: true }).waitFor();
   await p
