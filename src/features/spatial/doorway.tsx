@@ -1,4 +1,5 @@
 "use client";
+import { readSession, writeSession } from "./session";
 import { stable } from "../ai/contracts";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -37,20 +38,17 @@ export function DoorwayCheck() {
     [choosing, setChoosing] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => {
-      let draft: DoorwayInput = readPlan().doorways[id] ?? {};
-      try {
-        const raw = JSON.parse(
-          localStorage.getItem(`ruang:doorway-draft:v1:${id}`) ?? "null",
-        );
-        if (raw && typeof raw === "object" && !Array.isArray(raw))
-          draft = { ...draft, ...raw };
-      } catch {}
+      const draft =
+        q.get("resume") === "true"
+          ? (readPlan().doorways[id] ?? {})
+          : (readSession<DoorwayInput>(`ruang:doorway-draft:v1:${id}`) ?? {});
       setD(draft);
+      writeSession(`ruang:doorway-draft:v1:${id}`, draft);
       setLoaded(id);
       setError("");
     }, 0);
     return () => clearTimeout(t);
-  }, [id]);
+  }, [id, q]);
   const r = checkDoorway(d),
     item = resolveEquipment(plan, id),
     dirty =
@@ -59,10 +57,7 @@ export function DoorwayCheck() {
     setD(next);
     setError("");
     try {
-      localStorage.setItem(
-        `ruang:doorway-draft:v1:${id}`,
-        JSON.stringify(next),
-      );
+      writeSession(`ruang:doorway-draft:v1:${id}`, next);
     } catch {
       setError(
         "Draft could not be saved. Keep this page open until you save your check.",
@@ -96,7 +91,9 @@ export function DoorwayCheck() {
   if (!item)
     return (
       <>
-        <h1 className="text-h1 font-semibold">Equipment not found</h1>
+        <h1 className="text-h1 font-semibold">
+          {id ? "Equipment not found" : "Choose equipment for a doorway check"}
+        </h1>
         <Link className="secondary mt-4" href="/equipment">
           Choose equipment on this device
         </Link>
@@ -315,10 +312,7 @@ export function DoorwayCheck() {
                 {warning}
               </p>
             )}
-            <Button
-              className="workflow-primary"
-              type="submit"
-            >
+            <Button className="workflow-primary" type="submit">
               Check & save
             </Button>
             {saved > 0 && !warning && !dirty && (

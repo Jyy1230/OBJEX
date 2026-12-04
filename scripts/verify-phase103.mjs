@@ -1,3 +1,4 @@
+import { openSavedFixture } from "./saved-plan-fixture.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 const { chromium } = await import(
@@ -111,12 +112,12 @@ try {
     return r.abort();
   });
   if (dir) await mkdir(dir, { recursive: true });
-  await p.goto(base);
+  await openSavedFixture(p, base);
   await p.evaluate(
     (plan) => localStorage.setItem("ruang:plan:v1", JSON.stringify(plan)),
     plan,
   );
-  await p.goto(base + "/doorway?equipment=" + a);
+  await openSavedFixture(p, base + "/doorway?equipment=" + a);
   await p
     .getByRole("heading", { name: "Doorway check", exact: true })
     .waitFor();
@@ -212,6 +213,14 @@ try {
   await p
     .getByRole("heading", { name: "Compare equipment", exact: true })
     .waitFor();
+  // Comparison selections are temporary; choose the second saved fixture explicitly.
+  await p
+    .getByRole("button", { name: "Change equipment", exact: true })
+    .nth(1)
+    .click();
+  await p
+    .getByRole("combobox", { name: "Option 2", exact: true })
+    .selectOption(b);
   await p
     .getByRole("button", { name: "Change equipment", exact: true })
     .first()
@@ -228,6 +237,9 @@ try {
     .click();
   await p.getByLabel("Shared floor width (cm)", { exact: true }).fill("180");
   await p.getByLabel("Shared floor depth (cm)", { exact: true }).fill("240");
+  await p
+    .getByRole("combobox", { name: /^Shared planning mode/ })
+    .selectOption("advanced");
   for (const [side, value] of [
     ["left", "50"],
     ["right", "50"],
@@ -262,7 +274,15 @@ try {
     ),
     before.measurements,
   );
-  await p.reload();
+  // Reload is fresh; explicitly resume saved criteria and reselect the temporary option.
+  await openSavedFixture(p, p.url());
+  await p
+    .getByRole("button", { name: "Change equipment", exact: true })
+    .nth(1)
+    .click();
+  await p
+    .getByRole("combobox", { name: "Option 2", exact: true })
+    .selectOption(b);
   await p.getByRole("button", { name: "Compare options", exact: true }).click();
   await p
     .getByRole("heading", { name: "Compare your options", exact: true })
@@ -329,7 +349,7 @@ try {
   await p
     .getByRole("heading", { name: "Option details", exact: true })
     .waitFor();
-  await p.goto(base + "/compare");
+  await openSavedFixture(p, base + "/compare");
   await p
     .getByRole("combobox", { name: "Same equipment category", exact: true })
     .selectOption("Walking Aids");
@@ -368,7 +388,8 @@ try {
   await p
     .getByRole("heading", { name: "QA second walking aid", exact: true })
     .waitFor();
-  await p.goto(base + "/compare");
+  // Continue through the saved custom equipment's explicit context, not a fresh page load.
+  await p.getByRole("link", { name: "Compare options", exact: true }).click();
   await p
     .getByRole("heading", { name: "QA second walking aid", exact: true })
     .waitFor();

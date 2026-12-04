@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { StartPlanningAction } from "@/features/spatial/active-session";
 import { ResumePlanAction } from "@/features/spatial/resume-space-check";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { primaryActionClass } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { legacyEquipment as equipment } from "@/features/planning/catalogue";
 import { assetForEquipment } from "@/features/planning/assets";
@@ -39,10 +39,7 @@ export default function Home() {
           </figcaption>
         </figure>
         <div className="hero-actions">
-          <Link href="/equipment" className={primaryActionClass}>
-            Start planning
-            <ArrowRight size={18} aria-hidden />
-          </Link>
+          <StartPlanningAction />
           <ResumePlanAction />
         </div>
       </section>

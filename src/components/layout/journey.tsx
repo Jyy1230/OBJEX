@@ -26,7 +26,7 @@ export function Journey() {
   const supplied = q.get("equipment"),
     detail = path.startsWith("/equipment/") ? path.split("/")[2] : undefined;
   const id =
-    [supplied, detail, ...plan.selected].find(
+    [supplied, detail].find(
       (v) => v && validId(v) && resolveEquipment(plan, v),
     ) ?? undefined;
   const active = ["/import", "/preview"].includes(path)

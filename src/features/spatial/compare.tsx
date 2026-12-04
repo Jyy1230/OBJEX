@@ -1,4 +1,5 @@
 "use client";
+import { readSession, writeSession, savedPlanPath } from "./session";
 import { stable } from "../ai/contracts";
 import { catalogueMeasurements } from "../planning/default-measurements";
 import { ProductInfo } from "../planning/product-info";
@@ -36,11 +37,13 @@ export function Compare() {
   const { plan, ready, update, warning } = usePlan(),
     [id] = useEquipmentId(plan),
     q = useSearchParams(),
-    view = comparisonView(q.get("view"));
+    view = comparisonView(q.get("view")),
+    resume = q.get("resume") === "true",
+    draftKey = `${comparisonDraftKey}:${id}`;
   const [category, setCategory] = useState("Hospital Beds"),
     [left, setLeft] = useState(""),
     [right, setRight] = useState(""),
-    [loaded, setLoaded] = useState(false),
+    [loaded, setLoaded] = useState(""),
     [scenario, setScenario] = useState<SpatialMeasurements>({
       mode: "basic",
       orientation: "auto",
@@ -59,8 +62,7 @@ export function Compare() {
         scenario?: SpatialMeasurements;
       } = {};
       try {
-        draft =
-          JSON.parse(localStorage.getItem(comparisonDraftKey) ?? "{}") ?? {};
+        draft = readSession<typeof draft>(draftKey) ?? {};
       } catch {}
       const cat = equipmentCategories.includes(
           draft.category as (typeof equipmentCategories)[number],
@@ -79,37 +81,31 @@ export function Compare() {
         options.some((x) => x.id === draft.right) &&
           draft.right !== selectedLeft
           ? draft.right!
-          : (p.selected.find(
-              (key) =>
-                key !== selectedLeft && options.some((x) => x.id === key),
-            ) ??
-              options.find((x) => x.id !== selectedLeft)?.id ??
-              ""),
+          : (options.find((x) => x.id !== selectedLeft)?.id ?? ""),
       );
       setScenario(
         draft.scenario && typeof draft.scenario === "object"
           ? draft.scenario
-          : (p.scenario ?? {
-              ...p.measurements[id],
-              mode: p.measurements[id]?.mode ?? "basic",
-              orientation: "auto",
-            }),
+          : resume
+            ? (p.scenario ?? {
+                ...p.measurements[id],
+                mode: p.measurements[id]?.mode ?? "basic",
+                orientation: "auto",
+              })
+            : { mode: "basic", orientation: "auto" },
       );
-      setLoaded(true);
+      setLoaded(draftKey);
     }, 0);
     return () => clearTimeout(t);
-  }, [ready, id]);
+  }, [ready, id, resume, draftKey]);
   useEffect(() => {
-    if (!loaded) return;
+    if (loaded !== draftKey) return;
     try {
-      localStorage.setItem(
-        comparisonDraftKey,
-        JSON.stringify({ category, left, right, scenario }),
-      );
+      writeSession(draftKey, { category, left, right, scenario });
     } catch {
       /* Current screen remains usable without storage. */
     }
-  }, [loaded, category, left, right, scenario]);
+  }, [loaded, category, left, right, scenario, draftKey]);
   function go(next: string, option?: string) {
     const query = new URLSearchParams(window.location.search);
     query.set("view", next);
@@ -299,7 +295,8 @@ export function Compare() {
       </button>
     </section>
   );
-  if (!ready || !loaded) return <p role="status">Loading comparison…</p>;
+  if (!ready || loaded !== draftKey)
+    return <p role="status">Loading comparison…</p>;
   return (
     <div className="planning-workflow comparison-workflow">
       <button
@@ -634,7 +631,7 @@ export function Compare() {
           )}
           <Link
             className="secondary"
-            href={contextPath("/space-fit", detail.id)}
+            href={savedPlanPath(contextPath("/space-fit", detail.id))}
           >
             Edit measurements
           </Link>

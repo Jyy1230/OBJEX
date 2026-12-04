@@ -1,3 +1,4 @@
+import { openSavedFixture } from "./saved-plan-fixture.mjs";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import { readFile } from "node:fs/promises";
@@ -36,7 +37,7 @@ const fixtures = JSON.parse(
       });
     });
     const base = process.env.RUANG_TEST_BASE_URL ?? "http://localhost:3000";
-    await p.goto(base);
+    await openSavedFixture(p, base);
     assert.equal(requests.length, 0);
     assert.equal(
       await p
@@ -68,7 +69,7 @@ const fixtures = JSON.parse(
       .getByRole("link", { name: "Explore equipment", exact: true })
       .waitFor();
     assert.equal(requests.length, 1);
-    await p.goto(base + "/equipment/custom");
+    await openSavedFixture(p, base + "/equipment/custom");
     panel = p.locator("details").filter({
       has: p.getByText("Extract specifications with AI", { exact: true }),
     });
@@ -148,7 +149,10 @@ const fixtures = JSON.parse(
       .first()
       .selectOption("original");
     await p.getByRole("button", { name: "Check fit & save" }).click();
-    await p.goto(base + "/space-fit?equipment=" + id + "&step=room");
+    await openSavedFixture(
+      p,
+      base + "/space-fit?equipment=" + id + "&step=room",
+    );
     panel = p.locator("details").filter({
       has: p.getByText("Understand your room with AI", { exact: true }),
     });
@@ -175,7 +179,8 @@ const fixtures = JSON.parse(
     const stored = await p.evaluate(() => localStorage.getItem("ruang:ai:v1"));
     assert.ok(stored.includes("I confirmed a cabinet"));
     assert.ok(!stored.includes("base64"));
-    await p.goto(
+    await openSavedFixture(
+      p,
       base + "/space-fit?equipment=" + id + "&step=results&view=summary",
     );
     panel = p.getByRole("region", {
@@ -231,7 +236,7 @@ const fixtures = JSON.parse(
       await p.getByLabel("Left allowance (cm)", { exact: true }).inputValue(),
       "60",
     );
-    await p.goto(base + "/my-plan?view=ai");
+    await openSavedFixture(p, base + "/my-plan?view=ai");
     panel = p.getByRole("region", { name: "AI preparation summary" });
     await panel.getByRole("checkbox").check();
     await panel.getByRole("button", { name: "Generate AI Summary" }).click();
@@ -255,7 +260,7 @@ const fixtures = JSON.parse(
         () => JSON.parse(localStorage.getItem("ruang:ai:v1")).summary,
       ),
     );
-    await p.goto(base + "/report");
+    await openSavedFixture(p, base + "/report");
     await p.getByText("AI summary", { exact: true }).click();
     await p.getByRole("heading", { name: "Preparation overview" }).waitFor();
     assert.ok(
@@ -291,7 +296,7 @@ const fixtures = JSON.parse(
         "/my-plan",
         "/report",
       ]) {
-        await p.goto(base + path);
+        await openSavedFixture(p, base + path);
         await p.waitForTimeout(100);
         for (const el of await p.locator("details.ai-panel").all())
           await el.evaluate((e) => (e.open = true));
@@ -312,7 +317,7 @@ const fixtures = JSON.parse(
         },
       });
     });
-    await p.goto(base);
+    await openSavedFixture(p, base);
     panel = p.locator("details").filter({
       has: p.getByText("Find equipment with AI", {
         exact: true,
@@ -346,7 +351,7 @@ const fixtures = JSON.parse(
     );
     if (process.env.RUANG_TEST_SCREENSHOT) {
       await p.setViewportSize({ width: 390, height: 844 });
-      await p.goto(base + "/report");
+      await openSavedFixture(p, base + "/report");
       await p.screenshot({
         path: process.env.RUANG_TEST_SCREENSHOT,
         fullPage: true,

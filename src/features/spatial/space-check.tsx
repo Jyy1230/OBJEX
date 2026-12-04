@@ -1,4 +1,5 @@
 "use client";
+import { writeSession, savedPlanPath } from "./session";
 import { stable } from "../ai/contracts";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -37,6 +38,7 @@ import {
   spacePath,
   stepError,
   restoreSpaceDraft,
+  resumeSpaceStep,
   displayCm,
   type SpaceStep,
   type PlanningView,
@@ -48,7 +50,7 @@ export function SpaceCheck({
     [id, choose] = useEquipmentId(plan, initialEquipmentId),
     q = useSearchParams(),
     router = useRouter();
-  const step = parseSpaceStep(q.get("step")),
+  const requestedStep = parseSpaceStep(q.get("step")),
     view = parsePlanningView(q.get("view"));
   const [m, setM] = useState<SpatialMeasurements>({
       mode: "basic",
@@ -58,16 +60,26 @@ export function SpaceCheck({
     [error, setError] = useState(""),
     [choosing, setChoosing] = useState(false),
     [notice, setNotice] = useState("");
+  const resume = q.get("resume") === "true";
+  const loadKey = `${id}:${resume}`;
+  const step =
+    loaded === loadKey ? resumeSpaceStep(m, requestedStep) : "equipment";
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const t = setTimeout(() => {
-      setM(restoreSpaceDraft(id, readPlan().measurements[id] ?? {}));
-      setLoaded(id);
+      const draft = restoreSpaceDraft(
+        id,
+        readPlan().measurements[id] ?? {},
+        resume,
+      );
+      setM(draft);
+      writeSession(`ruang:fit-draft:v1:${id}`, draft);
+      setLoaded(loadKey);
       setError("");
       setNotice("");
     }, 0);
     return () => clearTimeout(t);
-  }, [id]);
+  }, [id, resume, loadKey]);
   useEffect(() => {
     const t = setTimeout(
       () => heading.current?.focus({ preventScroll: true }),
@@ -76,34 +88,43 @@ export function SpaceCheck({
     return () => clearTimeout(t);
   }, [step, view]);
   useEffect(() => {
-    if (loaded !== id || !q.get("step")) return;
+    if (loaded !== loadKey || !q.get("step")) return;
     try {
-      localStorage.setItem(spaceCheckpointKey(id), step);
+      writeSession(spaceCheckpointKey(id), step);
     } catch {}
-  }, [id, loaded, step, q]);
+  }, [id, loaded, step, q, loadKey]);
+  useEffect(() => {
+    if (loaded === loadKey && requestedStep !== step) {
+      const params = new URLSearchParams(window.location.search);
+      params.set("step", step);
+      params.delete("view");
+      window.history.replaceState(null, "", `/space-fit?${params}`);
+    }
+  }, [loaded, id, requestedStep, step, loadKey]);
   const equipment = resolveEquipment(plan, id),
-    r = loaded === id ? safePlanning(m) : null;
+    r = loaded === loadKey ? safePlanning(m) : null;
   function go(
     next: SpaceStep,
     nextView: PlanningView = "result",
     equipmentId = id,
   ) {
     try {
-      localStorage.setItem(spaceCheckpointKey(equipmentId), next);
+      writeSession(spaceCheckpointKey(equipmentId), next);
     } catch {}
-    window.history.pushState(null, "", spacePath(equipmentId, next, nextView));
+    const path = spacePath(equipmentId, next, nextView);
+    window.history.pushState(null, "", resume ? savedPlanPath(path) : path);
     setError("");
     window.scrollTo({ top: 0, behavior: "instant" });
   }
   function edit(next: SpatialMeasurements) {
     try {
-      localStorage.setItem(spaceCheckpointKey(id), step);
+      writeSession(spaceCheckpointKey(id), step);
     } catch {}
     setM(next);
     setError("");
     setNotice("");
     try {
-      localStorage.setItem(`ruang:fit-draft:v1:${id}`, JSON.stringify(next));
+      writeSession(`ruang:fit-draft:v1:${id}`, next);
     } catch {
       setError(
         "Draft could not be saved. Keep this page open until you save or export your plan.",
@@ -157,12 +178,14 @@ export function SpaceCheck({
       setError(e instanceof Error ? e.message : "Check your measurements.");
     }
   }
-  if (!ready || loaded !== id)
+  if (!ready || loaded !== loadKey)
     return <p role="status">Loading measurements…</p>;
   if (!equipment)
     return (
       <>
-        <h1 className="text-h1 font-semibold">Equipment not found</h1>
+        <h1 className="text-h1 font-semibold">
+          {id ? "Equipment not found" : "Choose equipment to check your space"}
+        </h1>
         <Link className="secondary mt-4" href="/equipment">
           Choose equipment on this device
         </Link>

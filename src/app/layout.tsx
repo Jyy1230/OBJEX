@@ -4,6 +4,7 @@ import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./globals.css";
+import { ActivePlanningSession } from "@/features/spatial/active-session";
 import { AppShell } from "@/components/layout/app-shell";
 
 export const metadata: Metadata = {
@@ -18,5 +19,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#205D60" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className="antialiased"><body><AppShell>{children}</AppShell></body></html>;
+  return <html lang="en" className="antialiased"><body><ActivePlanningSession><AppShell>{children}</AppShell></ActivePlanningSession></body></html>;
 }

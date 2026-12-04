@@ -20,3 +20,16 @@ export function resolveEquipment(plan:Plan,id:string){const item=findEquipment(i
 export function allEquipment(plan:Plan){return [...[...equipment,...legacyEquipment.filter(item=>plan.selected.includes(item.id)||plan.preferred===item.id||Boolean(plan.measurements[item.id])||Boolean(plan.doorways[item.id]))].map(item=>resolveEquipment(plan,item.id)!),...Object.keys(plan.customEquipment).map(id=>resolveEquipment(plan,id)!)];}
 export function saveCustom(plan:Plan,item:CustomEquipment,m:SpatialMeasurements):Plan {if(!customId(item.id)||!item.name.trim()||!equipmentCategories.includes(item.category))throw new Error("Enter a name and valid equipment category.");for(const value of [m.width,m.depth])if(typeof value!=="number"||!Number.isFinite(value)||value<=0||value>10000)throw new Error("Enter physical width and depth between 0 and 10,000 cm.");if(m.height!==undefined&&(!Number.isFinite(m.height)||m.height<=0||m.height>10000))throw new Error("Enter a valid optional height.");if(item.referenceImage&&(!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(item.referenceImage)||item.referenceImage.length>120000))throw new Error("Use an optimised reference image up to 90KB.");return {...plan,customEquipment:{...plan.customEquipment,[item.id]:{...item,name:item.name.trim()}},measurements:{...plan.measurements,[item.id]:{...plan.measurements[item.id],...m}},selected:plan.selected.includes(item.id)?plan.selected:[...plan.selected,item.id]};}
 export function removeCustom(plan:Plan,id:string):Plan {if(!plan.customEquipment[id])return plan;const copy=structuredClone(plan);delete copy.customEquipment[id];delete copy.measurements[id];delete copy.doorways[id];delete copy.optional[id];delete copy.preparation[id];copy.selected=copy.selected.filter(x=>x!==id);if(copy.preferred===id)delete copy.preferred;return copy;}
+
+/** Clear planning records only after UI confirmation; custom definitions/sizes are opt-in. */
+export function resetSavedPlan(plan: Plan, includeCustom = false): Plan {
+ const next = emptyPlan();
+ if (!includeCustom) {
+  next.customEquipment = plan.customEquipment;
+  for (const id of Object.keys(plan.customEquipment)) {
+   if (plan.measurements[id]) next.measurements[id] = plan.measurements[id];
+   if (plan.doorways[id]) next.doorways[id] = plan.doorways[id];
+  }
+ }
+ return next;
+}

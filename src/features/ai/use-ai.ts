@@ -1,4 +1,6 @@
 "use client";
+import { useSessionState } from "../spatial/active-session";
+import { sessionRevision, subscribeSession } from "../spatial/session";
 import { validateAIOutput } from "./validation";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -14,10 +16,18 @@ const results = new Map<
   { data: unknown; model: string; time: number }
 >();
 const pending = new Map<string, Promise<{ data: unknown; model: string }>>();
-let session: string;
-export function useAI<K extends AIAction>(action: K) {
-  const [data, setData] = useState<AIResults[K] | null>(null),
-    [model, setModel] = useState(""),
+let session: string | undefined;
+subscribeSession(() => {
+  results.clear();
+  pending.clear();
+  session = undefined;
+});
+export function useAI<K extends AIAction>(action: K, scope = "global") {
+  const [data, setData] = useSessionState<AIResults[K] | null>(
+      `ai:${action}:${scope}:data`,
+      null,
+    ),
+    [model, setModel] = useSessionState(`ai:${action}:${scope}:model`, ""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const lock = useRef(false);
@@ -27,6 +37,7 @@ export function useAI<K extends AIAction>(action: K) {
     if (lock.current) return;
     lock.current = true;
     const r = ++revision.current;
+    const epoch = sessionRevision();
     setBusy(true);
     setError("");
     setData(null);
@@ -99,17 +110,17 @@ export function useAI<K extends AIAction>(action: K) {
           const fresh = await task;
           answer = { ...fresh, time: Date.now() };
           if (results.size >= 12) results.delete(results.keys().next().value!);
-          results.set(key, answer);
+          if (epoch === sessionRevision()) results.set(key, answer);
         } finally {
           pending.delete(key);
         }
       }
-      if (r === revision.current) {
+      if (r === revision.current && epoch === sessionRevision()) {
         setData(answer.data as AIResults[K]);
         setModel(answer.model);
       }
     } catch (e) {
-      if (r === revision.current)
+      if (r === revision.current && epoch === sessionRevision())
         setError(
           e instanceof Error && e.name !== "AbortError"
             ? e.message
@@ -117,12 +128,13 @@ export function useAI<K extends AIAction>(action: K) {
         );
     } finally {
       lock.current = false;
-      if (r === revision.current) setBusy(false);
+      if (r === revision.current && epoch === sessionRevision()) setBusy(false);
     }
   }
   function clear() {
     revision.current++;
     setData(null);
+    setModel("");
     setError("");
     setBusy(false);
   }

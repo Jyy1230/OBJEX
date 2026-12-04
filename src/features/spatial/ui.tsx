@@ -1,4 +1,5 @@
 "use client";
+import { savedPlanPath } from "./session";
 import { useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -6,15 +7,10 @@ import { ArrowRight, CheckCircle2, AlertTriangle, CircleX } from "lucide-react";
 import type { Plan, SpatialMeasurements } from "./types";
 import { validId, resolveEquipment, allEquipment } from "./store";
 import { contextPath } from "../planning/assets";
-export function useEquipmentId(plan: Plan, initial?: string) {
+export function useEquipmentId(_plan: Plan, initial?: string) {
   const q = useSearchParams().get("equipment") ?? initial ?? "";
   const [choice, setChoice] = useState<{ route: string; id: string }>();
-  const id =
-    choice?.route === q
-      ? choice.id
-      : validId(q)
-        ? q
-        : (plan.selected[0] ?? "custom");
+  const id = choice?.route === q ? choice.id : validId(q) ? q : "";
   return [id, (id: string) => setChoice({ route: q, id })] as const;
 }
 export function number(value: string) {
@@ -121,9 +117,11 @@ export function Status({
 export function PlanningLinks({
   id,
   omitPaths = [],
+  resumeSaved = false,
 }: {
   id: string;
   omitPaths?: string[];
+  resumeSaved?: boolean;
 }) {
   const pathname = usePathname();
   return (
@@ -139,7 +137,11 @@ export function PlanningLinks({
           <Link
             className="inline-flex min-h-11 items-center gap-1"
             key={path}
-            href={contextPath(path, id)}
+            href={
+              resumeSaved && path !== "/import"
+                ? savedPlanPath(contextPath(path, id))
+                : contextPath(path, id)
+            }
           >
             {label}
             <ArrowRight size={15} />

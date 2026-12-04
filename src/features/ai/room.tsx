@@ -1,5 +1,6 @@
 "use client";
 import { Disclosure } from "../planning/visual-ui";
+import { useSessionState } from "../spatial/active-session";
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -10,13 +11,13 @@ import { usePlan } from "../spatial/use-plan";
 import { contextPath } from "../planning/assets";
 export function RoomAnalysis({ id }: { id: string }) {
   const { plan } = usePlan();
-  const ai = useAI("analyse-room");
+  const ai = useAI("analyse-room", id);
   const local = useAIState();
-  const [image, setImage] = useState(""),
-    [room, setRoom] = useState<
+  const [image, setImage] = useSessionState(`room:${id}` + ":image", ""),
+    [room, setRoom] = useSessionState<
       "Bedroom" | "Living room" | "Bathroom" | "Other"
-    >("Bedroom"),
-    [consent, setConsent] = useState(false);
+    >(`room:${id}` + ":room", "Bedroom"),
+    [consent, setConsent] = useSessionState(`room:${id}` + ":consent", false);
   return (
     <AIPanel
       title="Understand your room with AI"

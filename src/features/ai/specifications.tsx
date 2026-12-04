@@ -1,4 +1,6 @@
 "use client";
+import { useSessionState } from "../spatial/active-session";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAI } from "./use-ai";
@@ -26,10 +28,20 @@ export function Specifications({
 }: {
   onApply: (s: AppliedSpecs) => boolean | void;
 }) {
-  const ai = useAI("extract-specifications");
-  const [text, setText] = useState(""),
-    [image, setImage] = useState(""),
-    [consent, setConsent] = useState(false);
+  const equipmentId = useSearchParams().get("equipment") ?? "new";
+  const ai = useAI("extract-specifications", equipmentId);
+  const [text, setText] = useSessionState(
+      `specifications:${equipmentId}` + ":text",
+      "",
+    ),
+    [image, setImage] = useSessionState(
+      `specifications:${equipmentId}` + ":image",
+      "",
+    ),
+    [consent, setConsent] = useSessionState(
+      `specifications:${equipmentId}` + ":consent",
+      false,
+    );
   return (
     <AIPanel title="Extract specifications with AI">
       <p className="text-small text-muted">

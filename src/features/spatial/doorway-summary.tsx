@@ -1,3 +1,4 @@
+import { savedPlanPath } from "./session";
 import Link from "next/link";
 import { DoorOpen, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { checkDoorway } from "./engine";
@@ -51,7 +52,10 @@ export function SavedDoorwaySummary({
         </h3>
       )}
       {action && (
-        <Link href={contextPath("/doorway", id)} className="text-action mt-1">
+        <Link
+          href={savedPlanPath(contextPath("/doorway", id))}
+          className="text-action mt-1"
+        >
           {r.remaining === null ? "Check doorway" : "Review delivery setup"} →
         </Link>
       )}

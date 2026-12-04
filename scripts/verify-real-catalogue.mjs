@@ -246,16 +246,14 @@ try {
       {},
       { timeout: 90000 },
     );
-    const actual = await p
-      .locator("model-viewer")
-      .evaluate((m) => ({
-        d: m.getDimensions(),
-        scale: m.scale,
-        ar: m.arScale,
-        placement: m.arPlacement,
-        src: m.src,
-        ios: m.iosSrc,
-      }));
+    const actual = await p.locator("model-viewer").evaluate((m) => ({
+      d: m.getDimensions(),
+      scale: m.scale,
+      ar: m.arScale,
+      placement: m.arPlacement,
+      src: m.src,
+      ios: m.iosSrc,
+    }));
     for (const [i, axis] of ["x", "y", "z"].entries())
       assert.ok(Math.abs(actual.d[axis] - dims[i]) < 0.00001);
     assert.equal(actual.scale, "1 1 1");
@@ -328,7 +326,7 @@ try {
     report.nativeProtocolChecks.push({ platform, url });
     await ctx.close();
   }
-  // Old generic IDs retain their own name, measurements, preference and checkpoint.
+  // Legacy saved names/measurements/preference stay intact; obsolete checkpoints are removed.
   await p.goto(base);
   await p.evaluate(() => {
     const raw = JSON.parse(localStorage.getItem("ruang:plan:v1"));
@@ -362,7 +360,7 @@ try {
     await p.evaluate(() =>
       localStorage.getItem("ruang:space-checkpoint:v1:wheelchair"),
     ),
-    "room",
+    null,
   );
   assert.deepEqual(report.errors, []);
   assert.deepEqual(report.posts, []);

@@ -1,3 +1,4 @@
+import { readSession } from "./session";
 import { catalogueMeasurements } from "../planning/default-measurements";
 import type { SpatialMeasurements } from "./types";
 import { sides } from "./types";
@@ -60,38 +61,19 @@ export function stepError(
 export function restoreSpaceDraft(
   id: string,
   saved: SpatialMeasurements,
+  resume = false,
 ): SpatialMeasurements {
-  try {
-    const raw = JSON.parse(
-      localStorage.getItem(`ruang:fit-draft:v1:${id}`) ?? "null",
-    );
-    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
-      const draft = { ...raw };
-      for (const k of [
-        "width",
-        "depth",
-        "height",
-        "roomWidth",
-        "roomDepth",
-        "clearance",
-      ])
-        if (typeof draft[k] === "string")
-          draft[k] = draft[k].trim() === "" ? undefined : Number(draft[k]);
-      if (typeof draft.confirmed === "string")
-        draft.confirmed = draft.confirmed === "true";
-      return {
-        ...catalogueMeasurements(id, saved),
-        ...draft,
-        mode: draft.mode ?? saved.mode ?? "basic",
-      };
+  return (
+    (!resume
+      ? readSession<SpatialMeasurements>(`ruang:fit-draft:v1:${id}`)
+      : undefined) ?? {
+      mode: "basic",
+      orientation: "auto",
+      ...catalogueMeasurements(id, resume ? saved : {}),
     }
-  } catch {}
-  return {
-    mode: "basic",
-    orientation: "auto",
-    ...catalogueMeasurements(id, saved),
-  };
+  );
 }
+
 export const displayCm = (n: number) => Number(n.toFixed(2));
 
 /** Only a valid sequential prefix before the current step is completed. */

@@ -1,3 +1,4 @@
+import { openSavedFixture } from "./saved-plan-fixture.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const { chromium } = await import(
@@ -107,7 +108,8 @@ try {
       },
     });
   });
-  await p.goto(
+  await openSavedFixture(
+    p,
     base + "/space-fit?equipment=" + id + "&step=results&view=layouts",
   );
   let panel = p.getByRole("region", { name: "Compare layouts", exact: true });
@@ -145,7 +147,7 @@ try {
     );
   }
   fail = true;
-  await p.goto(base + "/space-fit?equipment=" + id + "&step=room");
+  await openSavedFixture(p, base + "/space-fit?equipment=" + id + "&step=room");
   await p.getByLabel("Available floor width (cm)", { exact: true }).fill("179");
   await p.getByRole("button", { name: "Continue to access space" }).click();
   await p.getByRole("button", { name: "Check fit & save" }).click();
@@ -174,7 +176,7 @@ try {
     await p.evaluate(() => localStorage.getItem("ruang:plan:v1")),
     beforeFailure,
   );
-  await p.goto(base + "/equipment/custom?equipment=" + id);
+  await openSavedFixture(p, base + "/equipment/custom?equipment=" + id);
   await p.getByRole("button", { name: "Edit equipment", exact: true }).click();
   panel = p.locator("details.ai-panel").filter({
     has: p.getByText("Extract specifications with AI", { exact: true }),
@@ -225,7 +227,7 @@ try {
   assert.equal(saved.confirmed, true);
   assert.equal(saved.reviewedSpecifications.width.original, "900 mm");
   assert.equal(saved.reviewedSpecifications.height.cm, null);
-  await p.goto(base + "/my-plan?view=ai");
+  await openSavedFixture(p, base + "/my-plan?view=ai");
   await p
     .getByRole("heading", { name: "AI preparation summary", exact: true })
     .waitFor();

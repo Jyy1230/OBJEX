@@ -69,6 +69,11 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Preserve original GLB bytes, audited metre-scale geometry and static USDZ equivalents. Verify hashes, geometry/floor/materials, MIME/ranges and native launch flags. Native AR and physical scale remain pending until tested on supported devices.
 - Embedded research photos lack confirmed usage permission; deploy labelled model renders/category placeholders. See docs/REAL_CATALOGUE_AND_AR.md.
 
+## Fresh planning sessions
+- Current request supersedes persistent draft restoration: use page-lifetime in-memory drafts, never localStorage/sessionStorage for unsaved planning inputs. Reload and Start planning reset temporary state; client navigation retains current work, isolated by equipment.
+- Saved My Plan and explicit AI records remain durable. Saved measurements/criteria restore only through explicit Resume/Edit intent (`resume=true`), never the first selected equipment fallback. Preserve supplier defaults and unchecked confirmation on fresh checks.
+- Clean only named obsolete draft/checkpoint keys. Saved-plan reset requires confirmation; custom equipment and saved AI data are independently opt-in for deletion. See docs/FRESH_PLANNING_SESSIONS.md.
+
 ## Delivery checks
 Use npm and preserve package-lock.json. Run npm test, npm run lint, npm run typecheck, and npm run build after meaningful changes. Test provider contracts using injected fixtures, with no real Hi3D or Blob calls. Run the app and smoke-check the primary and contextual routes. Report actual results and limitations. Do not add tests that only mirror static placeholders. Keep README in sync with the implemented phase.
 

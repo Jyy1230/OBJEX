@@ -1,4 +1,6 @@
 "use client";
+import { savedPlanPath } from "./session";
+import { ResetPlanAction } from "./reset-plan";
 import { useEffect, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -57,9 +59,14 @@ export function MyPlan() {
     return () => clearTimeout(t);
   }, [view, id]);
   useEffect(() => {
-    if (!q.get("view") && window.location.hash === `#preparation-${id}`)
-      window.history.replaceState(null, "", preparationPath("checklist", id));
-  }, [id, q]);
+    const legacyId = window.location.hash.match(/^#preparation-(.+)$/)?.[1];
+    if (!q.get("view") && legacyId && resolveEquipment(plan, legacyId))
+      window.history.replaceState(
+        null,
+        "",
+        preparationPath("checklist", legacyId),
+      );
+  }, [plan, q]);
   const firstIssue = facts.issues[0],
     next = firstIssue
       ? preparationIssueHref(firstIssue)
@@ -197,6 +204,7 @@ export function MyPlan() {
               <ChevronRight size={20} aria-hidden />
             </Link>
           </section>
+          <ResetPlanAction />
           <Disclosure title="Export & earlier saved checklist answers">
             <ReportActions plan={plan} />
             <p>
@@ -373,20 +381,23 @@ export function MyPlan() {
                 >
                   Continue next step
                 </Link>
-                <Link className="secondary" href={contextPath("/doorway", id)}>
+                <Link
+                  className="secondary"
+                  href={savedPlanPath(contextPath("/doorway", id))}
+                >
                   Check doorway
                 </Link>
               </section>
               <div className="preparation-secondary-links">
                 <Link
                   className="text-action"
-                  href={contextPath("/compare", id)}
+                  href={savedPlanPath(contextPath("/compare", id))}
                 >
                   Compare options
                 </Link>
                 <Link
                   className="text-action"
-                  href={contextPath("/space-fit", id)}
+                  href={savedPlanPath(contextPath("/space-fit", id))}
                 >
                   Edit measurements
                 </Link>

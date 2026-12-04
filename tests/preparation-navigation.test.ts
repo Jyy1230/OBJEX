@@ -15,7 +15,9 @@ test("preparation issue links resolve the appropriate saved equipment context wi
     facts = planningFacts(plan);
   const physical = facts.issues.find((x) => x.id.endsWith(":physical"))!,
     delivery = facts.issues.find((x) => x.id.endsWith(":delivery"))!;
-  assert.equal(preparationIssueHref(physical), physical.action.href);
+  const href = new URL(preparationIssueHref(physical), "https://ruang.test");
+  assert.equal(href.searchParams.get("resume"), "true");
+  assert.equal(href.hash, "#space-measurements");
   assert.equal(
     preparationIssueHref(delivery),
     "/my-plan?view=checklist&equipment=care-bed#step-delivery",

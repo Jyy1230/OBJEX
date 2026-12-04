@@ -1,3 +1,4 @@
+import { openSavedFixture } from "./saved-plan-fixture.mjs";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -71,7 +72,7 @@ try {
       },
     });
   });
-  await p.goto(base + "/space-fit?equipment=care-bed");
+  await openSavedFixture(p, base + "/space-fit?equipment=care-bed");
   await p
     .getByRole("heading", { name: "Equipment size", exact: true })
     .waitFor();
@@ -108,7 +109,7 @@ try {
       .inputValue(),
     "240",
   );
-  await p.reload();
+  // Active navigation retains drafts; reload clearing is tested in verify-fresh-session.
   await p.getByRole("heading", { name: "Room size", exact: true }).waitFor();
   assert.equal(
     await p
@@ -316,7 +317,10 @@ try {
   for (const width of [320, 375, 390, 414, 430, 768, 1280]) {
     await p.setViewportSize({ width, height: 844 });
     for (const step of ["equipment", "room", "access", "results"]) {
-      await p.goto(base + "/space-fit?equipment=care-bed&step=" + step);
+      await openSavedFixture(
+        p,
+        base + "/space-fit?equipment=care-bed&step=" + step,
+      );
       await p.locator(".workflow-heading").waitFor();
       assert.equal(
         await p.evaluate(
@@ -329,7 +333,8 @@ try {
     report.widths.push(width);
   }
   fail = true;
-  await p.goto(
+  await openSavedFixture(
+    p,
     base + "/space-fit?equipment=care-bed&step=results&view=summary",
   );
   await p

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useSessionState } from "../spatial/active-session";
 import Link from "next/link";
 import { usePlan } from "../spatial/use-plan";
 import { ProductInfo } from "../planning/product-info";
@@ -26,15 +26,22 @@ function previewText(text: string) {
 export function Discovery() {
   const { plan } = usePlan();
   const ai = useAI("discover-equipment");
-  const [need, setNeed] = useState(""),
-    [activity, setActivity] = useState(""),
-    [room, setRoom] = useState<DiscoveryRoom | "">(""),
-    [categories, setCategories] = useState<DiscoveryCategory[]>([]),
-    [terms, setTerms] = useState<"Not decided" | "Rent" | "Purchase">(
+  const [need, setNeed] = useSessionState("discovery" + ":need", ""),
+    [activity, setActivity] = useSessionState("discovery" + ":activity", ""),
+    [room, setRoom] = useSessionState<DiscoveryRoom | "">(
+      "discovery" + ":room",
+      "",
+    ),
+    [categories, setCategories] = useSessionState<DiscoveryCategory[]>(
+      "discovery" + ":categories",
+      [],
+    ),
+    [terms, setTerms] = useSessionState<"Not decided" | "Rent" | "Purchase">(
+      "discovery" + ":terms",
       "Not decided",
     ),
-    [budget, setBudget] = useState(""),
-    [consent, setConsent] = useState(false);
+    [budget, setBudget] = useSessionState("discovery" + ":budget", ""),
+    [consent, setConsent] = useSessionState("discovery" + ":consent", false);
   const conflict = discoveryConflict(need, room || undefined, categories);
   const requested = categories.length
     ? categories

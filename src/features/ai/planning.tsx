@@ -7,7 +7,7 @@ import { Sparkles, ArrowRight } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { planningFacts } from "../spatial/planning-facts";
 import { FactCards } from "./fact-cards";
-import { useState } from "react";
+import { useSessionState } from "../spatial/active-session";
 import { Button } from "@/components/ui/button";
 import { AIPanel, Privacy, AIState, Lines } from "./shared";
 import { useAI, useAIState } from "./use-ai";
@@ -40,11 +40,14 @@ export function PlanningAI({
   comparisonIds?: string[];
   onApply?: (orientation: "original" | "rotated") => void;
 }) {
-  const advice = useAI("spatial-advice"),
-    layout = useAI("recommend-layout");
+  const advice = useAI("spatial-advice", id),
+    layout = useAI("recommend-layout", id);
   const local = useAIState();
-  const [consent, setConsent] = useState(false),
-    [source, setSource] = useState("");
+  const [consent, setConsent] = useSessionState(
+      `planning:${id}` + ":consent",
+      false,
+    ),
+    [source, setSource] = useSessionState(`planning:${id}` + ":source", "");
   const observations = local.state.observations[id]?.items ?? [];
   const signature = stable({
     plan: publicPlan(plan, comparisonIds ?? [id]),

@@ -17,7 +17,7 @@ import {
 import { planningFacts, missingInformation } from "../spatial/planning-facts";
 import { FactCards } from "./fact-cards";
 import { validateAIOutput } from "./validation";
-import { useState } from "react";
+import { useSessionState } from "../spatial/active-session";
 import { Button } from "@/components/ui/button";
 import { useAI, useAIState } from "./use-ai";
 import { Privacy, AIState, Lines } from "./shared";
@@ -35,8 +35,8 @@ export function AISummary({
 }) {
   const ai = useAI("summarise-report"),
     local = useAIState();
-  const [consent, setConsent] = useState(false),
-    [source, setSource] = useState("");
+  const [consent, setConsent] = useSessionState("summary" + ":consent", false),
+    [source, setSource] = useSessionState("summary" + ":source", "");
   const fingerprint = reportFingerprint(plan, local.state);
   const facts = planningFacts(plan);
   const stale =

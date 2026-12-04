@@ -98,33 +98,18 @@ test("guided results retain independent footprint, allowance and doorway calcula
     -10,
   );
 });
-test("legacy drafts survive step reloads without mutating saved records; malformed/storage failures preserve the saved plan", () => {
+test("obsolete persistent drafts are ignored; saved facts require explicit resume", () => {
   const saved = valid(),
     before = structuredClone(saved);
-  let text =
-    '{"width":"95","roomWidth":"220","confirmed":"false","source":"Supplier sheet","allowances":{"left":{"value":35,"purpose":"Custom allowance"}}}';
   Object.defineProperty(globalThis, "localStorage", {
     configurable: true,
-    value: { getItem: () => text },
+    value: { getItem: () => '{"width":999,"confirmed":true}' },
   });
-  const m = restoreSpaceDraft("care-bed", saved);
-  assert.equal(m.width, 95);
-  assert.equal(m.roomWidth, 220);
-  assert.equal(m.confirmed, false);
-  assert.equal(m.source, "Supplier sheet");
-  assert.equal(m.allowances?.left.value, 35);
+  assert.equal(restoreSpaceDraft("care-bed", saved).width, undefined);
+  assert.equal(restoreSpaceDraft("care-bed", saved).confirmed, undefined);
+  assert.equal(restoreSpaceDraft("care-bed", saved, true).width, 90);
+  assert.equal(restoreSpaceDraft("care-bed", saved, true).confirmed, true);
   assert.deepEqual(saved, before);
-  text = "not JSON";
-  assert.equal(restoreSpaceDraft("care-bed", saved).width, 90);
-  Object.defineProperty(globalThis, "localStorage", {
-    configurable: true,
-    value: {
-      getItem: () => {
-        throw new Error("blocked");
-      },
-    },
-  });
-  assert.equal(restoreSpaceDraft("care-bed", saved).confirmed, true);
 });
 test("step and view URLs retain equipment context and reject unrecognised query states", () => {
   const u = new URL(

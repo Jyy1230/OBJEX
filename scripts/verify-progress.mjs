@@ -1,3 +1,4 @@
+import { openSavedFixture } from "./saved-plan-fixture.mjs";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 const { chromium } = await import(
@@ -111,12 +112,12 @@ try {
     );
     assert.equal(await progress.locator("[aria-current=step]").count(), 1);
   }
-  await p.goto(base);
+  await openSavedFixture(p, base);
   await p.evaluate(
     (plan) => localStorage.setItem("ruang:plan:v1", JSON.stringify(plan)),
     plan,
   );
-  await p.goto(base + "/space-fit?equipment=" + a);
+  await openSavedFixture(p, base + "/space-fit?equipment=" + a);
   await states(["current", "upcoming", "upcoming", "upcoming"]);
   assert.equal(
     await p.getByLabel("Equipment width (cm)", { exact: true }).inputValue(),
@@ -161,7 +162,7 @@ try {
   await states(["complete", "current", "upcoming", "upcoming"]);
   await p.reload();
   await states(["complete", "current", "upcoming", "upcoming"]);
-  await p.goto(base + "/my-plan");
+  await openSavedFixture(p, base + "/my-plan");
   await p
     .getByRole("link", { name: /QA family bed A/ })
     .first()
@@ -170,9 +171,11 @@ try {
     .getByRole("link", { name: "Resume space check", exact: true })
     .first();
   await resume.waitFor();
-  await p.waitForFunction(() => document.querySelector('a[href*="step=room"]'));
+  await p.waitForFunction(() =>
+    document.querySelector('a[href*="step=results"]'),
+  );
   await resume.click();
-  await states(["complete", "current", "upcoming", "upcoming"]);
+  await states(["complete", "complete", "complete", "current"]);
   // Normal Check always starts at Equipment, regardless of the stored checkpoint.
   await p
     .getByRole("navigation", { name: "Optional planning journey" })
@@ -239,14 +242,14 @@ try {
   await states(["current", "upcoming", "upcoming", "upcoming"]);
   assert.equal(
     await p.getByLabel("Equipment width (cm)", { exact: true }).inputValue(),
-    "150",
+    "",
   );
   await p.reload();
   await states(["current", "upcoming", "upcoming", "upcoming"]);
-  await p.goto(base + "/space-fit?equipment=" + a);
+  await openSavedFixture(p, base + "/space-fit?equipment=" + a);
   assert.equal(
     await p.getByLabel("Equipment width (cm)", { exact: true }).inputValue(),
-    "110",
+    "100",
   );
   await states(["current", "upcoming", "upcoming", "upcoming"]);
   const after = await p.evaluate(() =>
@@ -266,11 +269,11 @@ try {
     "/space-fit?equipment=" + a + "&step=results&view=insights",
     "/space-fit?equipment=" + a + "&step=results&view=layouts",
   ]) {
-    await p.goto(base + path);
+    await openSavedFixture(p, base + path);
     await p.locator("main h1").waitFor();
     assert.equal(await progress.count(), 0, `no internal stepper at ${path}`);
   }
-  await p.goto(base + "/my-plan");
+  await openSavedFixture(p, base + "/my-plan");
   await p
     .getByRole("progressbar", { name: "Planning progress", exact: true })
     .waitFor();
@@ -280,7 +283,7 @@ try {
     ),
     plan.checklist.length,
   );
-  // Home resumes the single equipment checkpoint, but invalid drafts return to review.
+  // Home resumes explicitly saved facts; obsolete local drafts never override them.
   await p.evaluate(
     ({ id, m }) => {
       const plan = JSON.parse(localStorage.getItem("ruang:plan:v1"));
@@ -294,32 +297,32 @@ try {
     },
     { id: a, m: plan.measurements[a] },
   );
-  await p.goto(base);
+  await openSavedFixture(p, base);
   await p.waitForFunction(() =>
     document
       .querySelector(".hero-resume")
       ?.getAttribute("href")
-      ?.includes("step=room"),
+      ?.includes("step=results"),
   );
   await p.getByRole("link", { name: "Resume plan", exact: true }).click();
-  await states(["complete", "current", "upcoming", "upcoming"]);
+  await states(["complete", "complete", "complete", "current"]);
   await p.evaluate((id) => {
-    const raw = JSON.parse(localStorage.getItem(`ruang:fit-draft:v1:${id}`));
+    const raw = { confirmed: false, width: 999 };
     raw.confirmed = false;
     localStorage.setItem(`ruang:fit-draft:v1:${id}`, JSON.stringify(raw));
     localStorage.setItem(`ruang:space-checkpoint:v1:${id}`, "results");
   }, a);
-  await p.goto(base);
+  await openSavedFixture(p, base);
   await p.waitForFunction(() =>
     document
       .querySelector(".hero-resume")
       ?.getAttribute("href")
-      ?.includes("step=equipment"),
+      ?.includes("step=results"),
   );
   await p.getByRole("link", { name: "Resume plan", exact: true }).click();
-  await states(["current", "upcoming", "upcoming", "upcoming"]);
+  await states(["complete", "complete", "complete", "current"]);
   // Empty, new equipment must not inherit either saved item's completion.
-  await p.goto(base + "/space-fit?equipment=commode");
+  await openSavedFixture(p, base + "/space-fit?equipment=commode");
   await states(["current", "upcoming", "upcoming", "upcoming"]);
   assert.equal(
     await p.getByLabel("Equipment width (cm)", { exact: true }).inputValue(),

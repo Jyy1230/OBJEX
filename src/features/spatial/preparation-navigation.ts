@@ -1,3 +1,4 @@
+import { savedPlanPath } from "./session";
 import type { PlanningIssue } from "./planning-facts";
 import { spacePath } from "./workflow";
 export function preparationPath(view = "dashboard", id?: string) {
@@ -11,9 +12,15 @@ export function preparationIssueHref(issue: PlanningIssue) {
     ? preparationPath("checklist", issue.equipmentId) +
         "#step-" +
         issue.id.split(":").at(-1)
-    : issue.action.href;
+    : savedPlanPath(issue.action.href);
 }
 export function preparationStepHref(id: string, step: string) {
+  const path = preparationStepPath(id, step);
+  return path.startsWith("/space-fit") || path.startsWith("/doorway")
+    ? savedPlanPath(path)
+    : path;
+}
+function preparationStepPath(id: string, step: string) {
   return step === "selected"
     ? "/equipment"
     : step === "dimensions"
