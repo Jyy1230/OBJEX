@@ -5,15 +5,31 @@ import { prepareAIImage } from "./image";
 export function AIPanel({
   title,
   children,
+  entry = false,
 }: {
   title: string;
   children: React.ReactNode;
+  entry?: boolean;
 }) {
   return (
-    <details className="panel ai-panel my-5">
+    <details
+      className={`panel ai-panel my-5 ${entry ? "ai-discovery-entry" : ""}`}
+    >
       <summary className="flex min-h-12 cursor-pointer items-center gap-2 text-small font-semibold">
         <Sparkles aria-hidden size={18} />
-        <span className="min-w-0 flex-1">{title}</span>
+        <span className="min-w-0 flex-1">
+          <span>{title}</span>
+          {entry && (
+            <>
+              <span className="mt-1 block text-caption font-normal text-muted">
+                Explore equipment for your space. AI is optional.
+              </span>
+              <span className="mt-3 inline-flex min-h-11 items-center rounded-control bg-accent px-4 text-white">
+                Open AI Discovery
+              </span>
+            </>
+          )}
+        </span>
         <ChevronDown size={18} className="ai-chevron" aria-hidden="true" />
       </summary>
       <div className="ai-panel-content space-y-4">{children}</div>

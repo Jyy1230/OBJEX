@@ -172,10 +172,7 @@ const fixtures = JSON.parse(
       .locator("details")
       .filter({ has: p.getByText("AI Planning Insights", { exact: true }) });
     await panel.locator(":scope > summary").click();
-    await panel
-      .getByText("Required: 210 × 240 cm", { exact: true })
-      .first()
-      .waitFor();
+    await panel.getByText("210 × 240 cm", { exact: true }).first().waitFor();
     await panel.getByRole("checkbox").check();
     await panel
       .getByRole("button", { name: "Explain planning results" })

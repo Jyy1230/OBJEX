@@ -1,3 +1,5 @@
+import { planningFacts, missingInformation } from "../spatial/planning-facts";
+import { validateAIOutput } from "./validation";
 import type { Plan } from "../spatial/types";
 import { publicPlan, stable, outputs, type AIResults } from "./contracts";
 export const AI_KEY = "ruang:ai:v1",
@@ -67,6 +69,7 @@ export function confirmedObservations(plan: Plan, state: AIState) {
 }
 export function reportFingerprint(plan: Plan, state: AIState) {
   return stable({
+    policy: "recorded-facts-v2",
     plan: publicPlan(plan, plan.selected),
     observations: confirmedObservations(plan, state),
   });
@@ -80,7 +83,14 @@ export function savedAISummaryText(plan: Plan) {
     return [
       "\nAI-assisted preparation summary",
       `Created: ${s.createdAt}; ${stale ? "OUTDATED — underlying plan changed. Review or generate again." : "Based on the saved plan at generation time."}`,
-      ...Object.entries(s.data).flatMap(([key, value]) => [
+      ...Object.entries(
+        stale
+          ? {}
+          : {
+              ...validateAIOutput("summarise-report", s.data),
+              missing: missingInformation(planningFacts(plan)),
+            },
+      ).flatMap(([key, value]) => [
         key,
         ...(Array.isArray(value) ? value : [value]),
       ]),

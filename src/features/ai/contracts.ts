@@ -12,7 +12,7 @@ export type AIAction = (typeof actions)[number];
 const line = z.string().min(1).max(450);
 const list = z.array(line).max(5);
 const prose = z.object({
-  headline: line,
+  headline: z.string().max(450),
   findings: list,
   nextSteps: list,
   verify: list,
@@ -96,7 +96,7 @@ export const outputs = {
   }),
   "spatial-advice": prose,
   "summarise-report": z.object({
-    overview: line,
+    overview: z.string().max(450),
     findings: list,
     issues: list,
     steps: list,
@@ -191,16 +191,19 @@ export const requestSchema = z
     image: z.string().max(1_400_000).optional(),
     room: z.enum(["Bedroom", "Living room", "Bathroom", "Other"]).optional(),
     equipmentId: id.optional(),
-    discovery: z.object({
-      categories: z.array(z.enum(discoveryCategories)).max(5),
-      activity: z.string().max(500),
-      terms: z.enum(["Not decided", "Rent", "Purchase"]),
-      budget: z.number().finite().min(0).max(1000000).optional(),
-    }).strict().optional(),
+    discovery: z
+      .object({
+        categories: z.array(z.enum(discoveryCategories)).max(5),
+        activity: z.string().max(500),
+        terms: z.enum(["Not decided", "Rent", "Purchase"]),
+        budget: z.number().finite().min(0).max(1000000).optional(),
+      })
+      .strict()
+      .optional(),
     plan: planSchema.optional(),
     measurements: measurementsSchema.optional(),
     comparisonIds: z.array(id).max(2).optional(),
-    observations: z.array(line).max(12).optional(),
+    observations: z.array(z.string().min(1).max(600)).max(12).optional(),
   })
   .strict();
 export type AIInput = z.infer<typeof requestSchema>;

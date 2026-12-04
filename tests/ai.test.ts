@@ -391,16 +391,17 @@ test("untrusted source remains data; source evidence and numeric safeguards fail
     data: ReturnType<typeof normaliseSpecifications>;
   };
   assert.equal(response.data.width.cm, null);
-  await assert.rejects(
-    createAIService(
-      async () => ({
-        ...(fixtures["spatial-advice"] as object),
-        headline: "Width fits with 40 cm spare",
-      }),
-      env,
-    )("spatial-advice", raw(), "ip"),
-    { code: "output" },
-  );
+  const partial = (await createAIService(
+    async () => ({
+      ...(fixtures["spatial-advice"] as object),
+      headline: "Width fits with 40 cm spare",
+    }),
+    env,
+  )("spatial-advice", raw(), "ip")) as {
+    data: { headline: string; nextSteps: string[] };
+  };
+  assert.equal(partial.data.headline, "");
+  assert.ok(partial.data.nextSteps.length);
 });
 test("required regression facts are calculated server-side; AI cannot apply orientations, reduce allowances or mutate plans", async () => {
   const p = plan(),
@@ -410,14 +411,13 @@ test("required regression facts are calculated server-side; AI cannot apply orie
     "spatial-advice",
     input as Parameters<typeof buildContext>[1],
   );
-  assert.ok("space" in context);
-  if ("space" in context) {
-    assert.equal(context.space?.footprintFits, true);
-    assert.equal(context.space?.requiredWidth, 210);
-    assert.equal(context.space?.requiredDepth, 240);
-    assert.equal(context.space?.unusedWidth, -30);
-    assert.equal(context.doorway.remaining, -10);
-  }
+  assert.ok(context.facts);
+  const entry = context.facts.entries[0];
+  assert.equal(entry.space?.footprintFits, true);
+  assert.equal(entry.space?.requiredWidth, 210);
+  assert.equal(entry.space?.requiredDepth, 240);
+  assert.equal(entry.space?.unusedWidth, -30);
+  assert.equal(entry.doorway.remaining, -10);
   await createAIService(provider, env)("recommend-layout", input, "ip");
   assert.deepEqual(p, original);
   assert.equal(assessPlanning(p.measurements["care-bed"]).requiredWidth, 210);
@@ -439,7 +439,7 @@ test("shared comparison context uses one scenario, omits images, and old data mi
     measurements: p.scenario,
     comparisonIds: ["care-bed", "wheelchair"],
   } as Parameters<typeof buildContext>[1]);
-  if ("comparison" in c) assert.equal(c.comparison?.sameCategory, false);
+  assert.equal(c.facts?.comparison?.sameCategory, false);
   assert.equal(
     migratePlan({
       selected: ["care-bed"],

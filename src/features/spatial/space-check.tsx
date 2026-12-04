@@ -1,11 +1,12 @@
 "use client";
+import { contextPath } from "../planning/assets";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PlanningAI } from "../ai/planning";
 import { RoomAnalysis } from "../ai/room";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { RotateCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, primaryActionClass } from "@/components/ui/button";
 import { Metrics, Disclosure } from "../planning/visual-ui";
 import { usePlan } from "./use-plan";
 import { readPlan, resolveEquipment } from "./store";
@@ -117,7 +118,11 @@ export function SpaceCheck({
       </p>
       <RoomAnalysis key={id} id={id} />
       <div className="grid items-start gap-6 md:grid-cols-2">
-        <form className="panel planning-form space-y-4" onSubmit={submit}>
+        <form
+          id="space-measurements"
+          className="panel planning-form space-y-4"
+          onSubmit={submit}
+        >
           <EquipmentSelect plan={plan} id={id} onChange={choose} />
           <section className="measurement-section !mt-0 !border-0 !pt-0">
             <SectionHeading
@@ -383,6 +388,14 @@ export function SpaceCheck({
               Measurements required. Enter valid floor and confirmed physical
               equipment dimensions.
             </p>
+          )}
+          {saved > 0 && !warning && (
+            <Link
+              className={primaryActionClass + " mt-4"}
+              href={contextPath("/doorway", id)}
+            >
+              Check doorway
+            </Link>
           )}
           <PlanningLinks id={id} />
           <Link href="/my-plan" className="secondary mt-4">

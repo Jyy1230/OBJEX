@@ -145,9 +145,10 @@ test("practical advice rejects structural modification defaults and clinical all
     "Remove the wall",
     "Medically required clearance is available",
   ])
-    assert.throws(
-      () => validateAIOutput("spatial-advice", { ...base, nextSteps: [text] }),
-      { code: "output" },
+    assert.deepEqual(
+      validateAIOutput("spatial-advice", { ...base, nextSteps: [text] })
+        .nextSteps,
+      [],
     );
 });
 test("room observations reject invented dimensions and invalid schema; incomplete visual observations remain tentative", () => {

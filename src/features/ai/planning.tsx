@@ -1,11 +1,14 @@
 "use client";
+import { usePathname } from "next/navigation";
+import { planningFacts } from "../spatial/planning-facts";
+import { FactCards } from "./fact-cards";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AIPanel, Privacy, AIState, Lines } from "./shared";
 import { useAI, useAIState } from "./use-ai";
 import { publicPlan, stable } from "./contracts";
 import type { Plan, SpatialMeasurements } from "../spatial/types";
-import { safePlanning, checkDoorway, compareSpatial } from "../spatial/engine";
+
 import { resolveEquipment } from "../spatial/store";
 import { OrientationCards } from "./orientation-cards";
 import { manualOrientations } from "./orientation-options";
@@ -45,72 +48,15 @@ export function PlanningAI({
     comparisonIds,
     observations,
   };
-  const result = safePlanning(m ?? plan.measurements[id]),
-    door = checkDoorway(plan.doorways[id]);
-  const shared = comparisonIds?.map((id) => ({
-    id,
-    category: resolveEquipment(plan, id)?.category ?? "Other",
-    measurements: plan.measurements[id] ?? {},
-    doorway:
-      plan.optional[id]?.doorway === "na" ? undefined : plan.doorways[id],
-  }));
-  const comparison = shared
-    ? compareSpatial(shared, m ?? plan.scenario ?? {})
-    : null;
+  const facts = planningFacts(plan, { id, m, comparisonIds });
+  const pathname = usePathname();
   return (
     <AIPanel title="AI Planning Insights">
       <p className="text-small text-muted">
         Optional explanations of your current inputs. The measurement engine
         below remains the source of truth.
       </p>
-      <div
-        className="safety-note !block space-y-1 text-small"
-        aria-label="Calculated facts"
-      >
-        {comparison ? (
-          <p>{comparison.explanation}</p>
-        ) : (
-          <>
-            <p>
-              Footprint:{" "}
-              {result
-                ? result.footprintFits
-                  ? "Fits"
-                  : "Does not fit"
-                : "Measurements needed"}
-            </p>
-            <p>
-              Selected allowances:{" "}
-              {result
-                ? result.advanced
-                  ? result.reviewed
-                    ? result.allowanceFits
-                      ? "Fit"
-                      : "Do not fit"
-                    : "Review required"
-                  : "Not requested"
-                : "Unknown"}
-            </p>
-            {result && (
-              <>
-                <p>
-                  Required: {result.requiredWidth} × {result.requiredDepth} cm
-                </p>
-                <p>
-                  Width shortfall: {Math.max(0, -result.unusedWidth)} cm · Depth
-                  shortfall: {Math.max(0, -result.unusedDepth)} cm
-                </p>
-              </>
-            )}
-            <p>
-              Doorway: {door.state}
-              {door.remaining !== null
-                ? ` · shortfall ${Math.max(0, -door.remaining)} cm`
-                : ""}
-            </p>
-          </>
-        )}
-      </div>
+      <FactCards facts={facts} />
       <p className="text-caption text-muted">
         {!consent
           ? "Consent is required for AI requests. Manual comparison below needs no AI consent."
@@ -132,6 +78,7 @@ export function PlanningAI({
       </Button>
       {onApply && (
         <Button
+          className="secondary"
           type="button"
           disabled={!consent || advice.busy || layout.busy}
           onClick={() => {
@@ -148,6 +95,21 @@ export function PlanningAI({
         error={advice.error || layout.error}
         available={current && !!(advice.data || layout.data)}
       />
+      {advice.error && (
+        <section
+          className="safety-note !block space-y-2"
+          aria-label="Manual planning fallback"
+        >
+          <h3 className="font-semibold">
+            Manual planning fallback · Not AI-generated
+          </h3>
+          <p className="text-small">
+            Use the calculated facts above. Recheck any shortfall, confirm the
+            actual transport configuration with your supplier, and review your
+            preparation checklist. No AI suggestion was applied.
+          </p>
+        </section>
+      )}
       {!current && (advice.data || layout.data) && (
         <p className="safety-note">
           Inputs changed. Previous AI suggestions are outdated; request again if
@@ -156,7 +118,9 @@ export function PlanningAI({
       )}
       {current && advice.data && (
         <div className="space-y-3">
-          <h3 className="font-semibold">{advice.data.headline}</h3>
+          {advice.data.headline && (
+            <h3 className="font-semibold">{advice.data.headline}</h3>
+          )}
           <Lines title="Findings" items={advice.data.findings} />
           <Lines title="Next steps" items={advice.data.nextSteps} />
           <Lines title="Information to verify" items={advice.data.verify} />
@@ -171,6 +135,7 @@ export function PlanningAI({
             manual
             options={manualOrientations}
             m={m ?? plan.measurements[id] ?? {}}
+            doorway={facts.entries[0]?.doorway}
             category={resolveEquipment(plan, id)?.category ?? id}
             onApply={onApply}
           />
@@ -185,21 +150,24 @@ export function PlanningAI({
           ["/doorway", "Check doorway"],
           ["/compare", "Compare equipment"],
           ["/my-plan", "Open My Plan"],
-        ].map(([path, label]) => (
-          <Link
-            className="inline-flex min-h-11 items-center"
-            href={contextPath(path, id)}
-            key={path}
-          >
-            {label}
-          </Link>
-        ))}
+        ]
+          .filter(([path]) => path !== pathname)
+          .map(([path, label]) => (
+            <Link
+              className="inline-flex min-h-11 items-center"
+              href={contextPath(path, id)}
+              key={path}
+            >
+              {label}
+            </Link>
+          ))}
       </nav>
       {current && layout.data && (
         <>
           <OrientationCards
             options={layout.data.options}
             m={m ?? plan.measurements[id] ?? {}}
+            doorway={facts.entries[0]?.doorway}
             category={resolveEquipment(plan, id)?.category ?? id}
             onApply={onApply}
           />

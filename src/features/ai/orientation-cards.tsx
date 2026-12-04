@@ -12,14 +12,16 @@ export function OrientationCards({
   category,
   onApply,
   manual = false,
+  doorway,
 }: {
   options: AIResults["recommend-layout"]["options"];
   m: SpatialMeasurements;
   category: string;
   onApply?: (o: "original" | "rotated") => void;
   manual?: boolean;
+  doorway?: { state: string; remaining: number | null };
 }) {
-  const [preview, setPreview] = useState("original");
+  const [preview, setPreview] = useState("");
   return (
     <div className="grid gap-3">
       {options.map((o, i) => {
@@ -33,7 +35,10 @@ export function OrientationCards({
         const r =
           o.orientation === "qualitative" ? null : safePlanning(measurement);
         return (
-          <article className="rounded-control border border-border p-3" key={i}>
+          <article
+            className={`orientation-option rounded-control border border-border p-4 ${preview === o.orientation ? "orientation-preview" : ""}`}
+            key={i}
+          >
             <p className="text-caption text-accent">
               {manual
                 ? "Manual calculation · No AI output"
@@ -50,6 +55,7 @@ export function OrientationCards({
                   ? "Clockwise 90°"
                   : "Qualitative only"}
             </p>
+            {r && <SpatialDiagram m={measurement} r={r} id={category} />}
             <p className="mt-2 text-small">{o.recommendation}</p>
             {r ? (
               <div className="safety-note !block my-3 space-y-1 text-small">
@@ -71,8 +77,8 @@ export function OrientationCards({
                   Required: {r.requiredWidth} × {r.requiredDepth} cm
                 </p>
                 <p>
-                  Additional width: {Math.max(0, -r.unusedWidth)} cm ·
-                  Additional depth: {Math.max(0, -r.unusedDepth)} cm
+                  Unused total width: {r.unusedWidth} cm · Unused total depth:{" "}
+                  {r.unusedDepth} cm
                 </p>
               </div>
             ) : (
@@ -82,9 +88,27 @@ export function OrientationCards({
                   : "Measurements required: confirm physical dimensions, floor width/depth and review selected allowances."}
               </p>
             )}
-            <Lines title="Benefits" items={o.benefits} />
-            <Lines title="Trade-offs" items={o.tradeoffs} />
-            <Lines title="Missing measurements / review" items={o.measure} />
+            {doorway && doorway.remaining !== null && (
+              <p className="text-caption text-muted">
+                Doorway: {doorway.state}
+                {doorway.remaining < 0
+                  ? ` · ${-doorway.remaining} cm shortfall`
+                  : ""}
+                . Changing floor orientation does not change the transport-width
+                check.
+              </p>
+            )}
+            {o.benefits.length + o.tradeoffs.length + o.measure.length > 0 && (
+              <details>
+                <summary className="min-h-11 cursor-pointer text-small font-semibold">
+                  Further considerations
+                </summary>
+                <Lines
+                  title="Considerations"
+                  items={[...o.benefits, ...o.tradeoffs, ...o.measure]}
+                />
+              </details>
+            )}
             {r && (
               <>
                 <button
@@ -95,7 +119,9 @@ export function OrientationCards({
                   Preview this orientation
                 </button>
                 {preview === o.orientation && (
-                  <SpatialDiagram m={measurement} r={r} id={category} />
+                  <p role="status" className="text-caption text-accent">
+                    Preview selected. Your form and saved plan have not changed.
+                  </p>
                 )}
                 <button
                   className="secondary mt-3"

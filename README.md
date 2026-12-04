@@ -85,3 +85,7 @@ Phase 8.1 improves layout output validation and partial-result handling, adds a 
 The Home journey, reusable equipment/category cards, Discovery presentation, equipment details, viewer toolbar, numbered Space Check sections, extraction/room-analysis panels, stacked mobile comparison and My Plan checklist/report actions share the existing RUANG design system. PR #3 category intent and English-interface behaviour are retained. Primary navigation stays Home / Equipment / My Plan.
 
 See [Phase 9 release and browser verification](docs/PHASE_9.md). `scripts/verify-phase9.mjs` checks stacked mobile cards, tablet/desktop columns, shared calculations, preferences, checklist persistence, report/PDF, 16px form inputs, navigation and real viewer controls at 320–430px and larger sizes. Existing six-workflow, reliability and Discovery browser scripts remain available. No live AI or Hi3D calls are needed for these checks.
+
+## Phase 9.1
+
+AI planning responses retain safe optional content, while calculated facts and recorded missing-field states remain application-owned. Layout options lead with diagrams; the optional four-stage journey connects existing pages. See [implementation and verification](docs/PHASE_9_1.md). Existing GLB/AR processing and Hi3D mock mode are unchanged.

@@ -12,7 +12,7 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Keep a single GlbUpload and existing ModelViewer. Preserve geometry, texture optimisation, proportions and uniform pinch scaling. Local files use WebXR/Quick Look, never blob URLs in native Scene Viewer.
 - Do not make live Hi3D requests or consume credits. Keep HI3D_MOCK_MODE=true; credentials server-only. Generation testing is retained at /tools/generation, away from the primary journey.
 - Keep legacy OBJEX_LIVE_ACCESS_TOKEN, x-objex headers, task storage keys and Blob paths compatible.
-- Git identity: Joan Yee <joanyee2003@gmail.com>. Phase 9 uses feature/phase-9-mobile-polish from the latest main; preserve every teammate commit. The user authorises a normal main merge and production deployment only after required checks pass; never force push or rewrite history. Preserve teammate branches.
+- Git identity: Joan Yee <joanyee2003@gmail.com>. Phase 9.1 uses fix/phase-9-1-ai-journey from the latest main; preserve every teammate commit. The user authorises a normal main merge and production deployment only after required checks pass; never force push or rewrite history. Preserve teammate branches.
 - Preserve existing repository visibility and deployment infrastructure. Do not create duplicate repositories/projects or buy domains/plans.
 
 ## Boundaries and security
@@ -38,7 +38,7 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Same-origin validation, body/image limits, bounded tokens, cooldown/deduplication and instance limits are required. In-memory serverless controls are best effort, not durable distributed protection; document this and RUANG_AI_ENABLED kill switch. Do not add a paid limiter/database without user instruction.
 
 ## Phase 9 presentation rules
-- Preserve PR #3 Discovery intent filtering, conflict handling and English-only interface; keep literal supplier/source information accurate. UI polish must not change server AI prompts, schemas, validation, rate/budget controls or deterministic calculation/storage contracts.
+- Preserve PR #3 Discovery intent filtering, conflict handling and English-only interface; keep literal supplier/source information accurate. Phase 9.1 explicitly permits the bounded planning prompt/context and partial-validation fixes in docs/PHASE_9_1.md. Preserve rate/budget controls and deterministic calculation/storage contracts. Missing-information lists must be application-owned; AI prose cannot classify confirmed fields as missing.
 - Phone comparison uses stacked full-width product cards; tablet/desktop may use columns. Do not squeeze products into narrow mobile columns. Reuse the same shared scenario and existing calculations.
 - Use 16–20px mobile page padding, 16px form input text, 44–48px touch targets and safe-area spacing. Preserve essential privacy/verification notices, explicit consent/physical confirmation, manual alternatives and reduced motion.
 - Viewer UI may change only surrounding markup/classes; preserve loading, geometry, source lifecycle, texture, scaling, USDZ/Quick Look/WebXR and all event/action handlers.

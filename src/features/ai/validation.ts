@@ -10,7 +10,7 @@ const guarantee =
 const structural =
   /\b(?:widen|enlarge|demolish|rebuild)\b.{0,35}\b(?:doorway|door|wall|opening)\b|\bremove\s+(?:(?:the|a|an|existing|internal|partition|load-bearing)\s+){0,3}(?:door(?:way)?|wall)\b|\b(?:doorway|wall)\b.{0,25}\b(?:widen|demolish|rebuild)\b|\bstructural(?:ly)?\s+(?:modif\w*|alter\w*)\b/i;
 const nonVisualFit =
-  /\b(?:does not fit|do not fit|will fit|fits within|too narrow|insufficient (?:space|width)|required (?:clearances?|space)|necessary clearances?|essential caregiver access|increased depth requirement|requires more room depth)\b/i;
+  /\b(?:does not fit|do not fit|will fit|fits within|too narrow|insufficient (?:space|width)|required (?:clearances?|space)|necessary clearances?|essential caregiver access|increased depth requirement|requires more room depth|(?:requires|needs) more (?:depth than width|width than depth)|(?:more|less) (?:width|depth)|(?:narrower|wider|deeper|shallower) than|(?:footprint|equipment) fits|(?:sufficient|adequate|ample) (?:movement|turning|manoeuvring|maneuvering) clearance|(?:sufficient|adequate|ample) (?:clearance|space)|(?:width|depth).{0,20}(?:greater|less|more|smaller|larger)|(?:increas|decreas|reduc)\w*.{0,15}(?:width|depth|clearance)|can (?:be )?(?:folded|disassembled)|(?:fold|disassembl)\w* (?:the |your )?equipment|(?:rotation|rotating|rotate|orientation).{0,35}(?:resolve|fix|solve).{0,20}doorway)\b/i;
 function strings(value: unknown): string[] {
   if (typeof value === "string") return [value];
   if (Array.isArray(value)) return value.flatMap(strings);
@@ -66,7 +66,7 @@ export function validateAIOutput<K extends AIAction>(
         !safeLayoutText(parsed.data.title, parsed.data.orientation) ||
         !safeLayoutText(parsed.data.recommendation, parsed.data.orientation) ||
         nonVisualFit.test(parsed.data.recommendation) ||
-        strings(parsed.data).some((s) => guarantee.test(s)) ||
+        nonVisualFit.test(parsed.data.title) ||
         options.some((o) => o.orientation === parsed.data.orientation)
       ) {
         omitted = true;
@@ -99,20 +99,36 @@ export function validateAIOutput<K extends AIAction>(
   }
   const parsed = outputs[action].safeParse(raw);
   if (!parsed.success) throw new AIValidationError("schema");
+  if (action === "spatial-advice" || action === "summarise-report") {
+    // Optional prose is untrusted commentary. Preserve safe siblings, never repair
+    // rejected claims into a purported AI answer or let prose classify saved fields.
+    const safe = (text: string) =>
+      safeLayoutText(
+        text.replace(/\b0\s*(?:°|degrees?\b|deg\b)/gi, "original orientation"),
+        "rotated",
+      ) &&
+      !nonVisualFit.test(text) &&
+      !/\b(?:missing|unknown|unconfirmed|not (?:provided|recorded|confirmed)|not applicable)\b/i.test(
+        text,
+      );
+    const cleaned = Object.fromEntries(
+      Object.entries(parsed.data).map(([key, value]) => [
+        key,
+        key === "missing"
+          ? []
+          : Array.isArray(value)
+            ? [...new Set(value.filter(safe))]
+            : typeof value === "string" && safe(value)
+              ? value
+              : "",
+      ]),
+    );
+    if (!strings(cleaned).some((s) => s.trim()))
+      throw new AIValidationError("output");
+    return outputs[action].parse(cleaned) as AIResults[K];
+  }
   if (strings(parsed.data).some((s) => guarantee.test(s)))
     throw new AIValidationError("output");
-  if (["spatial-advice", "summarise-report"].includes(action)) {
-    if (
-      strings(parsed.data).some(
-        (s) =>
-          !safeLayoutText(
-            s.replace(/\b0\s*(?:°|degrees?\b|deg\b)/gi, "original orientation"),
-            "rotated",
-          ),
-      )
-    )
-      throw new AIValidationError("output");
-  }
   if (
     action === "analyse-room" &&
     strings(parsed.data).some((s) =>
@@ -157,8 +173,11 @@ export function validateAIOutput<K extends AIAction>(
         : v;
   return outputs[action].parse(dedupe(parsed.data)) as AIResults[K];
 }
-/** Recover only a bounded JSON layout envelope after SDK structured validation fails. No raw data is logged. */
-export function recoverLayoutResponse(error: unknown) {
+/** Recover only a bounded JSON planning envelope after SDK structured validation fails. No raw data is logged. */
+export function recoverAIResponse<K extends AIAction>(
+  action: K,
+  error: unknown,
+): AIResults[K] {
   const e = error as { name?: string; text?: string };
   if (
     !e?.name?.includes("NoObject") ||
@@ -172,5 +191,9 @@ export function recoverLayoutResponse(error: unknown) {
   } catch {
     throw new AIValidationError("schema");
   }
-  return validateAIOutput("recommend-layout", raw);
+  return validateAIOutput(action, raw);
+}
+
+export function recoverLayoutResponse(error: unknown) {
+  return recoverAIResponse("recommend-layout", error);
 }

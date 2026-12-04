@@ -1,4 +1,5 @@
 "use client";
+import { planningFacts } from "./planning-facts";
 import { ChevronDown } from "lucide-react";
 import { AISummary } from "../ai/summary";
 import { useState } from "react";
@@ -16,6 +17,7 @@ export function MyPlan() {
   const [notice, setNotice] = useState(""),
     [copyFallback, setCopyFallback] = useState("");
   const progress = planningProgress(plan);
+  const facts = planningFacts(plan);
   async function copy() {
     const text = summaryText(plan);
     try {
@@ -80,17 +82,21 @@ export function MyPlan() {
           explicitly not-applicable optional steps. AR is never required.
         </p>
       </section>
-      {progress.entries.some((e) => e.status !== "Checked") && (
+      {facts.issues.length > 0 && (
         <section className="panel mb-5">
           <h2 className="text-h3 font-semibold">Unresolved planning issues</h2>
-          <ul className="mt-3 space-y-2 text-small">
-            {progress.entries
-              .filter((e) => e.status !== "Checked")
-              .map((e) => (
-                <li key={e.equipment!.id}>
-                  {e.equipment!.name}: {e.next}
-                </li>
-              ))}
+          <ul className="mt-3 space-y-3 text-small">
+            {facts.issues.map((issue) => (
+              <li key={issue.id}>
+                {issue.text}{" "}
+                <Link
+                  className="inline-flex min-h-11 items-center text-accent underline"
+                  href={issue.action.href}
+                >
+                  {issue.action.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
       )}
@@ -201,9 +207,14 @@ export function MyPlan() {
                   </div>
                 </dl>
                 <p className="mt-4 rounded-control bg-[#E9EFE8] p-3 text-small">
-                  <strong>Next:</strong> {e.next}
+                  <strong>Next:</strong>{" "}
+                  {facts.entries.find((f) => f.id === item.id)?.issues[0]
+                    ?.text ?? e.next}
                 </p>
-                <details className="disclosure mt-5">
+                <details
+                  id={`preparation-${item.id}`}
+                  className="disclosure mt-5"
+                >
                   <summary>
                     Preparation checklist
                     <span className="ml-auto text-caption text-muted">

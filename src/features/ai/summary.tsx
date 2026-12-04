@@ -1,4 +1,14 @@
 "use client";
+import {
+  ClipboardList,
+  ListChecks,
+  MessagesSquare,
+  CircleHelp,
+  Lightbulb,
+} from "lucide-react";
+import { planningFacts, missingInformation } from "../spatial/planning-facts";
+import { FactCards } from "./fact-cards";
+import { validateAIOutput } from "./validation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAI, useAIState } from "./use-ai";
@@ -18,10 +28,17 @@ export function AISummary({
   const [consent, setConsent] = useState(false),
     [source, setSource] = useState("");
   const fingerprint = reportFingerprint(plan, local.state);
+  const facts = planningFacts(plan);
   const stale =
     !!local.state.summary && local.state.summary.fingerprint !== fingerprint;
-  const data =
+  const raw =
     ai.data && source === fingerprint ? ai.data : local.state.summary?.data;
+  let data: AIResults["summarise-report"] | undefined;
+  try {
+    data = raw ? validateAIOutput("summarise-report", raw) : undefined;
+  } catch {
+    /* Preserve stored legacy data without displaying unvalidated guidance. */
+  }
   const outdated = ai.data ? source !== fingerprint : stale;
   return (
     <section
@@ -104,6 +121,9 @@ export function AISummary({
         )}
         {local.warning && <p role="alert">{local.warning}</p>}
       </div>
+      <div className="mt-5">
+        <FactCards facts={facts} showIssues={false} />
+      </div>
       {data && (
         <div className="space-y-3 break-words">
           <p className="mt-4 text-caption text-accent">
@@ -117,18 +137,33 @@ export function AISummary({
               New result is not saved until you choose Save AI summary locally.
             </p>
           )}
-          {compact ? (
+          {outdated ? (
+            <details>
+              <summary className="min-h-11 cursor-pointer text-small font-semibold">
+                View previous AI summary — outdated
+              </summary>
+              <p className="text-small">
+                Historical suggestions only. Current recorded facts are shown
+                above.
+              </p>
+              <SummarySections data={{ ...data, missing: [] }} />
+            </details>
+          ) : compact ? (
             <>
               <p className="text-small">{data.overview}</p>
               <details className="ai-full-summary">
                 <summary className="min-h-11 cursor-pointer text-small font-semibold">
                   View full AI summary
                 </summary>
-                <SummarySections data={data} />
+                <SummarySections
+                  data={{ ...data, missing: missingInformation(facts) }}
+                />
               </details>
             </>
           ) : (
-            <SummarySections data={data} />
+            <SummarySections
+              data={{ ...data, missing: missingInformation(facts) }}
+            />
           )}
         </div>
       )}
@@ -140,12 +175,43 @@ function SummarySections({ data }: { data: AIResults["summarise-report"] }) {
     <>
       <h3 className="text-small font-semibold">Preparation overview</h3>
       <p className="text-small">{data.overview}</p>
-      <Lines title="Key findings" items={data.findings} />
-      <Lines title="Unresolved spatial issues" items={data.issues} />
-      <Lines title="Preparation steps" items={data.steps} />
-      <Lines title="Questions for supplier" items={data.supplierQuestions} />
-      <Lines title="Discuss with care team" items={data.careTeamQuestions} />
-      <Lines title="Missing information" items={data.missing} />
+      <div className="summary-insights">
+        {[
+          { title: "Key findings", items: data.findings, Icon: Lightbulb },
+          {
+            title: "Attention required",
+            items: data.issues,
+            Icon: ClipboardList,
+          },
+          {
+            title: "Recommended next steps",
+            items: data.steps,
+            Icon: ListChecks,
+          },
+          {
+            title: "Questions for supplier",
+            items: data.supplierQuestions,
+            Icon: MessagesSquare,
+          },
+          {
+            title: "Questions for care team",
+            items: data.careTeamQuestions,
+            Icon: MessagesSquare,
+          },
+          {
+            title: "Missing information · Recorded states",
+            items: data.missing,
+            Icon: CircleHelp,
+          },
+        ]
+          .filter((s) => s.items.length)
+          .map(({ title, items, Icon }) => (
+            <section key={title}>
+              <Icon size={19} aria-hidden />
+              <Lines title={title} items={items} />
+            </section>
+          ))}
+      </div>
     </>
   );
 }
