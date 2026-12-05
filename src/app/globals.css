@@ -1002,3 +1002,6 @@ h1,h2,h3 { overflow-wrap: anywhere; }
 @media(min-width:768px){.plan-overview-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.overview-stat:nth-child(n+3){border-top:0}.overview-stat + .overview-stat{border-left:1px solid #BACFCA}}
 
 .save-plan-action { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; }
+
+.choose-equipment-empty { display:grid; justify-items:start; gap:24px; }
+.choose-equipment-empty .secondary { min-height:48px; padding:14px 24px; }

@@ -32,7 +32,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Logo className="brand-logo-footer" />
           <p>Make room for care.</p>
         </div>
-        <p>Planning support, not clinical advice.</p>
       </footer>
     </NavigationContext>
   );

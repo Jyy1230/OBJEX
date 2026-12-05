@@ -67,10 +67,6 @@ export default function Home() {
             />
           ))}
         </div>
-        <p className="mt-3 text-caption text-muted">
-          Illustrative examples. Confirm actual equipment details with your
-          supplier.
-        </p>
         <Link href="/equipment/custom" className="text-action mt-2">
           Add custom equipment
           <ArrowRight size={16} aria-hidden />
@@ -102,10 +98,6 @@ export default function Home() {
           ))}
         </ol>
       </section>
-      <p className="mt-5 text-caption text-muted">
-        AR is an optional visual preview. Space checks use confirmed
-        measurements, not a room scan or clinical assessment.
-      </p>
     </>
   );
 }

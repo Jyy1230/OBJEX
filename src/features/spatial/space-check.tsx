@@ -116,14 +116,14 @@ export function SpaceCheck({
     return <p role="status">Loading measurements…</p>;
   if (!item)
     return (
-      <>
+      <section className="choose-equipment-empty">
         <h1 className="text-h1 font-semibold">
           Choose equipment to check your space
         </h1>
         <Link className="secondary" href="/equipment">
           Choose equipment
         </Link>
-      </>
+      </section>
     );
   const selected = (
     <div className="workflow-equipment">
