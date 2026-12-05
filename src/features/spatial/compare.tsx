@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { Box, ChevronDown } from "lucide-react";
 import {
   comparisonOutcome,
@@ -13,30 +12,30 @@ import { allEquipment, resolveEquipment } from "./store";
 import { catalogueMeasurements } from "../planning/default-measurements";
 import { findEquipment, priceLabel } from "../planning/catalogue";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
-import { Disclosure } from "../planning/visual-ui";
 import { Button } from "@/components/ui/button";
 import { Field, number } from "./ui";
 import { equipmentCategories, type SpatialMeasurements } from "./types";
 import { footprint, validDimension } from "./footprint";
 import { SpatialDiagram, DiagramLegend } from "./diagrams";
 import { readSession, writeSession } from "./session";
+import { comparisonEntry, type ComparisonDraft } from "./comparison-entry";
 import { PlanningAI } from "../ai/planning";
 export function Compare() {
   const resultRef = useRef<HTMLElement>(null);
   const [picker, setPicker] = useState<number | null>(null),
     [editing, setEditing] = useState<number | null>(null);
 
-  const { plan, ready, update, warning } = usePlan(),
+  const { plan, ready } = usePlan(),
     q = useSearchParams(),
     id = q.get("equipment") ?? "";
+  const resume = q.get("resume") === "true";
   const [category, setCategory] = useState("Hospital Beds"),
     [left, setLeft] = useState(""),
     [right, setRight] = useState(""),
     [room, setRoom] = useState<SpatialMeasurements>({}),
     [sizes, setSizes] = useState<Record<string, SpatialMeasurements>>({}),
-    [loaded, setLoaded] = useState(false),
-    [checked, setChecked] = useState(false),
-    [notice, setNotice] = useState("");
+    [loadedId, setLoadedId] = useState<string | null>(null),
+    [checked, setChecked] = useState(false);
   useEffect(() => {
     if (checked) {
       const reduced = window.matchMedia(
@@ -52,39 +51,31 @@ export function Compare() {
   useEffect(() => {
     if (!ready) return;
     const t = setTimeout(() => {
-      const item = resolveEquipment(plan, id),
-        draft = readSession<{
-          category: string;
-          left: string;
-          right: string;
-          room: SpatialMeasurements;
-          sizes: Record<string, SpatialMeasurements>;
-        }>("ruang:comparison-simple:" + id);
-      const cat = draft?.category ?? item?.category ?? "Hospital Beds",
-        opts = allEquipment(plan).filter((x) => x.category === cat);
-      setCategory(cat);
-      setLeft(
-        draft?.left ??
-          (opts.some((x) => x.id === id) ? id : (opts[0]?.id ?? "")),
+      const draft = readSession<ComparisonDraft>(
+        "ruang:comparison-simple:" + id,
       );
-      setRight(draft?.right ?? "");
+      const entry = comparisonEntry(plan, id, draft);
+      setCategory(entry.category);
+      setLeft(entry.left);
+      setRight(entry.right);
+      setChecked(false);
+      setPicker(null);
+      setEditing(null);
       const active = readSession<SpatialMeasurements>(
         `ruang:fit-draft:v1:${id}`,
       );
       setRoom(
         draft?.room ??
           active ??
-          (q.get("resume") === "true"
-            ? (plan.scenario ?? plan.measurements[id] ?? {})
-            : {}),
+          (resume ? (plan.scenario ?? plan.measurements[id] ?? {}) : {}),
       );
       setSizes(draft?.sizes ?? {});
-      setLoaded(true);
+      setLoadedId(id);
     }, 0);
     return () => clearTimeout(t);
-  }, [ready, id, plan, q]);
+  }, [ready, id, plan, resume]);
   useEffect(() => {
-    if (loaded)
+    if (loadedId === id)
       writeSession("ruang:comparison-simple:" + id, {
         category,
         left,
@@ -92,8 +83,9 @@ export function Compare() {
         room,
         sizes,
       });
-  }, [loaded, id, category, left, right, room, sizes]);
-  if (!ready || !loaded) return <p role="status">Loading comparison…</p>;
+  }, [loadedId, id, category, left, right, room, sizes]);
+  if (!ready || loadedId !== id)
+    return <p role="status">Loading comparison…</p>;
   const options = allEquipment(plan).filter((x) => x.category === category);
   const ids = [left, right],
     items = ids.map((x) => resolveEquipment(plan, x));
@@ -331,12 +323,6 @@ export function Compare() {
               size.
             </p>
           )}
-          <Link
-            className="text-action"
-            href="/equipment/custom?new=true&returnTo=compare"
-          >
-            Add custom equipment
-          </Link>
         </>
       )}
       {checked && valid && (
@@ -451,41 +437,6 @@ export function Compare() {
             </div>
             <DiagramLegend overflow={results.some((r) => !r?.footprintFits)} />
           </section>
-          {!results.some((r) => r?.footprintFits) && (
-            <p className="text-small">
-              You can save an option for later consideration. Neither fits this
-              room.
-            </p>
-          )}
-          <div className="comparison-choice-actions">
-            {ids.map((x, i) => (
-              <Button
-                variant="secondary"
-                key={x}
-                onClick={() => {
-                  if (
-                    update({
-                      ...plan,
-                      preferred: x,
-                      selected: plan.selected.includes(x)
-                        ? plan.selected
-                        : [...plan.selected, x],
-                      scenario: {
-                        ...plan.scenario,
-                        roomWidth: room.roomWidth,
-                        roomDepth: room.roomDepth,
-                      },
-                    })
-                  )
-                    setNotice(
-                      `Option ${i ? "B" : "A"} saved as preferred. Individual space checks are unchanged.`,
-                    );
-                }}
-              >
-                Choose Option {i ? "B" : "A"}
-              </Button>
-            ))}
-          </div>
           <button
             className="secondary w-full"
             onClick={() => {
@@ -495,27 +446,21 @@ export function Compare() {
           >
             Edit comparison
           </button>
-          <Disclosure title="Optional AI comparison explanation">
-            <PlanningAI
-              plan={{
-                ...plan,
-                measurements: {
-                  ...plan.measurements,
-                  [left]: ms[0],
-                  [right]: ms[1],
-                },
-              }}
-              id={left}
-              comparisonIds={ids}
-              m={ms[0]}
-            />
-          </Disclosure>
+          <PlanningAI
+            plan={{
+              ...plan,
+              measurements: {
+                ...plan.measurements,
+                [left]: ms[0],
+                [right]: ms[1],
+              },
+            }}
+            id={left}
+            comparisonIds={ids}
+            m={ms[0]}
+          />
         </section>
       )}
-      <Link className="secondary" href="/my-plan">
-        Review My Plan
-      </Link>
-      {(notice || warning) && <p role="status">{notice || warning}</p>}
     </div>
   );
 }

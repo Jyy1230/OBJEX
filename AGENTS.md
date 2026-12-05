@@ -119,3 +119,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Detail-header stars toggle saved membership, never preference; confirm removal and preserve historical measurements/results. Save without a check uses catalogue physical/source dimensions only and never fabricates a check signature. No separate favourites store.
 - My Plan labels every record without a current valid result Not checked, with Check if it fits and Not measured for missing room dimensions. Preserve explicit result saves, deduplication and per-equipment reports/AI.
 - On catalogue details, show only Equipment size; hide model bounding-box and repeated calibration size rows through presentation props. Retain internal dimensions, model processing, calibration and native AR behaviour.
+
+## Comparison entry and action simplification
+- An explicit source product determines initial comparison category; incompatible draft selections cannot override it. Guard draft writes until the matching equipment context has loaded. Manual category changes remain supported within the task.
+- No Choose Option A/B, Add custom equipment or Review My Plan controls on comparison. Preserve existing stored preferences/data; comparison no longer writes a preferred choice. Keep one clearly named AI comparison panel at the page bottom without the redundant outer disclosure; retain consent, provider controls and deterministic results.

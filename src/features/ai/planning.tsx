@@ -288,10 +288,17 @@ export function PlanningAI({
     );
   }
   return (
-    <AIPanel title="AI Planning Insights">
+    <AIPanel
+      title={
+        comparisonIds
+          ? "Explain this comparison with AI"
+          : "AI Planning Insights"
+      }
+    >
       <p className="text-small text-muted">
-        Optional explanations of your current inputs. The measurement engine
-        below remains the source of truth.
+        {comparisonIds
+          ? "Get an optional explanation of these two options. Your calculated comparison above stays unchanged."
+          : "Optional explanations of your current inputs. The measurement engine below remains the source of truth."}
       </p>
       <details className="planning-facts-disclosure">
         <summary className="min-h-11 cursor-pointer text-small font-semibold">
@@ -301,7 +308,9 @@ export function PlanningAI({
       </details>
       <p className="text-caption text-muted">
         {!consent
-          ? "Consent is required for AI requests. Manual comparison below needs no AI consent."
+          ? comparisonIds
+            ? "AI explanations require your consent. The comparison above works without AI."
+            : "Consent is required for AI requests. Manual comparison below needs no AI consent."
           : advice.busy || layout.busy
             ? "A request is processing; duplicate submissions are disabled."
             : "Explain summarises the current calculated result. Layout alternatives compare supported orientations."}
@@ -316,7 +325,7 @@ export function PlanningAI({
           void advice.run(input);
         }}
       >
-        Get AI insights
+        {comparisonIds ? "Explain comparison results" : "Get AI insights"}
       </Button>
       <Button
         className="secondary"
@@ -400,27 +409,29 @@ export function PlanningAI({
           onApply={onApply}
         />
       </details>
-      <nav
-        aria-label="Planning next actions"
-        className="flex flex-wrap gap-3 text-small text-accent"
-      >
-        {[
-          ["/space-fit", "Edit measurements"],
+      {!comparisonIds && (
+        <nav
+          aria-label="Planning next actions"
+          className="flex flex-wrap gap-3 text-small text-accent"
+        >
+          {[
+            ["/space-fit", "Edit measurements"],
 
-          ["/compare", "Compare equipment"],
-          ["/my-plan", "Open My Plan"],
-        ]
-          .filter(([path]) => path !== pathname)
-          .map(([path, label]) => (
-            <Link
-              className="inline-flex min-h-11 items-center"
-              href={contextPath(path, id)}
-              key={path}
-            >
-              {label}
-            </Link>
-          ))}
-      </nav>
+            ["/compare", "Compare equipment"],
+            ["/my-plan", "Open My Plan"],
+          ]
+            .filter(([path]) => path !== pathname)
+            .map(([path, label]) => (
+              <Link
+                className="inline-flex min-h-11 items-center"
+                href={contextPath(path, id)}
+                key={path}
+              >
+                {label}
+              </Link>
+            ))}
+        </nav>
+      )}
       {current && layout.data && (
         <>
           <OrientationCards
