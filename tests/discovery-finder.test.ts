@@ -165,3 +165,19 @@ test("live situation generation requires goal, categories and next step", () => 
     false,
   );
 });
+
+test("category guidance cannot claim measured room fit", () => {
+  assert.throws(
+    () =>
+      validateAIOutput("discover-equipment", {
+        ...answer,
+        categories: [
+          {
+            category: "Hospital Beds",
+            bullets: ["The bed will fit the bedroom."],
+          },
+        ],
+      }),
+    { code: "output" },
+  );
+});

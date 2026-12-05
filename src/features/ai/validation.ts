@@ -169,10 +169,12 @@ export function validateAIOutput<K extends AIAction>(
         ...(data.categories ?? []).flatMap((item) => item.bullets),
       ];
       if (
-        prose.some((text) =>
-          /\b(?:prescrib\w*|diagnos\w*|cure\w*|prevent(?:s)? (?:all )?falls|medically (?:required|necessary)|treat(?:s|ment)?)\b/i.test(
-            text,
-          ),
+        prose.some(
+          (text) =>
+            nonVisualFit.test(text) ||
+            /\b(?:prescrib\w*|diagnos\w*|cure\w*|prevent(?:s)? (?:all )?falls|medically (?:required|necessary)|treat(?:s|ment)?)\b/i.test(
+              text,
+            ),
         )
       )
         throw new AIValidationError("output");
