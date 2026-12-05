@@ -34,3 +34,11 @@ Both supplied in `Snake Plant in Ivory Planter.zip`. Converted from 1254×1254 P
 into 768×768 WebP (quality 84), without cropping, added padding or altered colours.
 These are conceptual homepage category illustrations, not product renders or
 verified supplier photographs. Product images, models and catalogue data are unchanged.
+
+## Transparent catalogue model renders
+
+`catalogue/{id}.webp` contains catalogue-only transparent renders from the existing
+matching GLBs, with a separately softened ground shadow. Original `products/`
+images remain in use elsewhere. There is no white-background colour removal.
+Source hashes and output sizes are in `src/features/planning/catalogue-thumbnails.json`;
+see `docs/CATALOGUE_THUMBNAILS.md` for the read-only rendering and verification steps.

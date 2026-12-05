@@ -1,0 +1,98 @@
+{
+  "bed-001": {
+    "src": "/images/catalogue/bed-001.webp",
+    "category": "Hospital Beds",
+    "model": "/models/catalogue/v3/bed-001.glb",
+    "modelSha256": "a0fc3544641ec73077e54264c3a20a72c574f739206eec4217232542ec3c9224",
+    "usdzSha256": "8748f9b26046cc6b764e619d419a5830b38f6da78e9447d7b4591bdad02eca87",
+    "bytes": 32142
+  },
+  "wc-001": {
+    "src": "/images/catalogue/wc-001.webp",
+    "category": "Wheelchairs",
+    "model": "/models/catalogue/v1/wc-001.glb",
+    "modelSha256": "6177f9e59a24ccb6e4c0abdb289d2e5b01ae533f3fc8db4cd5b566fa3d838079",
+    "usdzSha256": "c83f2e53ec57869a00126ac79ae4c6adb69275d834b26abedfac6828ae710547",
+    "bytes": 38250
+  },
+  "wf-001": {
+    "src": "/images/catalogue/wf-001.webp",
+    "category": "Walking Aids",
+    "model": "/models/catalogue/v1/wf-001.glb",
+    "modelSha256": "21469821bddfe1f8ed0dbe97689cb1fef4f3e00e3a9d1fdf043c8c4d37dc89b7",
+    "usdzSha256": "627afb8c1df87c8284d73b9eaf4006189eb7661ad01c9f02601abc6c7aa6b6f7",
+    "bytes": 25208
+  },
+  "cc-001": {
+    "src": "/images/catalogue/cc-001.webp",
+    "category": "Commode Chairs",
+    "model": "/models/catalogue/v1/cc-001.glb",
+    "modelSha256": "6bfe3bca01bb1aae7ed61763fb8af2d7d7183afdbe3ba370fb443b8c2897e3b3",
+    "usdzSha256": "c8fe020cccda963e4b2d373e76aac8114f8ccd553e9964c2f2ce6850553a9cce",
+    "bytes": 25760
+  },
+  "bed-003": {
+    "src": "/images/catalogue/bed-003.webp",
+    "category": "Hospital Beds",
+    "model": "/models/catalogue/v2/bed-003.glb",
+    "modelSha256": "4f055f0dfe6fd420f328f0f4ec5d25080e3e1163bc8f084d9ae8bad6b91a02f2",
+    "usdzSha256": "b28d39bacb720d7bbb6e354eb8a284649a4cbb3e60e6b40825d51e24691f5c49",
+    "bytes": 30482
+  },
+  "bed-004": {
+    "src": "/images/catalogue/bed-004.webp",
+    "category": "Hospital Beds",
+    "model": "/models/catalogue/v2/bed-004.glb",
+    "modelSha256": "ff65e2612f4097df7208ec060abf373f1b473510e6e2103e0e3a2ad28b9ea5f3",
+    "usdzSha256": "a07d72fdb011a4f533e1616efe77b1f669c24fa2be99524d5ce2b54086baf995",
+    "bytes": 19108
+  },
+  "lew-01": {
+    "src": "/images/catalogue/lew-01.webp",
+    "category": "Wheelchairs",
+    "model": "/models/catalogue/v3/lew-01.glb",
+    "modelSha256": "3a1a5a8f967199e0c4d9193e98416b5387498ff8ad9f2547f36d6135ce174b54",
+    "usdzSha256": "3a1ef478b001d6127aa956b4f90d09394ea9c05694c44f1871646b006a4736b9",
+    "bytes": 28952
+  },
+  "lew-02": {
+    "src": "/images/catalogue/lew-02.webp",
+    "category": "Wheelchairs",
+    "model": "/models/catalogue/v3/lew-02.glb",
+    "modelSha256": "b5aff8e44e61d9b6adfe1dc568b234ebeb6f3a51b1721fba9ffe5c33db34b02c",
+    "usdzSha256": "d1522c97b0037242af3c403b5df37875f41a2b2c0e82fe9a2c441e2ddb29f62c",
+    "bytes": 32262
+  },
+  "wa-002": {
+    "src": "/images/catalogue/wa-002.webp",
+    "category": "Walking Aids",
+    "model": "/models/catalogue/v3/wa-002.glb",
+    "modelSha256": "aa93122cb432979918412c98ba16becd6418a1caf5eedfb96b2b4552efc6a67f",
+    "usdzSha256": "d71c8076370f2d112d5f2f55bf0484f7bfc31f7988dddc5b226703819f4b820c",
+    "bytes": 9384
+  },
+  "cc-002": {
+    "src": "/images/catalogue/cc-002.webp",
+    "category": "Commode Chairs",
+    "model": "/models/catalogue/v3/cc-002.glb",
+    "modelSha256": "79f7adfe27961dce92bbef1b758ed6aff2a82ea5f802ec518260016c4f4b5963",
+    "usdzSha256": "ae99e8c69045d48a068602f8b207298dd1529b2287e3a66332fb59f82aebff49",
+    "bytes": 23906
+  },
+  "mc-001": {
+    "src": "/images/catalogue/mc-001.webp",
+    "category": "Comfort & Wellness",
+    "model": "/models/catalogue/v3/mc-001.glb",
+    "modelSha256": "5e6b7499806863597281e70b11160327661f5d038bbf11978d4591cf9a0bf48a",
+    "usdzSha256": "73e213034641cd7d021aeb666c05884739270de8a576f5f05505b54e23ca9717",
+    "bytes": 29278
+  },
+  "pl-001": {
+    "src": "/images/catalogue/pl-001.webp",
+    "category": "Home & Living",
+    "model": "/models/catalogue/v3/pl-001.glb",
+    "modelSha256": "131024f80399c0f0f7631a53e5f38fdc06027eddaad82c1ca4ad4c332c3b66c1",
+    "usdzSha256": "404d82be6da45d9f81e17dfcc9acf67c556a9d164746601d77a0c9569461a5d2",
+    "bytes": 24186
+  }
+}

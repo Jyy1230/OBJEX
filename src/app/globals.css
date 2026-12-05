@@ -1406,3 +1406,9 @@ main h1 { letter-spacing: -0.02em; }
   .print-report-footer p + p { margin-top:2mm; }
   .equipment-print-report :is(p,li) { orphans:3; widows:3; overflow-wrap:anywhere; }
 }
+
+/* Catalogue-only transparent model renders; category illustrations stay unchanged. */
+.equipment-card .catalogue-product-image { aspect-ratio:1; padding:0; }
+.equipment-card .catalogue-product-image img { display:block; width:100%; height:100%; aspect-ratio:1; object-fit:contain; object-position:center; padding:0; }
+
+.catalogue-render-label { display:block; margin-bottom:6px; font-size:14px; line-height:1.4; color:var(--muted); }

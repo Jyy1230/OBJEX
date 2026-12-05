@@ -6,6 +6,9 @@
 
 12 active products now have matching GLBs, hosted USDZs, product renders and orthographic top views. The seven latest owner-supplied models are integrated; original files remain separate. BED-002, WC-002 and H-001 are retired from new choices while their saved records remain compatible. Jessy's `2df7fc6` text-size controls, multi-category filters and in-site confirmations are retained. See [current assets, sources, verification and phone test instructions](docs/COMPLETE_CATALOGUE.md). Older phase sections below describe historical scope.
 
+The catalogue uses transparent model thumbnails on category-specific Morandi
+backgrounds. See [thumbnail rendering and verification](docs/CATALOGUE_THUMBNAILS.md).
+
 ## Individual PDF reports
 
 Individual reports use a dedicated A4 print document with one logo, ordinary supplier

@@ -2,6 +2,16 @@ import Link from "next/link";
 import { findEquipment, priceLabel } from "./catalogue";
 import Image from "next/image";
 import { ChevronRight } from "lucide-react";
+import thumbnails from "./catalogue-thumbnails.json";
+
+const categoryBackground: Record<string, string> = {
+  "Hospital Beds": "#AFCFC7",
+  Wheelchairs: "#D6B7BA",
+  "Walking Aids": "#DCC7A7",
+  "Commode Chairs": "#BCCDD7",
+  "Comfort & Wellness": "#CDC0D3",
+  "Home & Living": "#BBCBAD",
+};
 export function EquipmentCard({
   item,
   src,
@@ -16,6 +26,10 @@ export function EquipmentCard({
   categoryOnly?: boolean;
 }) {
   const research = findEquipment(item.id)?.research;
+  const thumbnail =
+    !categoryOnly && modelAvailable
+      ? thumbnails[item.id as keyof typeof thumbnails]
+      : undefined;
   return (
     <article
       className={`equipment-card ${categoryOnly ? "category-card" : ""}`}
@@ -33,9 +47,20 @@ export function EquipmentCard({
         }
         className="equipment-card-link"
       >
-        <div className="equipment-card-image">
+        <div
+          className={`equipment-card-image ${!categoryOnly ? "catalogue-product-image" : ""}`}
+          style={
+            !categoryOnly
+              ? {
+                  backgroundColor: thumbnail
+                    ? (categoryBackground[item.category] ?? "#F7F5EF")
+                    : "#F7F5EF",
+                }
+              : undefined
+          }
+        >
           <Image
-            src={src}
+            src={thumbnail?.src ?? src}
             alt={
               categoryOnly
                 ? `${item.category} conceptual category illustration`
@@ -49,7 +74,7 @@ export function EquipmentCard({
             height={640}
             sizes="(min-width:1024px) 250px, (min-width:640px) 30vw, 45vw"
           />
-          {!categoryOnly && (
+          {!categoryOnly && !thumbnail && (
             <span className="equipment-example">
               {research
                 ? modelAvailable
@@ -60,6 +85,9 @@ export function EquipmentCard({
           )}
         </div>
         <div className="equipment-card-body">
+          {thumbnail && (
+            <span className="catalogue-render-label">Hi3D model render</span>
+          )}
           <div className="flex items-start justify-between gap-2">
             <h3 className="min-w-0 font-semibold text-small">
               {categoryOnly ? item.category : item.name}
