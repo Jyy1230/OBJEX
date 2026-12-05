@@ -1,6 +1,7 @@
 "use client";
 import { useSessionState } from "../spatial/active-session";
 import Link from "next/link";
+import { Sparkles, ChevronDown } from "lucide-react";
 import { usePlan } from "../spatial/use-plan";
 import { ProductInfo } from "../planning/product-info";
 import { selectableEquipment } from "../spatial/store";
@@ -14,7 +15,7 @@ import {
   type DiscoveryRoom,
 } from "./discovery-intent";
 import { useAI } from "./use-ai";
-import { AIPanel, Privacy, AIState, Lines } from "./shared";
+import { AIPanel, AIState, Lines } from "./shared";
 import { Disclosure } from "../planning/visual-ui";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,6 @@ export function Discovery() {
   const { plan } = usePlan();
   const ai = useAI("discover-equipment");
   const [need, setNeed] = useSessionState("discovery" + ":need", ""),
-    [activity, setActivity] = useSessionState("discovery" + ":activity", ""),
     [room, setRoom] = useSessionState<DiscoveryRoom | "">(
       "discovery" + ":room",
       "",
@@ -43,64 +43,55 @@ export function Discovery() {
     [budget, setBudget] = useSessionState("discovery" + ":budget", ""),
     [consent, setConsent] = useSessionState("discovery" + ":consent", false);
   const conflict = discoveryConflict(need, room || undefined, categories);
-  const requested = categories.length
-    ? categories
-    : inferCategories(need + "\n" + activity);
+  const requested = categories.length ? categories : inferCategories(need);
   return (
-    <AIPanel entry title="Find equipment with AI">
-      <p className="text-small text-muted">
-        Tell us what equipment you are looking for and where you plan to use it.
-      </p>
-      <p className="text-caption text-muted">
-        Suggestions are categories to discuss with your care team, not clinical
-        prescriptions.
-      </p>
-      <div className="ai-example-prompts">
+    <AIPanel
+      entry
+      title="Find equipment with AI"
+      className="equipment-discovery"
+    >
+      <p>Tell us your needs and explore suitable equipment options.</p>
+      <div className="discovery-examples" aria-label="Example needs">
         {[
-          "Plan space for a hospital bed in a bedroom",
-          "Find a wheelchair for use at home",
-          "Explore a commode chair for the bathroom",
+          {
+            label: "Hospital bed",
+            prompt: "Plan space for a hospital bed in a bedroom",
+          },
+          {
+            label: "Home mobility",
+            prompt: "Find a wheelchair for use at home",
+          },
+          {
+            label: "Bathroom support",
+            prompt: "Explore a commode chair for the bathroom",
+          },
         ].map((example) => (
           <button
-            className="secondary !text-caption"
+            className="chip discovery-example"
             type="button"
-            key={example}
+            key={example.label}
             onClick={() => {
-              setNeed(example);
-              setCategories(inferCategories(example));
-              setRoom(inferredRoom(example) ?? "");
-              setActivity("");
+              setNeed(example.prompt);
+              setCategories(inferCategories(example.prompt));
+              setRoom(inferredRoom(example.prompt) ?? "");
               ai.clear();
             }}
           >
-            {example}
+            {example.label}
           </button>
         ))}
       </div>
-      {!need.trim() && (
-        <p className="text-caption text-muted">
-          Choose an example or describe your space and daily activities. You can
-          also browse Equipment manually.
-        </p>
-      )}
-      <p className="text-caption text-muted">
-        {!consent
-          ? "Consent is needed before submitting to AI."
-          : ai.busy
-            ? "A request is processing; duplicate submissions are disabled."
-            : "Enter your planning needs, then submit when ready."}
-      </p>
       <form
-        className="space-y-3"
+        className="discovery-form"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!consent || conflict) return;
+          if (!consent || conflict || !need.trim() || ai.busy) return;
           void ai.run({
             text: need,
             room: room || undefined,
             discovery: {
               categories: requested,
-              activity,
+              activity: "",
               terms,
               budget: budget ? Number(budget) : undefined,
             },
@@ -109,10 +100,11 @@ export function Discovery() {
         }}
       >
         <label className="block text-small">
-          What are you preparing your home for?
+          What do you need help with?
           <textarea
             className="field min-h-24"
             required
+            placeholder="e.g. Preparing a bedroom for my elderly mother after discharge."
             maxLength={1200}
             value={need}
             onChange={(e) => {
@@ -123,7 +115,7 @@ export function Discovery() {
         </label>
         <fieldset>
           <legend className="text-small font-medium">
-            Equipment to explore (optional)
+            Equipment (optional)
           </legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {discoveryCategories
@@ -151,94 +143,89 @@ export function Discovery() {
                 </button>
               ))}
           </div>
-          <p className="mt-2 text-caption text-muted">
-            {requested.length
-              ? `Looking for: ${requested.join(", ")}`
-              : "Not sure? Leave this blank and describe your needs."}
-          </p>
         </fieldset>
-        <label className="block text-small">
-          Daily activities needing support (optional)
-          <input
+        <label className="text-small">
+          Where will you use it?
+          <select
             className="field"
-            maxLength={500}
-            value={activity}
+            value={room}
             onChange={(e) => {
-              setActivity(e.target.value);
+              setRoom(e.target.value as DiscoveryRoom | "");
               ai.clear();
             }}
-          />
+          >
+            <option value="">Select room (optional)</option>
+            {["Bedroom", "Living room", "Bathroom", "Other"].map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
         </label>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-small">
-            Room
-            <select
-              className="field"
-              value={room}
-              onChange={(e) => {
-                setRoom(e.target.value as DiscoveryRoom | "");
-                ai.clear();
-              }}
-            >
-              <option value="">Select room (optional)</option>
-              {["Bedroom", "Living room", "Bathroom", "Other"].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-          <label className="text-small">
-            Rent or purchase
-            <select
-              className="field"
-              value={terms}
-              onChange={(e) => {
-                setTerms(e.target.value as typeof terms);
-                ai.clear();
-              }}
-            >
-              {["Not decided", "Rent", "Purchase"].map((x) => (
-                <option key={x}>{x}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <label className="block text-small">
-          Optional budget in RM
-          <input
-            className="field"
-            type="number"
-            min="0"
-            max="1000000"
-            value={budget}
-            onChange={(e) => {
-              setBudget(e.target.value);
-              ai.clear();
-            }}
-          />
-        </label>
-        {budget && (
-          <p className="text-caption text-muted">
-            Prices are not verified. Confirm the actual price
-            {terms === "Rent" ? " and rental period" : ""} with your supplier.
-          </p>
-        )}
+        <details className="discovery-preferences">
+          <summary>
+            Budget &amp; preferences
+            <ChevronDown size={18} aria-hidden />
+          </summary>
+          <div className="discovery-preferences-fields">
+            <label className="text-small">
+              Rent or purchase
+              <select
+                className="field"
+                value={terms}
+                onChange={(e) => {
+                  setTerms(e.target.value as typeof terms);
+                  ai.clear();
+                }}
+              >
+                {["Not decided", "Rent", "Purchase"].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-small">
+              Budget in RM (optional)
+              <input
+                className="field"
+                type="number"
+                min="0"
+                max="1000000"
+                value={budget}
+                onChange={(e) => {
+                  setBudget(e.target.value);
+                  ai.clear();
+                }}
+              />
+            </label>
+          </div>
+        </details>
         {conflict && (
           <p role="alert" className="text-small font-medium">
             {conflict}
           </p>
         )}
-        <Privacy
-          checked={consent}
-          onChange={(value) => {
-            setConsent(value);
-            if (!value) ai.clear();
-          }}
-        />
+        <div className="discovery-consent">
+          <label>
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(e) => {
+                setConsent(e.target.checked);
+                if (!e.target.checked) ai.clear();
+              }}
+            />
+            <span>
+              I agree to share these inputs with external AI via Vercel AI
+              Gateway.
+            </span>
+          </label>
+          <p>Avoid sharing personal or medical information.</p>
+        </div>
         <Button
+          className="discovery-submit"
           disabled={!consent || ai.busy || !!conflict || !need.trim()}
           type="submit"
         >
-          Find equipment with AI
+          <Sparkles size={20} aria-hidden />
+          Find equipment
         </Button>
       </form>
       <AIState busy={ai.busy} error={ai.error} available={!!ai.data} />

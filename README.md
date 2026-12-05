@@ -6,6 +6,11 @@
 
 12 active products now have matching GLBs, hosted USDZs, product renders and orthographic top views. The seven latest owner-supplied models are integrated; original files remain separate. BED-002, WC-002 and H-001 are retired from new choices while their saved records remain compatible. Jessy's `2df7fc6` text-size controls, multi-category filters and in-site confirmations are retained. See [current assets, sources, verification and phone test instructions](docs/COMPLETE_CATALOGUE.md). Older phase sections below describe historical scope.
 
+## Equipment discovery
+
+Find equipment with AI uses one needs field, compact examples and optional budget
+preferences. See [form behaviour and fixture checks](docs/DISCOVERY_FORM.md).
+
 ## Room photo insights
 
 The optional room-analysis panel uses compact bullet-point findings, explicit consent

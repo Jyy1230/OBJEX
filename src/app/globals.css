@@ -1342,3 +1342,25 @@ main h1 { letter-spacing: -0.02em; }
 
 .room-analysis .room-furniture-heading { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
 .room-furniture-heading svg { flex:none; color:var(--accent); }
+
+/* Equipment discovery form: keep the shared accordion heading and text scaling. */
+.equipment-discovery { font-size:16px; line-height:1.55; }
+.equipment-discovery .ai-panel-content > p { font-size:16px; }
+.discovery-examples { display:flex; flex-wrap:wrap; gap:8px; }
+.equipment-discovery .discovery-example { min-height:44px; padding:8px 12px; font-size:14px; font-weight:500; background:var(--sage); }
+.equipment-discovery .discovery-form { display:grid; gap:20px; border-top:0; padding-top:0; }
+.discovery-form > label,.discovery-form legend,.discovery-preferences label { font-size:16px; font-weight:600; }
+.discovery-form .field { width:100%; min-width:0; font-size:16px; font-weight:400; }
+.discovery-form textarea { min-height:120px; resize:vertical; }
+.discovery-form .chip { min-height:44px; font-size:14px; }
+.discovery-preferences { border:1px solid var(--border); border-radius:12px; padding:0 14px; }
+.discovery-preferences > summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; padding-block:12px; cursor:pointer; list-style:none; font-weight:600; }
+.discovery-preferences > summary::-webkit-details-marker { display:none; }
+.discovery-preferences > summary svg { flex:none; }
+.discovery-preferences[open] > summary svg { transform:rotate(180deg); }
+.discovery-preferences-fields { display:grid; gap:16px; padding-block:4px 16px; }
+.discovery-consent label { display:flex; align-items:flex-start; gap:12px; min-height:44px; padding-block:8px; font-size:16px; font-weight:400; cursor:pointer; }
+.discovery-consent p { margin-top:4px; font-size:14px; color:var(--muted); }
+.discovery-submit { width:100%; font-size:16px; }
+.discovery-submit svg { flex:none; }
+.equipment-discovery .ai-result-card h3 { font-size:18px; font-weight:600; }
