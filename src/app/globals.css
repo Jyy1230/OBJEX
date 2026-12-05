@@ -1014,3 +1014,18 @@ h1,h2,h3 { overflow-wrap: anywhere; }
 .result-diagram-actions span { min-width:0; }
 .result-supplier-action:hover { background:var(--sand); }
 @media(max-width:374px){.result-diagram-actions{gap:10px}.result-diagram-actions .rotate-footprint,.result-supplier-action{gap:5px;padding-inline:8px}}
+
+/* Independent Equipment tools; focused tasks keep only their own progress. */
+.equipment-tool-navigation { width:100%; margin-bottom:24px; }
+.equipment-tool-navigation ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; border-bottom:1px solid var(--border); }
+.equipment-tool-navigation a { display:flex; align-items:center; justify-content:center; gap:7px; min-height:52px; padding:10px 5px; font-size:14px; color:var(--muted); border-bottom:3px solid transparent; }
+.equipment-tool-navigation a[aria-current="page"] { color:var(--accent); background:#E5EFEB; border-bottom-color:var(--accent); font-weight:600; border-radius:12px 12px 0 0; }
+.own-equipment-entry { display:flex; width:100%; gap:8px; margin-bottom:20px; }
+.equipment-tool-options { display:grid; gap:20px; margin-top:24px; }
+.equipment-tool-options .panel,.equipment-tool-picker { display:grid; gap:16px; min-width:0; }
+.equipment-tool-options .action-button,.equipment-tool-actions > a { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; min-height:52px; }
+.equipment-tool-actions { display:grid; gap:16px; max-width:640px; margin-block:24px; }
+.choose-equipment-empty { width:100%; }
+.choose-equipment-empty .equipment-tool-picker { width:100%; max-width:640px; }
+.equipment-tool-picker select { max-width:100%; font-size:16px; }
+@media(min-width:768px){.equipment-tool-options{grid-template-columns:repeat(2,minmax(0,1fr))}}

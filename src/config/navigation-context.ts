@@ -7,7 +7,11 @@ export function navigationSection(
 ): MainSection {
   if (path === "/") return "/";
   if (path === "/my-plan" || path === "/report") return "/my-plan";
-  if (path === "/equipment" || path.startsWith("/equipment/"))
+  if (
+    path === "/equipment" ||
+    path.startsWith("/equipment/") ||
+    ["/import", "/preview", "/space-fit", "/compare"].includes(path)
+  )
     return "/equipment";
   return previous;
 }

@@ -57,6 +57,15 @@ export function ImportWorkspace({ equipmentId }: { equipmentId?: string }) {
           Import your GLB for a visual preview at home.
         </p>
       )}
+      <p className="my-3 text-caption text-muted">
+        Your GLB stays in this page’s memory. Leaving or reloading requires
+        importing it again; saving equipment does not save the model file.
+      </p>
+      {!item && (
+        <Link href="/equipment?tool=visualise" className="text-action">
+          Choose catalogue or saved equipment instead
+        </Link>
+      )}
       <div id="model-import" className="my-4">
         <GlbUpload
           key={item?.id ?? "custom"}
@@ -106,7 +115,6 @@ export function ImportWorkspace({ equipmentId }: { equipmentId?: string }) {
       >
         Skip for now
       </Link>
-
     </div>
   );
 }

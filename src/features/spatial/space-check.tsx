@@ -15,6 +15,10 @@ import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
 import { contextPath } from "../planning/assets";
 import { SupplierAction } from "../planning/supplier-action";
 import { supplierUrlForEquipment } from "../planning/supplier-url";
+import {
+  EquipmentChooser,
+  EquipmentToolNavigation,
+} from "../planning/equipment-tool-controls";
 import { RoomAnalysis } from "../ai/room";
 import { ResultInsights } from "../ai/result-insights";
 import { usePlan } from "./use-plan";
@@ -119,11 +123,13 @@ export function SpaceCheck({
   if (!item)
     return (
       <section className="choose-equipment-empty">
+        <EquipmentToolNavigation active="check" />
         <h1 className="text-h1 font-semibold">
           Choose equipment to check your space
         </h1>
-        <Link className="secondary" href="/equipment">
-          Choose equipment
+        <EquipmentChooser purpose="check" />
+        <Link className="secondary" href="/equipment/custom?new=true">
+          Use your own equipment
         </Link>
       </section>
     );
@@ -159,7 +165,7 @@ export function SpaceCheck({
           onClick={() =>
             step === "equipment"
               ? router.push(
-                  section === "/my-plan"
+                  resume || section === "/my-plan"
                     ? "/my-plan"
                     : section === "/"
                       ? "/"

@@ -52,6 +52,13 @@ export function Catalogue() {
       <div className="page-intro">
         <h1 className="text-h1 font-semibold">Equipment</h1>
       </div>
+      <Link
+        className="secondary own-equipment-entry"
+        href="/equipment/custom?new=true"
+      >
+        <Plus size={20} aria-hidden />
+        Add your own equipment
+      </Link>
       <div className="chip-strip" role="group" aria-label="Equipment category">
         {["All", ...categories, "Other"].map((c) => (
           <button

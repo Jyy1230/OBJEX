@@ -109,3 +109,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Reports, summary exports and preparation AI requests require one explicitly selected saved equipment ID. Never send unrelated records or observations; retain per-ID fingerprints and legacy records without mixing bulk summaries into individual output.
 - Rotate 90° is a temporary 2D preview with engine-owned status/dimensions and outside-only overflow. It must not persist preview orientation or change 3D/AR. The explicit save remains the automatic footprint check and is labelled accordingly when the preview differs.
 - Saved-card removal confirms first and changes only selected/preferred membership; preserve other equipment and historical records. Keep AI consent and manual reports without AI.
+
+## Independent Equipment tools
+- Home, Equipment and My Plan remain the only global destinations. Equipment exposes Discover / Visualise / Check as independent secondary tools at `/equipment?tool=...`; never add Plan/Prepare there.
+- Show secondary tabs only on catalogue/tool selectors, including the empty space-check selector. Focused import/viewer/check/comparison/custom forms, reports and My Plan have no secondary tabs. Equipment tools highlight Equipment in the main navigation; saved-check Back preserves explicit resume intent.
+- Keep standalone GLB import and custom creation accessible without catalogue selection. Reuse existing upload/viewer/AR and same-category comparison paths. Imported files are temporary page-memory assets; saving measurements or a product does not persist its GLB. Do not change model processing or imply physical AR verification.
