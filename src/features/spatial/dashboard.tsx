@@ -6,7 +6,6 @@ import {
   Pencil,
   Star,
   Plus,
-  Layers,
   CheckCircle2,
   XCircle,
   Clock,
@@ -48,7 +47,7 @@ export function Dashboard() {
       />
     );
   const stats = [
-    { label: "Saved items", value: ids.length, Icon: Layers, kind: "saved" },
+    { label: "Saved items", value: ids.length, Icon: Star, kind: "saved" },
     {
       label: "Fit",
       value: statuses.filter((s) => s === "Fits").length,
@@ -123,8 +122,7 @@ export function Dashboard() {
               const item = resolveEquipment(plan, id)!,
                 m = plan.measurements[id],
                 r = checkedFootprint(m),
-                status = fitStatus(m),
-                preferred = plan.preferred === id;
+                status = fitStatus(m);
               const step = r
                 ? "results"
                 : validDimension(m?.width) && validDimension(m?.depth)
@@ -171,22 +169,6 @@ export function Dashboard() {
                       >
                         <Pencil size={21} strokeWidth={1.8} aria-hidden />
                       </Link>
-                      <button
-                        className={`plan-icon-action ${preferred ? "is-preferred" : ""}`}
-                        aria-label={`Set preferred: ${item.name}`}
-                        title={
-                          preferred ? "Preferred equipment" : "Set preferred"
-                        }
-                        aria-pressed={preferred}
-                        onClick={() => update({ ...plan, preferred: id })}
-                      >
-                        <Star
-                          size={22}
-                          strokeWidth={1.8}
-                          fill={preferred ? "currentColor" : "none"}
-                          aria-hidden
-                        />
-                      </button>
                       <button
                         className="plan-icon-action plan-trash-action"
                         aria-label={`Remove equipment: ${item.name}`}

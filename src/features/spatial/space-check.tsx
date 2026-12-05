@@ -2,7 +2,14 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, RotateCw, CheckCircle2, XCircle, Info } from "lucide-react";
+import {
+  ArrowLeft,
+  RotateCw,
+  CheckCircle2,
+  XCircle,
+  Info,
+  Star,
+} from "lucide-react";
 import { Button, primaryActionClass } from "@/components/ui/button";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
 import { contextPath } from "../planning/assets";
@@ -96,7 +103,12 @@ export function SpaceCheck({
         ? orientationPreview({ ...m, orientation: preview })
         : automatic
       : null,
-    saved = plan.measurements[id];
+    saved = plan.measurements[id],
+    isSaved = Boolean(
+      result &&
+      plan.selected.includes(id) &&
+      saved?.footprintCheck === m.footprintCheck,
+    );
   if (!ready || loaded !== loadKey)
     return <p role="status">Loading measurements…</p>;
   if (!item)
@@ -211,8 +223,11 @@ export function SpaceCheck({
           )}
           <div className="result-actions">
             <Button
-              className={result && !result.footprintFits ? "secondary" : ""}
+              variant={isSaved ? "primary" : "secondary"}
+              className="save-plan-action"
+              aria-pressed={isSaved}
               onClick={() => {
+                if (isSaved) return;
                 if (
                   result &&
                   update({
@@ -227,11 +242,12 @@ export function SpaceCheck({
               }}
               disabled={!result}
             >
-              {preview && preview !== automatic?.orientation
-                ? "Save automatic result"
-                : saved?.footprintCheck === m.footprintCheck && result
-                  ? "Save updated plan"
-                  : "Save to My Plan"}
+              <Star
+                size={20}
+                fill={isSaved ? "currentColor" : "none"}
+                aria-hidden
+              />
+              {isSaved ? "Saved to My Plan" : "Save to My Plan"}
             </Button>
             <Link
               className={
@@ -257,9 +273,6 @@ export function SpaceCheck({
             onPreview={setPreview}
             onEdit={() => go("equipment")}
           />
-          <Link className="text-action" href="/my-plan">
-            Review My Plan
-          </Link>
         </>
       ) : (
         <>
