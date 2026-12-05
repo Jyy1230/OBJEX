@@ -8,7 +8,6 @@ import {
   ArrowLeftRight,
   Ruler,
   Check,
-  Upload,
   Plus,
   ClipboardList,
 } from "lucide-react";
@@ -49,8 +48,17 @@ export function Catalogue() {
   }, []);
   return (
     <>
-      <div className="page-intro">
+      <div className="page-intro flex items-center justify-between gap-3">
         <h1 className="text-h1 font-semibold">Equipment</h1>
+        <Link
+          href="/equipment/custom?new=true"
+          className="plan-add"
+          aria-label="Add your own equipment"
+          title="Add your own equipment"
+        >
+          <Plus size={19} strokeWidth={1.8} aria-hidden />
+          Add
+        </Link>
       </div>
       <div className="chip-strip" role="group" aria-label="Equipment category">
         {["All", ...categories, "Other"].map((c) => (
@@ -111,20 +119,6 @@ export function Catalogue() {
           </div>
         </section>
       )}
-      <Link
-        href="/equipment/custom?new=true"
-        className="custom-equipment-fab"
-        aria-label="Add your own equipment"
-        title="Add your own equipment"
-      >
-        <Plus size={26} strokeWidth={1.8} aria-hidden />
-      </Link>
-      <div className="catalogue-actions">
-        <Link href="/import" className="secondary catalogue-import">
-          <Upload size={19} aria-hidden="true" />
-          Import 3D Model
-        </Link>
-      </div>
     </>
   );
 }

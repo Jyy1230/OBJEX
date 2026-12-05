@@ -1016,10 +1016,6 @@ h1,h2,h3 { overflow-wrap: anywhere; }
 @media(max-width:374px){.result-diagram-actions{gap:10px}.result-diagram-actions .rotate-footprint,.result-supplier-action{gap:5px;padding-inline:8px}}
 
 
-/* Catalogue creation action stays above the mobile main navigation. */
-.custom-equipment-fab { position:fixed; right:20px; bottom:calc(88px + env(safe-area-inset-bottom)); z-index:15; display:flex; align-items:center; justify-content:center; width:56px; height:56px; border-radius:50%; background:var(--accent); color:white; box-shadow:0 3px 12px #203B3D26; }
-.custom-equipment-fab:hover { filter:brightness(1.08); }
 .choose-equipment-empty { width:100%; }
 .choose-equipment-empty .equipment-tool-picker { display:grid; gap:16px; width:100%; max-width:640px; }
 .equipment-tool-picker select { max-width:100%; font-size:16px; }
-@media(min-width:768px){.custom-equipment-fab{bottom:24px;right:24px}}

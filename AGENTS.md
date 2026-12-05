@@ -112,5 +112,5 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Simplified main navigation and independent AR
 - Current navigation is Home / Equipment / AR / My Plan. No Discover, Visualise or Check secondary tabs. AR uses the existing `/import` page directly without equipment selection; contextual imports still accept equipment IDs.
-- Catalogue custom creation uses an icon-only + floating action with accessible label/title, placed above the mobile navigation including safe-area padding. Preserve standalone space-check selection, custom comparisons and saved equipment actions.
+- Catalogue custom creation uses the shared plan-add style for a compact + Add button on the right of the Equipment title. No catalogue-bottom import button or floating + action. Preserve standalone space-check selection, custom comparisons and saved equipment actions.
 - Legacy Equipment tool URLs resolve gracefully. Reuse existing upload/viewer/AR and calculation paths; imported GLBs remain temporary and are never stored by saving equipment. Do not change model processing or imply physical AR verification.
