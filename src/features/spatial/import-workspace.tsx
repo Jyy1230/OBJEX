@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Box, Download, Upload } from "lucide-react";
 import { GlbUpload } from "../create/glb-upload";
 import { ARPreparation } from "../planning/ar-preparation";
 import { EquipmentMeasurements } from "../planning/workspace";
@@ -25,19 +24,6 @@ export function ImportWorkspace({ equipmentId }: { equipmentId?: string }) {
     );
   return (
     <div className="import-workspace mx-auto max-w-3xl">
-      <Link
-        href={
-          item?.custom
-            ? contextPath("/equipment/custom", item.id)
-            : item
-              ? `/equipment/${item.id}`
-              : "/equipment"
-        }
-        className="mb-3 inline-flex min-h-11 items-center gap-2 text-small text-accent"
-      >
-        <ArrowLeft size={17} />
-        {item?.name ?? "Equipment"}
-      </Link>
       <h1 className="text-h1 font-semibold">
         {item ? "Bring it into view" : "Upload a GLB file"}
       </h1>
@@ -62,34 +48,6 @@ export function ImportWorkspace({ equipmentId }: { equipmentId?: string }) {
           showNext={false}
         />
       </div>
-      <section className="import-guide" aria-labelledby="import-guide-title">
-        <h2 id="import-guide-title" className="text-small font-semibold">
-          How to import
-        </h2>
-        <ol className="import-process">
-          {[
-            { Icon: Box, text: "Generate on Hi3D" },
-            { Icon: Download, text: "Download GLB" },
-            { Icon: Upload, text: "Import to RUANG" },
-          ].map(({ Icon, text }, index) => (
-            <li key={text}>
-              <span className="import-step-number">
-                <span className="sr-only">Step </span>
-                {index + 1}
-              </span>
-              <Icon size={21} aria-hidden="true" />
-              <span>{text}</span>
-              {index < 2 && (
-                <ArrowRight
-                  className="import-step-connector"
-                  size={14}
-                  aria-hidden="true"
-                />
-              )}
-            </li>
-          ))}
-        </ol>
-      </section>
       {item && <EquipmentMeasurements id={item.id} />}
       <ARPreparation />
       {item && (

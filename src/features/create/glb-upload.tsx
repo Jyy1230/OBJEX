@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Box, UploadCloud, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { contextPath } from "@/features/planning/assets";
+import { ImportGuide } from "../planning/import-guide";
 import { Disclosure } from "@/features/planning/visual-ui";
 import { usePlan } from "@/features/spatial/use-plan";
 import { ModelViewer } from "@/components/three/model-viewer";
@@ -181,9 +182,6 @@ export function GlbUpload({
             <UploadCloud size={18} aria-hidden />
             Choose GLB file
           </button>
-          <p className="mt-2 text-caption text-muted">
-            Files or desktop drag & drop. Leaving this page clears the model.
-          </p>
         </div>
       </details>
       {preparing && (
@@ -203,27 +201,7 @@ export function GlbUpload({
           {message}
         </p>
       )}
-      <Disclosure title="Advanced Settings">
-        <label className="flex min-h-12 items-center gap-3 text-small">
-          <input
-            type="checkbox"
-            checked={optimise}
-            disabled={preparing}
-            onChange={(event) => setOptimise(event.target.checked)}
-          />
-          Optimise large textures for mobile (2048px maximum)
-        </label>
-        <p>
-          Turn off before selecting a file to retain original texture
-          resolution. Geometry and proportions stay unchanged. If optimisation
-          is unavailable, the original file is loaded.
-        </p>
-        <p>
-          Export a GLB from Hi3D or your supplier. Reloading or leaving this
-          screen clears the imported model; no file is uploaded to a server.
-        </p>
-        {note && <p role="status">{note}</p>}
-      </Disclosure>
+      <ImportGuide />
       {model ? (
         <>
           <div className="flex items-start gap-2 text-small">
@@ -271,6 +249,27 @@ export function GlbUpload({
           {preparing ? "Cancel import" : "Remove model"}
         </button>
       )}
+      <Disclosure title="Advanced Settings">
+        <label className="flex min-h-12 items-center gap-3 text-small">
+          <input
+            type="checkbox"
+            checked={optimise}
+            disabled={preparing}
+            onChange={(event) => setOptimise(event.target.checked)}
+          />
+          Optimise large textures for mobile (2048px maximum)
+        </label>
+        <p>
+          Turn off before selecting a file to retain original texture
+          resolution. Geometry and proportions stay unchanged. If optimisation
+          is unavailable, the original file is loaded.
+        </p>
+        <p>
+          Export a GLB from Hi3D or your supplier. Reloading or leaving this
+          screen clears the imported model; no file is uploaded to a server.
+        </p>
+        {note && <p role="status">{note}</p>}
+      </Disclosure>
     </section>
   );
 }
