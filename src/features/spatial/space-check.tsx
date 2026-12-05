@@ -16,6 +16,7 @@ import { contextPath } from "../planning/assets";
 import { RoomAnalysis } from "../ai/room";
 import { ResultInsights } from "../ai/result-insights";
 import { usePlan } from "./use-plan";
+import { removeSavedEquipment } from "./report-scope";
 import { readPlan, resolveEquipment } from "./store";
 import { writeSession } from "./session";
 import { Field, number, useEquipmentId, EquipmentSelect } from "./ui";
@@ -227,7 +228,11 @@ export function SpaceCheck({
               className="save-plan-action"
               aria-pressed={isSaved}
               onClick={() => {
-                if (isSaved) return;
+                if (isSaved) {
+                  if (update(removeSavedEquipment(plan, id)))
+                    setError("Removed from My Plan");
+                  return;
+                }
                 if (
                   result &&
                   update({
