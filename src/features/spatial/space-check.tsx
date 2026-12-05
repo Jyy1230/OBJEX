@@ -13,6 +13,8 @@ import {
 import { Button, primaryActionClass } from "@/components/ui/button";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
 import { contextPath } from "../planning/assets";
+import { SupplierAction } from "../planning/supplier-action";
+import { supplierUrlForEquipment } from "../planning/supplier-url";
 import { RoomAnalysis } from "../ai/room";
 import { ResultInsights } from "../ai/result-insights";
 import { usePlan } from "./use-plan";
@@ -215,17 +217,24 @@ export function SpaceCheck({
                 </p>
               )}
               <SpatialDiagram id={id} m={m} r={result} />
-              <button
-                className="secondary rotate-footprint"
-                onClick={() =>
-                  setPreview(
-                    result.orientation === "original" ? "rotated" : "original",
-                  )
-                }
+              <div
+                className={`result-diagram-actions ${supplierUrlForEquipment(id) ? "has-supplier" : ""}`}
               >
-                <RotateCw size={20} aria-hidden />
-                Rotate 90°
-              </button>
+                <button
+                  className="secondary rotate-footprint"
+                  onClick={() =>
+                    setPreview(
+                      result.orientation === "original"
+                        ? "rotated"
+                        : "original",
+                    )
+                  }
+                >
+                  <RotateCw size={20} aria-hidden />
+                  <span>Rotate 90°</span>
+                </button>
+                <SupplierAction id={id} name={item.name} />
+              </div>
             </>
           ) : (
             <button className={primaryActionClass} onClick={() => go("room")}>

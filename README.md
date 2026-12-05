@@ -129,3 +129,5 @@ The latest UI cleanup keeps sources internally while shortening product specific
 Individual reports now open from each My Plan card, or an explicit equipment selector. Downloads, copy, printing and saved AI summaries are scoped by equipment ID. Results include a temporary Rotate 90° diagram preview and a single contextual AI explanation card; rotation does not change saved checks or 3D/AR models.
 
 Navigation uses Home, Equipment and My Plan only. Visualisation, comparisons and space checks are contextual tasks; the check flow retains Equipment → Room → Results and saves only on explicit action. Task navigation retains its entry section during client navigation and defaults to Equipment for direct links.
+
+Result diagrams and saved equipment cards provide supplier access when the catalogue has a valid product URL. Supplier links open in a separate tab; products without a URL retain the single full-width rotation action.

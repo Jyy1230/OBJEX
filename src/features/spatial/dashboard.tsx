@@ -12,6 +12,7 @@ import {
   ArrowLeftRight,
   FileText,
 } from "lucide-react";
+import { SupplierAction } from "../planning/supplier-action";
 import { removeSavedEquipment } from "./report-scope";
 import { useSearchParams } from "next/navigation";
 import { usePlan } from "./use-plan";
@@ -161,6 +162,7 @@ export function Dashboard() {
                       role="group"
                       aria-label={`Manage ${item.name}`}
                     >
+                      <SupplierAction id={id} name={item.name} iconOnly />
                       <Link
                         href={savedPlanPath(spacePath(id))}
                         className="plan-icon-action"
