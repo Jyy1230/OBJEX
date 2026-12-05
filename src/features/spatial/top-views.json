@@ -1,0 +1,27 @@
+{
+  "wc-001": {
+    "src": "/images/top-view/wc-001.webp",
+    "width": 66.00000262260437,
+    "depth": 100
+  },
+  "wf-001": {
+    "src": "/images/top-view/wf-001.webp",
+    "width": 57.999998331069946,
+    "depth": 52.99999713897705
+  },
+  "cc-001": {
+    "src": "/images/top-view/cc-001.webp",
+    "width": 46.99999988079071,
+    "depth": 69.9999988079071
+  },
+  "bed-003": {
+    "src": "/images/top-view/bed-003.webp",
+    "width": 100.00000000000007,
+    "depth": 206.99999989867214
+  },
+  "bed-004": {
+    "src": "/images/top-view/bed-004.webp",
+    "width": 100.00000000000007,
+    "depth": 206.99999975562102
+  }
+}

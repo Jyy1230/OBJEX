@@ -11,7 +11,7 @@ import {
   Upload,
   Plus,
   ClipboardList,
-  DoorOpen,
+
 } from "lucide-react";
 import { EquipmentThumbnail } from "./equipment-thumbnail";
 import { assetForEquipment, contextPath } from "./assets";
@@ -174,10 +174,7 @@ export function EquipmentActions({ id }: { id: string }) {
           <ArrowLeftRight size={17} aria-hidden="true" />
           <span>Compare options</span>
         </Link>
-        <Link href={contextPath("/doorway", id)} className="secondary">
-          <DoorOpen size={17} aria-hidden="true" />
-          <span>Check doorway</span>
-        </Link>
+
       </div>
       {saved > 0 && !warning && (
         <p
@@ -233,7 +230,7 @@ export function EquipmentMeasurements({ id }: { id: string }) {
       <p className="text-caption text-muted">
         {confirmedSizes(m)
           ? "Width/depth user-confirmed; height is user-entered. Not independently verified."
-          : "Supplier research or entered dimensions, unconfirmed. Review source and confirm before checking fit. Model geometry is separate."}
+          : "Supplier research or entered dimensions, unconfirmed. Review the displayed dimensions before checking fit. Model geometry is separate."}
       </p>
     </section>
   );

@@ -128,8 +128,8 @@ export function PlanningSummary({
               )}
             </>
           )}
-          <button className="secondary" onClick={() => onEdit("access")}>
-            Review extra space around equipment
+          <button className="secondary" onClick={() => onEdit("room")}>
+            Edit measurements
             <ArrowRight size={16} aria-hidden />
           </button>
         </div>

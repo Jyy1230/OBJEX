@@ -2,18 +2,18 @@ import type { AIResults } from "./contracts";
 export const manualOrientations: AIResults["recommend-layout"]["options"] = [
   {
     orientation: "original",
-    title: "Original orientation (0°)",
+    title: "Original position",
     recommendation:
-      "Review this orientation using your entered dimensions and selected allowances.",
+      "Review this orientation using your entered dimensions .",
     benefits: [],
     tradeoffs: [],
     measure: [],
   },
   {
     orientation: "rotated",
-    title: "Rotated orientation (90°)",
+    title: "Turned sideways",
     recommendation:
-      "Compare the same dimensions and allowances rotated clockwise.",
+      "Compare the same dimensions turned sideways.",
     benefits: [],
     tradeoffs: [],
     measure: [],

@@ -1,135 +1,144 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  chooseTransport,
-  purposeLabels,
-  purposeText,
-  sideText,
-  modeText,
-  orientationText,
-  arrangementText,
-} from "../src/features/spatial/control-copy";
-import { blankAllowances, purposes } from "../src/features/spatial/types";
-import { assessPlanning, checkDoorway } from "../src/features/spatial/engine";
-import { stepError, restoreSpaceDraft } from "../src/features/spatial/workflow";
-import { emptyPlan } from "../src/features/spatial/store";
+  footprint,
+  recordFootprint,
+  checkedFootprint,
+  fitStatus,
+  spaceSentence,
+} from "../src/features/spatial/footprint";
+import { emptyPlan, migratePlan } from "../src/features/spatial/store";
+import { planningFacts } from "../src/features/spatial/planning-facts";
+import { summaryText } from "../src/features/spatial/report-data";
 import { readiness } from "../src/features/spatial/readiness";
-test("friendly labels retain all stored purpose, side, mode and orientation values", () => {
-  assert.deepEqual(Object.keys(purposeLabels), [...purposes]);
-  assert.equal(purposeText("Caregiver access"), "Space for a caregiver");
-  assert.equal(purposeText("My legacy purpose"), "My legacy purpose");
-  assert.equal(sideText("rear"), "Back");
-  assert.equal(modeText("advanced"), "Equipment + extra space");
-  assert.equal(orientationText("rotated"), "Position B");
-  assert.equal(arrangementText("disassembled"), "Taken apart");
-  const fresh = restoreSpaceDraft("bed-003", {});
-  assert.equal(fresh.mode, "basic");
-  assert.equal(fresh.orientation, "auto");
-  assert.equal(fresh.allowances, undefined);
-  assert.equal(fresh.confirmed, false);
+import { publicPlan, actions } from "../src/features/ai/contracts";
+import { buildContext } from "../src/lib/ai/context";
+import renders from "../src/features/spatial/top-views.json";
+const m = {
+  width: 90,
+  depth: 200,
+  roomWidth: 220,
+  roomDepth: 100,
+  confirmed: false,
+  source: "Supplier research",
+};
+test("numeric inputs enable footprint calculation without inventing physical verification; both positions evaluated", () => {
+  const r = footprint(m)!;
+  assert.equal(r.orientation, "rotated");
+  assert.equal(r.width, 200);
+  assert.equal(r.depth, 90);
+  assert.equal(r.unusedWidth, 20);
+  assert.equal(r.unusedDepth, 10);
+  assert.equal(r.footprintFits, true);
+  const saved = recordFootprint(m);
+  assert.equal(saved.confirmed, false);
+  assert.equal(saved.source, m.source);
+  assert.equal(fitStatus(saved), "Fits");
+  assert.equal(fitStatus({ ...saved, width: 91 }), "Not checked yet");
+  assert.equal(footprint({ ...m, width: NaN }), null);
+  assert.equal(footprint({ ...m, depth: 10001 }), null);
+  assert.equal(footprint({ ...m, roomWidth: 0 }), null);
+  assert.equal(footprint({ ...m, height: undefined })?.footprintFits, true);
+  const both = footprint({ ...m, roomWidth: 300, roomDepth: 300 })!;
+  assert.equal(both.orientation, "original");
 });
-test("extra-space validation, independent values and clockwise rotation retain numerical results", () => {
-  const allowances = blankAllowances();
-  allowances.left = { value: 10, purpose: "Caregiver access" };
-  allowances.right = { value: 20, purpose: "Patient transfer area" };
-  allowances.front = { value: 30, purpose: "Walking space" };
-  allowances.rear = { value: 40, purpose: "Equipment access" };
-  const m = {
-    width: 90,
-    depth: 200,
-    confirmed: true,
-    roomWidth: 300,
-    roomDepth: 350,
-    mode: "advanced" as const,
-    orientation: "original" as const,
-    allowances,
-    allowancesConfirmed: true,
-  };
-  const before = JSON.stringify(m),
-    a = assessPlanning(m),
-    b = assessPlanning({ ...m, orientation: "rotated" });
-  assert.equal(a.requiredWidth, 120);
-  assert.equal(a.requiredDepth, 270);
-  assert.equal(b.requiredWidth, 270);
-  assert.equal(b.requiredDepth, 120);
-  assert.equal(b.values.left, 30);
-  assert.equal(b.values.right, 40);
-  assert.equal(b.values.front, 20);
-  assert.equal(b.values.rear, 10);
-  assert.equal(JSON.stringify(m), before);
+test("non-fit shortfalls are from one evaluated position; exact fit has zero remaining space", () => {
+  const r = footprint({ ...m, roomWidth: 60, roomDepth: 90 })!;
+  assert.equal(r.orientation, "original");
+  assert.equal(r.unusedWidth, -30);
+  assert.equal(r.unusedDepth, -110);
   assert.match(
-    stepError("access", { ...m, allowancesConfirmed: false })!,
-    /confirm/i,
+    spaceSentence(r),
+    /30 cm more width needed.*110 cm more length needed/,
   );
-  assert.match(
-    stepError("access", {
-      ...m,
-      allowances: {
-        ...allowances,
-        left: { value: -1, purpose: "Caregiver access" },
-      },
-    })!,
-    /0 to 10,000/,
-  );
-  assert.match(
-    stepError("access", {
-      ...m,
-      allowances: {
-        ...allowances,
-        left: { value: 10001, purpose: "Caregiver access" },
-      },
-    })!,
-    /0 to 10,000/,
-  );
-  assert.equal(
-    stepError("access", {
-      ...m,
-      allowances: {
-        ...allowances,
-        left: { value: 0, purpose: "Caregiver access" },
-      },
-    }),
-    undefined,
-  );
+  assert.doesNotMatch(spaceSentence(r), /-30|remaining/);
+  const exact = footprint({ ...m, roomWidth: 90, roomDepth: 200 })!;
+  assert.equal(exact.unusedWidth, 0);
+  assert.equal(exact.unusedDepth, 0);
+  assert.match(spaceSentence(exact), /0 cm remaining/);
 });
-test("transport choices clear stale widths/confirmation without inferring folded widths or mutating records", () => {
-  const old = {
-    doorwayWidth: 80,
-    transportWidth: 90,
-    extra: 5,
-    configuration: "assembled" as const,
-    confirmed: true,
-  };
-  for (const value of [
-    "assembled",
-    "folded",
-    "disassembled",
-    "custom",
-    undefined,
-  ] as const) {
-    const next = chooseTransport(old, value);
-    assert.equal(next.configuration, value);
-    assert.equal(next.transportWidth, undefined);
-    assert.equal(next.confirmed, false);
-    assert.equal(next.doorwayWidth, 80);
-    assert.equal(next.extra, 5);
-    assert.equal(checkDoorway(next).state, "Measurements required");
-  }
-  assert.equal(old.transportWidth, 90);
-  assert.equal(old.confirmed, true);
-  assert.equal(checkDoorway(old).remaining, -15);
-  assert.equal(
-    checkDoorway({ ...old, doorwayWidth: 95 }).state,
-    "No spare width",
-  );
-});
-test("unfinished doorway records remain pending rather than complete or not-applicable", () => {
+test("historical advanced/doorway records survive; no obsolete tasks or misleading current results", () => {
   const plan = emptyPlan();
   plan.selected = ["bed-003"];
-  plan.doorways["bed-003"] = chooseTransport({ doorwayWidth: 80 }, undefined);
-  assert.equal(plan.optional["bed-003"]?.doorway, undefined);
+  plan.measurements["bed-003"] = {
+    ...m,
+    mode: "advanced",
+    allowances: {
+      left: { value: 50, purpose: "Caregiver access" },
+      right: { value: 50, purpose: "Walking space" },
+      front: { value: 20, purpose: "Custom allowance" },
+      rear: { value: 20, purpose: "Custom allowance" },
+    },
+    allowancesConfirmed: true,
+  };
+  plan.doorways["bed-003"] = {
+    doorwayWidth: 60,
+    transportWidth: 90,
+    configuration: "assembled",
+    confirmed: true,
+  };
+  plan.optional["bed-003"] = { doorway: "na" };
+  const original = JSON.stringify(plan);
+  assert.equal(checkedFootprint(plan.measurements["bed-003"]), null);
+  assert.equal(readiness(plan, "bed-003").status, "Not checked yet");
   assert.equal(
-    readiness(plan, "bed-003").steps.find((x) => x.id === "doorway")?.state,
-    "pending",
+    readiness(plan, "bed-003").steps.some((s) =>
+      ["doorway", "allowances"].includes(s.id),
+    ),
+    false,
   );
+  assert.equal(
+    planningFacts(plan).issues.some((i) => /doorway|allowance/i.test(i.text)),
+    false,
+  );
+  assert.doesNotMatch(
+    summaryText(plan),
+    /Doorway inputs|Selected allowances|steps handled/,
+  );
+  const next = recordFootprint(plan.measurements["bed-003"]);
+  assert.deepEqual(next.allowances, plan.measurements["bed-003"].allowances);
+  assert.equal(next.mode, "advanced");
+  assert.equal(checkedFootprint(next)?.advanced, false);
+  assert.equal(JSON.stringify(plan), original);
+  assert.deepEqual(migratePlan(plan).doorways, plan.doorways);
+});
+test("comparison uses same room, independently evaluates both positions and never requires a model", () => {
+  const plan = emptyPlan();
+  plan.measurements["bed-003"] = { width: 90, depth: 200 };
+  plan.measurements["bed-004"] = { width: 75, depth: 195 };
+  const before = JSON.stringify(plan);
+  const facts = planningFacts(plan, {
+    comparisonIds: ["bed-003", "bed-004"],
+    m: { roomWidth: 80, roomDepth: 200 },
+  });
+  assert.equal(facts.entries[0].space?.footprintFits, false);
+  assert.equal(facts.entries[1].space?.footprintFits, true);
+  assert.equal(facts.comparison?.preferred, "bed-004");
+  assert.equal(JSON.stringify(plan), before);
+});
+test("AI facts and report preserve new check scope and sources through the public schema; six workflows remain", () => {
+  const plan = emptyPlan();
+  plan.selected = ["bed-003"];
+  plan.measurements["bed-003"] = recordFootprint(m);
+  const parsed = publicPlan(plan);
+  assert.ok(parsed);
+  assert.equal(parsed.measurements["bed-003"].confirmed, false);
+  assert.equal(
+    parsed.measurements["bed-003"].footprintCheck,
+    plan.measurements["bed-003"].footprintCheck,
+  );
+  const facts = buildContext("summarise-report", {
+    plan: parsed,
+    consent: true,
+    session: "focused-test-session",
+  }).facts!;
+  assert.equal(facts.entries[0].space?.footprintFits, true);
+  assert.equal(facts.missing.length, 0);
+  assert.match(summaryText(plan), /20 cm remaining in width/);
+  assert.equal(actions.length, 6);
+  assert.equal(Object.keys(renders).length, 5);
+  for (const render of Object.values(renders)) {
+    assert.ok(render.src.endsWith(".webp"));
+    assert.ok(render.width > 0 && render.depth > 0);
+  }
 });

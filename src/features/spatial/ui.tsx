@@ -131,7 +131,7 @@ export function PlanningLinks({
     <div className="planning-links mt-4 text-small text-accent">
       {[
         ["/space-fit", "Check your space"],
-        ["/doorway", "Check doorway"],
+
         ["/import", "Import matching model"],
         ["/compare", "Compare options"],
       ]
@@ -168,13 +168,13 @@ export function PhysicalFields({
         <Field
           label="Equipment width (cm)"
           value={m.width}
-          onChange={(v) => set({ ...m, width: number(v), confirmed: false })}
+          onChange={(v) => set({ ...m, width: number(v), confirmed: false, measurementOrigin: "user" })}
           required
         />
         <Field
-          label="Equipment depth (cm)"
+          label="Equipment length (cm)"
           value={m.depth}
-          onChange={(v) => set({ ...m, depth: number(v), confirmed: false })}
+          onChange={(v) => set({ ...m, depth: number(v), confirmed: false, measurementOrigin: "user" })}
           required
         />
       </div>
@@ -210,19 +210,7 @@ export function PhysicalFields({
           />
         </>
       )}
-      <label className="flex min-h-12 items-start gap-3 text-small">
-        <input
-          type="checkbox"
-          checked={m.confirmed === true}
-          onChange={(e) => set({ ...m, confirmed: e.target.checked })}
-        />
-        I confirmed the physical equipment width and depth with a supplier or by
-        measuring the equipment.
-      </label>
-      <p className="text-caption text-muted">
-        User confirmation is not independent verification. Model geometry and AR
-        do not establish physical size.
-      </p>
+      <p className="text-caption text-muted">Based on the measurements shown. Model geometry and AR do not establish physical size.</p>
     </>
   );
 }

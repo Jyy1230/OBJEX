@@ -69,6 +69,7 @@ export function confirmedObservations(plan: Plan, state: AIState) {
 }
 export function reportFingerprint(plan: Plan, state: AIState) {
   return stable({
+    scope: "footprint-mvp-v1",
     policy: "recorded-facts-v2",
     plan: publicPlan(plan, plan.selected),
     observations: confirmedObservations(plan, state),

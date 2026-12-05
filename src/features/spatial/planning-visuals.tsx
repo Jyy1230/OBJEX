@@ -39,7 +39,7 @@ export function EquipmentSizeGuide({
             transform="rotate(-48 313 154)"
             textAnchor="middle"
           >
-            Depth
+            Length
           </text>
         </g>
       </svg>
@@ -53,7 +53,7 @@ export function RoomSizeGuide() {
       <svg
         viewBox="0 0 360 235"
         role="img"
-        aria-label="Schematic room: measure the clear floor width and depth"
+        aria-label="Schematic room: measure the clear floor width and length"
       >
         <path d="M32 87 185 28 329 91 181 158Z" fill="#EFDFCA" />
         <path d="M32 87V153l149 68v-63Z" fill="#D9C0A2" />
@@ -82,7 +82,7 @@ export function RoomSizeGuide() {
           fill="#203B3D"
           transform="rotate(-25 251 188)"
         >
-          Depth
+          Length
         </text>
       </svg>
       <figcaption>

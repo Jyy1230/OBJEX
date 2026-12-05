@@ -120,6 +120,6 @@ The targeted [mobile action refinement](docs/MOBILE_ACTION_REFINEMENT.md) standa
 
 [Additional catalogue integration](docs/ADDITIONAL_CATALOGUE.md) adds two Remeds beds, an iElder hoist and LEW-01/02 wheelchairs. Two beds have preserved originals, aligned GLBs, matching USDZs and model-render thumbnails. The hoist model awaits resend; its entry and the wheelchairs remain usable for confirmed measurement-based planning without unrelated sample fallbacks.
 
-### Plain-language space and doorway controls
+### Final footprint MVP
 
-Space Check uses illustrated Equipment only / Equipment + extra space and Position A / Position B / Try both directions choices. Four equipment-relative side cards retain independent measurements and purpose values. The doorway transport cards include an explicit “I’m not sure yet” action that saves an unfinished check; it never implies completion or not applicable. Stored enums, numeric engines, explicit saves and fresh-session rules remain unchanged. See [control validation](docs/SIMPLE_PLANNING_CONTROLS.md).
+The active journey is Equipment → Room → Results, with automatic two-position footprint checks, compact shared-room equipment comparison and a simple My Plan/report overview. Doorway and extra-space tasks are retired from the active UI; historical records remain intact. All six opt-in AI features and existing GLB/AR workflows remain available. Five lightweight orthographic model renders support the measured 2D diagrams. See [implementation and focused checks](docs/FOOTPRINT_MVP.md).

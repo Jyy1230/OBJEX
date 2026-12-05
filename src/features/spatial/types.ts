@@ -12,6 +12,8 @@ export const purposes = [
 export type Allowance = { value?: number; purpose: string };
 export type Allowances = Record<Side, Allowance>;
 export type SpatialMeasurements = PlanningMeasurements & {
+  footprintCheck?: string;
+  measurementOrigin?: "user" | "supplier";
   reviewedSpecifications?: ReviewedSpecifications;
   specificationReviewedAt?: string;
   comparisonDoorwayWidth?: number;

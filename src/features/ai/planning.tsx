@@ -1,9 +1,8 @@
 "use client";
 import { MeasurementBars } from "../spatial/planning-visuals";
-import { spacePath, type PlanningView } from "../spatial/workflow";
-import { safePlanning } from "../spatial/engine";
-import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { type PlanningView } from "../spatial/workflow";
+import { orientationPreview as safePlanning } from "../spatial/footprint";
+import { Sparkles } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { planningFacts } from "../spatial/planning-facts";
 import { FactCards } from "./fact-cards";
@@ -14,7 +13,6 @@ import { useAI, useAIState } from "./use-ai";
 import { publicPlan, stable } from "./contracts";
 import type { Plan, SpatialMeasurements } from "../spatial/types";
 
-import { resolveEquipment } from "../spatial/store";
 import { OrientationCards } from "./orientation-cards";
 import { manualOrientations } from "./orientation-options";
 import Link from "next/link";
@@ -93,8 +91,7 @@ export function PlanningAI({
       return (
         <section className="guided-layouts" aria-label="Compare layouts">
           <p className="workflow-description">
-            Compare the same equipment and selected allowances in each supported
-            orientation.
+            Compare the same equipment footprint in each supported orientation.
           </p>
           <p className="room-criteria">
             Room {measurements.roomWidth ?? "—"} ×{" "}
@@ -121,20 +118,18 @@ export function PlanningAI({
               current && layout.data ? layout.data.options : manualOrientations
             }
             m={measurements}
-            category={resolveEquipment(plan, id)?.category ?? id}
+            category={id}
             doorway={entry?.doorway}
             onApply={onApply}
           />
           {neither && (
             <p className="safety-note">
-              Neither orientation fits your selected space criteria and
-              allowances.
+              Neither position fits your room measurements.
             </p>
           )}
           {!readyComparisons && (
             <p className="safety-note">
-              Confirm all measurements and review selected allowances before
-              comparing fit.
+              Enter equipment and room measurements before comparing fit.
             </p>
           )}
           {current && layout.data && (
@@ -211,28 +206,6 @@ export function PlanningAI({
                       <p>{text}</p>
                     </div>
                   ))}
-                </div>
-                <div className="ai-context-actions">
-                  {entry?.space?.allowancesRequested && (
-                    <Link
-                      className="summary-action-link"
-                      href={spacePath(id, "access")}
-                    >
-                      <EquipmentThumbnail id={id} className="h-16 w-16" />
-                      <span>Review access space</span>
-                      <ArrowRight size={18} aria-hidden />
-                    </Link>
-                  )}
-                  {entry?.doorway.state !== "Not applicable by user" && (
-                    <Link
-                      href={contextPath("/doorway", id)}
-                      className="summary-action-link"
-                    >
-                      <span className="context-door-icon">↔</span>
-                      <span>Check doorway</span>
-                      <ArrowRight size={18} aria-hidden />
-                    </Link>
-                  )}
                 </div>
                 <details className="workflow-details">
                   <summary>More AI considerations</summary>
@@ -345,20 +318,18 @@ export function PlanningAI({
       >
         Get AI insights
       </Button>
-      {onApply && (
-        <Button
-          className="secondary"
-          type="button"
-          disabled={!consent || advice.busy || layout.busy}
-          onClick={() => {
-            advice.clear();
-            setSource(signature);
-            void layout.run(input);
-          }}
-        >
-          Suggest layout alternatives
-        </Button>
-      )}
+      <Button
+        className="secondary"
+        type="button"
+        disabled={!consent || advice.busy || layout.busy}
+        onClick={() => {
+          advice.clear();
+          setSource(signature);
+          void layout.run(input);
+        }}
+      >
+        Suggest layout alternatives
+      </Button>
       <AIState
         busy={advice.busy || layout.busy}
         error={advice.error || layout.error}
@@ -374,9 +345,8 @@ export function PlanningAI({
           </h3>
           <p className="text-small">
             Use the calculated results and review your measurements. Recheck any
-            shortfall, confirm the actual transport configuration with your
-            supplier, and review your preparation checklist. No AI suggestion
-            was applied.
+            shortfall and compare alternative equipment. No AI suggestion was
+            applied.
           </p>
         </section>
       )}
@@ -417,28 +387,26 @@ export function PlanningAI({
           </details>
         </div>
       )}
-      {onApply && (
-        <details className="mt-4" open={Boolean(layout.error)}>
-          <summary className="min-h-11 cursor-pointer text-small font-semibold">
-            Manual orientation comparison — calculated, not AI
-          </summary>
-          <OrientationCards
-            manual
-            options={manualOrientations}
-            m={m ?? plan.measurements[id] ?? {}}
-            doorway={facts.entries[0]?.doorway}
-            category={resolveEquipment(plan, id)?.category ?? id}
-            onApply={onApply}
-          />
-        </details>
-      )}
+      <details className="mt-4" open={Boolean(layout.error)}>
+        <summary className="min-h-11 cursor-pointer text-small font-semibold">
+          Manual orientation comparison — calculated, not AI
+        </summary>
+        <OrientationCards
+          manual
+          options={manualOrientations}
+          m={m ?? plan.measurements[id] ?? {}}
+          doorway={facts.entries[0]?.doorway}
+          category={id}
+          onApply={onApply}
+        />
+      </details>
       <nav
         aria-label="Planning next actions"
         className="flex flex-wrap gap-3 text-small text-accent"
       >
         {[
-          ["/space-fit", "Review measurements / orientation"],
-          ["/doorway", "Check doorway"],
+          ["/space-fit", "Edit measurements"],
+
           ["/compare", "Compare equipment"],
           ["/my-plan", "Open My Plan"],
         ]
@@ -459,7 +427,7 @@ export function PlanningAI({
             options={layout.data.options}
             m={m ?? plan.measurements[id] ?? {}}
             doorway={facts.entries[0]?.doorway}
-            category={resolveEquipment(plan, id)?.category ?? id}
+            category={id}
             onApply={onApply}
           />
           <Lines title="Limitations" items={layout.data.limitations} />

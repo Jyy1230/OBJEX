@@ -792,3 +792,70 @@ h1,h2,h3 { overflow-wrap: anywhere; }
 .extra-space-side .field { margin-top:0; }
 .field:disabled { background:#E8EBE7; color:var(--muted); cursor:not-allowed; }
 @media(min-width:768px){ .mode-choices {grid-template-columns:repeat(2,minmax(0,1fr))}.extra-space-cards{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* Final footprint MVP: readable mobile results and shared-room comparison. */
+.simple-space-check, .simple-plan, .simple-comparison { max-width:760px; margin-inline:auto; }
+.simple-space-check .workflow-back { display:flex; align-items:center; gap:16px; margin-bottom:16px; }
+.simple-space-check .workflow-back .icon-button { min-width:48px; min-height:48px; }
+.simple-space-check h1 { margin-block:20px 16px; }
+.simple-space-check .workflow-step { gap:20px; }
+.simple-space-check .workflow-step > .action-button { width:100%; margin-top:8px; }
+.simple-space-check .workflow-equipment { margin-block:16px; }
+.simple-space-check .workflow-equipment > div { min-width:0; flex:1; }
+.fit-verdict { display:flex; align-items:flex-start; gap:12px; border-radius:18px; padding:20px; margin-block:16px; }
+.fit-verdict > svg { flex-shrink:0; margin-top:3px; }
+.fit-verdict h2 { font-size:28px; line-height:1.2; font-weight:700; margin-bottom:8px; }
+.fit-verdict p { font-size:15px; line-height:1.5; }
+.fit-yes { background:#E1EEDC; color:#244F33; }
+.fit-no { background:#F7E0D6; color:#963F24; }
+.fit-missing { background:#EFE9DD; color:#4E4A3C; }
+.remaining-space { font-size:16px; font-weight:600; margin-block:12px 20px; }
+.fit-badge { display:inline-block; font-size:14px; line-height:1.4; font-weight:600; padding:6px 10px; border-radius:10px; }
+.result-actions { display:grid; gap:12px; margin-block:24px; }
+.result-actions > .action-button, .result-actions > .secondary { width:100%; min-height:48px; }
+.result-ar-card { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:20px; margin-block:24px; }
+.result-ar-card h2, .simple-plan h2, .simple-comparison h2 { font-weight:600; font-size:20px; }
+.result-equipment-image { height:190px; width:100%; object-fit:contain; margin-block:16px; }
+.result-ar-card > a { width:100%; }
+.simple-spatial-diagram { padding:16px; border-radius:18px; border:1px solid var(--border); background:white; margin-block:20px; min-width:0; }
+.simple-spatial-diagram > svg { display:block; width:100%; height:auto; max-height:340px; }
+.diagram-dimensions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; font-size:15px; line-height:1.5; }
+.diagram-dimensions strong { font-size:18px; }
+.diagram-dimensions > span:last-child { text-align:right; }
+.diagram-legend { display:flex; flex-wrap:wrap; gap:4px 12px; margin-block:12px; font-size:14px; }
+.plan-counts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:20px; border-radius:18px; background:var(--seafoam); margin-block:24px; }
+.plan-counts strong { display:block; font-size:26px; }
+.plan-counts > div { font-size:14px; }
+.simple-plan-items { display:grid; gap:16px; margin-block:24px; }
+.simple-plan-item { border:1px solid var(--border); border-radius:18px; padding:16px; background:var(--surface); }
+.simple-plan-item-heading { display:flex; align-items:center; gap:16px; margin-bottom:12px; }
+.simple-plan-item-heading > div { min-width:0; }
+.simple-plan-item-heading h2 { font-weight:600; font-size:18px; margin-bottom:8px; }
+.simple-plan-item > .secondary { width:100%; margin-top:16px; }
+.plan-next-step { margin-block:16px; }
+.report-item { break-inside:avoid; margin-block:20px; }
+.comparison-selectors { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-block:24px; }
+.comparison-selectors > section { min-width:0; padding:12px; border:1px solid var(--border); border-radius:16px; background:var(--surface); }
+.comparison-selectors .field { min-width:0; width:100%; font-size:16px; }
+.comparison-room { margin-block:20px; }
+.equipment-comparison-table { table-layout:fixed; width:100%; margin-block:24px; border-collapse:collapse; font-size:14px; overflow-wrap:anywhere; }
+.equipment-comparison-table th, .equipment-comparison-table td { padding:12px 8px; border-bottom:1px solid var(--border); vertical-align:top; text-align:left; }
+.equipment-comparison-table th:first-child { width:27%; }
+.equipment-comparison-table th { font-weight:600; }
+.equipment-comparison-table thead { background:var(--seafoam); }
+.equipment-comparison-table caption { text-align:left; font-size:14px; padding-block:12px; }
+.comparison-summary, .comparison-diagram { margin-block:20px; }
+.simple-comparison summary, .simple-plan summary, .simple-space-check summary { min-height:48px; cursor:pointer; padding-block:12px; font-weight:600; }
+@media(max-width:374px) { .equipment-comparison-table th, .equipment-comparison-table td { padding:10px 5px; }.equipment-comparison-table .fit-badge { padding:6px; font-size:13px; } }
+@media print { .simple-spatial-diagram { break-inside:avoid; }.preparation-report details > * { display:block; } }
+.room-ai-secondary { display:flex; align-items:flex-start; gap:12px; padding:16px; border-radius:18px; background:var(--seafoam); margin-block:24px; }
+.room-ai-secondary > svg { flex-shrink:0; margin-top:12px; color:var(--accent); }
+.room-ai-secondary > details { margin:0; flex:1; min-width:0; }
+.simple-space-check .progress-stepper ol { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.progress-stepper button:disabled { cursor:default; }
+.simple-space-check .workflow-back { width:100%; justify-content:flex-start; background:none; border-radius:0; }
+.simple-space-check .workflow-back .icon-button { display:flex; align-items:center; justify-content:center; border-radius:12px; background:var(--soft-sand); }
+.result-equipment-image img { object-fit:contain; }
+.comparison-selectors { align-items:start; }
+.comparison-product-name { font-size:14px; font-weight:600; line-height:1.5; margin-block:8px; overflow-wrap:anywhere; }
+.simple-comparison > a { display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; margin-top:16px; }

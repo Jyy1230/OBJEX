@@ -1,137 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  stepError,
-  restoreSpaceDraft,
-  spacePath,
+  spaceSteps,
   parseSpaceStep,
-  parsePlanningView,
+  spaceProgressStates,
+  resumeSpaceStep,
+  restoreSpaceDraft,
+  stepError,
 } from "../src/features/spatial/workflow";
 import {
-  blankAllowances,
-  type SpatialMeasurements,
-} from "../src/features/spatial/types";
-import { assessPlanning, checkDoorway } from "../src/features/spatial/engine";
-const valid = (): SpatialMeasurements => ({
+  writeSession,
+  startFreshSession,
+} from "../src/features/spatial/session";
+const m = {
   width: 90,
   depth: 200,
-  confirmed: true,
-  roomWidth: 180,
-  roomDepth: 240,
-  mode: "basic",
-  orientation: "original",
-});
-test("steps validate their own required fields without requiring later data or inventing source information", () => {
-  assert.equal(
-    stepError("equipment", { width: 90, depth: 200, confirmed: true }),
-    undefined,
-  );
-  assert.match(stepError("equipment", { width: 90, depth: 200 })!, /Confirm/);
-  assert.match(
-    stepError("equipment", { width: -1, depth: 200, confirmed: true })!,
-    /width/,
-  );
-  assert.match(
-    stepError("equipment", {
-      width: 90,
-      depth: 200,
-      height: Infinity,
-      confirmed: true,
-    })!,
-    /height/,
-  );
-  assert.match(stepError("room", { roomWidth: 0, roomDepth: 240 })!, /room/);
-  assert.equal(
-    stepError("room", { roomWidth: 180, roomDepth: 240 }),
-    undefined,
-  );
-});
-test("advanced step requires all four nonnegative allowances and explicit review; basic retains old allowances", () => {
-  const m = {
-    ...valid(),
-    mode: "advanced" as const,
-    allowances: blankAllowances(),
-  };
-  assert.match(stepError("access", m)!, /all four/);
-  for (const side of ["left", "right", "front", "rear"] as const)
-    m.allowances[side].value = 0;
-  assert.match(stepError("access", m)!, /Review/);
-  assert.equal(
-    stepError("access", { ...m, allowancesConfirmed: true }),
-    undefined,
-  );
-  m.allowances.left.value = -1;
-  assert.match(
-    stepError("access", { ...m, allowancesConfirmed: true })!,
-    /all four/,
-  );
-  const before = structuredClone(m);
-  assert.equal(stepError("access", { ...m, mode: "basic" }), undefined);
-  assert.deepEqual(m, before);
-});
-test("guided results retain independent footprint, allowance and doorway calculations for both orientations", () => {
-  const m = {
-    ...valid(),
-    mode: "advanced" as const,
-    allowancesConfirmed: true,
-    allowances: blankAllowances(),
-  };
-  m.allowances.left.value = 50;
-  m.allowances.right.value = 50;
-  m.allowances.front.value = 20;
-  m.allowances.rear.value = 20;
-  const r = assessPlanning(m),
-    rotated = assessPlanning({ ...m, orientation: "rotated" });
-  assert.equal(r.footprintFits, true);
-  assert.equal(r.allowanceFits, false);
-  assert.equal(r.requiredWidth, 190);
-  assert.equal(r.unusedWidth, -10);
-  assert.equal(rotated.requiredWidth, 240);
-  assert.equal(rotated.unusedWidth, -60);
-  assert.equal(
-    checkDoorway({
-      doorwayWidth: 80,
-      transportWidth: 90,
-      configuration: "assembled",
-      confirmed: true,
-    }).remaining,
-    -10,
-  );
-});
-test("obsolete persistent drafts are ignored; saved facts require explicit resume", () => {
-  const saved = valid(),
-    before = structuredClone(saved);
-  Object.defineProperty(globalThis, "localStorage", {
-    configurable: true,
-    value: { getItem: () => '{"width":999,"confirmed":true}' },
-  });
-  assert.equal(restoreSpaceDraft("care-bed", saved).width, undefined);
-  assert.equal(restoreSpaceDraft("care-bed", saved).confirmed, undefined);
-  assert.equal(restoreSpaceDraft("care-bed", saved, true).width, 90);
-  assert.equal(restoreSpaceDraft("care-bed", saved, true).confirmed, true);
-  assert.deepEqual(saved, before);
-});
-test("step and view URLs retain equipment context and reject unrecognised query states", () => {
-  const u = new URL(
-    spacePath("wheelchair", "results", "summary"),
-    "https://example.test",
-  );
-  assert.equal(u.pathname, "/space-fit");
-  assert.equal(u.searchParams.get("equipment"), "wheelchair");
-  assert.equal(u.searchParams.get("step"), "results");
-  assert.equal(u.searchParams.get("view"), "summary");
-  assert.equal(parseSpaceStep("unknown"), "equipment");
-  assert.equal(parsePlanningView("unknown"), "result");
-});
-
-test("progress is a valid sequential prefix, never future saved-data completion", async () => {
-  const { spaceProgressStates, resumeSpaceStep } =
-    await import("../src/features/spatial/workflow");
-  const m = valid(),
-    before = JSON.stringify(m);
+  roomWidth: 220,
+  roomDepth: 100,
+  confirmed: false,
+};
+test("three-step progress follows only the valid prefix, with old access links mapped to Room", () => {
+  assert.deepEqual(spaceSteps, ["equipment", "room", "results"]);
+  assert.equal(parseSpaceStep("access"), "room");
   assert.deepEqual(spaceProgressStates("equipment", m), [
     "current",
-    "upcoming",
     "upcoming",
     "upcoming",
   ]);
@@ -139,41 +31,31 @@ test("progress is a valid sequential prefix, never future saved-data completion"
     "complete",
     "current",
     "upcoming",
-    "upcoming",
-  ]);
-  assert.deepEqual(spaceProgressStates("access", m), [
-    "complete",
-    "complete",
-    "current",
-    "upcoming",
   ]);
   assert.deepEqual(spaceProgressStates("results", m), [
     "complete",
     "complete",
-    "complete",
     "current",
   ]);
-  assert.deepEqual(
-    spaceProgressStates("results", { ...m, roomWidth: undefined }),
-    ["complete", "upcoming", "upcoming", "current"],
-  );
-  assert.equal(resumeSpaceStep(m, "access"), "access");
+  assert.equal(resumeSpaceStep(m, "access"), "room");
   assert.equal(
-    resumeSpaceStep({ ...m, confirmed: false }, "results"),
+    resumeSpaceStep({ ...m, width: undefined }, "results"),
     "equipment",
   );
   assert.equal(
-    resumeSpaceStep({ ...m, roomDepth: undefined }, "results"),
+    resumeSpaceStep({ ...m, roomWidth: undefined }, "results"),
     "room",
   );
-  assert.equal(
-    resumeSpaceStep(
-      { ...m, mode: "advanced", allowances: blankAllowances() },
-      "results",
-    ),
-    "access",
-  );
-  assert.equal(resumeSpaceStep({}, undefined), "equipment");
-  assert.equal(resumeSpaceStep(m, undefined), "results");
-  assert.equal(JSON.stringify(m), before);
+  assert.equal(stepError("equipment", m), undefined);
+  assert.match(stepError("room", { ...m, roomWidth: 10001 })!, /10,000/);
+});
+test("fresh drafts ignore saved measurements, navigation retains RAM values, explicit edit restores and reload resets", () => {
+  startFreshSession();
+  const saved = { ...m, mode: "advanced" as const };
+  assert.notEqual(restoreSpaceDraft("bed-003", saved).width, 90);
+  assert.equal(restoreSpaceDraft("bed-003", saved, true).width, 90);
+  writeSession("ruang:fit-draft:v1:bed-003", m);
+  assert.equal(restoreSpaceDraft("bed-003", saved).width, 90);
+  startFreshSession();
+  assert.notEqual(restoreSpaceDraft("bed-003", saved).width, 90);
 });

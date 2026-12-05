@@ -17,6 +17,7 @@ export function ProgressStepper({
           <li key={step.id} data-state={step.state}>
             <button
               type="button"
+              disabled={step.state === "upcoming"}
               aria-current={step.state === "current" ? "step" : undefined}
               onClick={() => onChange(step.id)}
             >

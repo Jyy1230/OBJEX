@@ -120,7 +120,6 @@ function SpecReview({
     [height, setHeight] = useState(
       data.height.kind === "overall" ? String(data.height.cm ?? "") : "",
     ),
-    [confirmed, setConfirmed] = useState(false),
     [notice, setNotice] = useState("");
   const num = (s: string) => (s.trim() ? Number(s) : undefined);
   const valid = [width, depth].every(
@@ -203,7 +202,6 @@ function SpecReview({
               value={value as string}
               onChange={(e) => {
                 (set as (s: string) => void)(e.target.value);
-                setConfirmed(false);
               }}
             />
           </label>
@@ -217,18 +215,13 @@ function SpecReview({
         {data.rental || "Not found"}
       </p>
       <Lines title="Review notes" items={data.warnings} />
-      <label className="flex min-h-11 items-start gap-3 text-small">
-        <input
-          type="checkbox"
-          checked={confirmed}
-          onChange={(e) => setConfirmed(e.target.checked)}
-        />
-        I reviewed this extraction against the supplied source. Applying it does
-        not confirm physical equipment measurements or supplier verification.
-      </label>
+      <p className="text-small text-muted">
+        Review the values against your source before applying. Applying them
+        does not verify physical size.
+      </p>
       <Button
         type="button"
-        disabled={!confirmed || !valid}
+        disabled={!valid}
         onClick={() => {
           const applied = onApply({
             name,
@@ -241,8 +234,7 @@ function SpecReview({
               confirmed: false,
               reviewedSpecifications: data,
               specificationReviewedAt: new Date().toISOString(),
-              source:
-                "User-reviewed AI extraction; physical confirmation recorded separately; not independently verified",
+              source: "User-reviewed AI extraction; not independently verified",
               sourceDate: new Date().toISOString().slice(0, 10),
             },
             notes: [

@@ -98,3 +98,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Final footprint MVP (supersedes earlier planning UI rules)
+- Active Space Check has Equipment/Room/Results only; no physical-confirmation checkbox, allowance form, transport task or manual orientation control. Retain legacy numerical utilities/records without showing obsolete requirements.
+- Use footprint.ts for numeric eligibility and automatic two-position evaluation; never persist a fabricated `confirmed: true`. New checks record a four-dimension signature, and old/edited records need an explicit check. Sources and manual-vs-source provenance remain distinct.
+- My Plan, comparison, AI facts and standard reports follow footprint-only scope. Preserve all six AI entry points, consent, fresh sessions, explicit save and destructive confirmation. Old routes/checkpoints resolve gracefully.
+- Only added top-view thumbnails may be generated from models; never change GLB/USDZ or AR code for this request. Focused tests and one production build suffice; no paid API calls or broad asset/native-AR audit. See docs/FOOTPRINT_MVP.md.

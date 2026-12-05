@@ -30,8 +30,8 @@ function preparationStepPath(id: string, step: string) {
         : step === "footprint"
           ? spacePath(id, "results")
           : step === "allowances"
-            ? spacePath(id, "access")
+            ? spacePath(id, "room")
             : step === "doorway"
-              ? `/doorway?equipment=${encodeURIComponent(id)}`
+              ? spacePath(id, "equipment")
               : preparationPath("checklist", id) + "#step-" + step;
 }

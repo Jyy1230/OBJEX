@@ -1,13 +1,14 @@
 import { readSession } from "./session";
 import { catalogueMeasurements } from "../planning/default-measurements";
 import type { SpatialMeasurements } from "./types";
-import { sides } from "./types";
-import { safePlanning } from "./engine";
+import { measurementError } from "./footprint";
+
 import { contextPath } from "../planning/assets";
-export const spaceSteps = ["equipment", "room", "access", "results"] as const;
+export const spaceSteps = ["equipment", "room", "results"] as const;
 export type SpaceStep = (typeof spaceSteps)[number];
 export type PlanningView = "result" | "summary" | "insights" | "layouts";
 export function parseSpaceStep(v: string | null): SpaceStep {
+  if (v === "access") return "room";
   return spaceSteps.includes(v as SpaceStep) ? (v as SpaceStep) : "equipment";
 }
 export function parsePlanningView(v: string | null): PlanningView {
@@ -23,40 +24,11 @@ export function spacePath(
   const base = contextPath("/space-fit", id);
   return `${base}${base.includes("?") ? "&" : "?"}step=${step}${view === "result" ? "" : `&view=${view}`}`;
 }
-const positive = (n: unknown): n is number =>
-  typeof n === "number" && Number.isFinite(n) && n > 0 && n <= 10000;
 export function stepError(
   step: SpaceStep,
   m: SpatialMeasurements,
 ): string | undefined {
-  if (step === "equipment") {
-    if (!positive(m.width) || !positive(m.depth))
-      return "Enter equipment width and depth in cm, greater than 0 and up to 10,000.";
-    if (m.height !== undefined && !positive(m.height))
-      return "Enter a valid optional physical height.";
-    if (m.confirmed !== true)
-      return "Confirm the physical equipment width and depth before continuing.";
-  }
-  if (step === "room" && (!positive(m.roomWidth) || !positive(m.roomDepth)))
-    return "Enter the clear room width and depth in cm, greater than 0 and up to 10,000.";
-  if (step === "access") {
-    if (m.mode === "advanced") {
-      if (
-        sides.some(
-          (s) =>
-            typeof m.allowances?.[s]?.value !== "number" ||
-            !Number.isFinite(m.allowances[s].value) ||
-            m.allowances[s].value! < 0 ||
-            m.allowances[s].value! > 10000,
-        )
-      )
-        return "Enter extra space on all four sides from 0 to 10,000 cm. Enter 0 only where you choose not to include extra space.";
-      if (m.allowancesConfirmed !== true)
-        return "Review and confirm the extra space on all four sides before saving.";
-    }
-    if (!safePlanning(m))
-      return "Review the equipment, room measurements and orientation before saving.";
-  }
+  return step === "results" ? undefined : measurementError(m, step === "room");
 }
 export function restoreSpaceDraft(
   id: string,
@@ -99,11 +71,12 @@ export function resumeSpaceStep(
   m: SpatialMeasurements,
   checkpoint: unknown,
 ): SpaceStep {
+  if (checkpoint === "access") checkpoint = "room";
   const target =
     typeof checkpoint === "string" &&
     spaceSteps.includes(checkpoint as SpaceStep)
       ? (checkpoint as SpaceStep)
-      : !stepError("access", m)
+      : !measurementError(m, true)
         ? "results"
         : "equipment";
   for (const prior of spaceSteps.slice(0, spaceSteps.indexOf(target)))
