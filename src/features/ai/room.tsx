@@ -1,6 +1,7 @@
 "use client";
 import { Disclosure } from "../planning/visual-ui";
 import { useSessionState } from "../spatial/active-session";
+import { Camera } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -21,11 +22,10 @@ export function RoomAnalysis({ id }: { id: string }) {
   return (
     <AIPanel
       title="Understand your room with AI"
-      subtitle="Optional photo analysis"
+      icon={<Camera size={20} aria-hidden />}
     >
       <p className="text-small text-muted">
-        Optional photo observations. No room scanning or physical measurements
-        are inferred.
+        Upload a room photo for AI observations. Enter dimensions manually.
       </p>
       <label className="block text-small">
         Room type
@@ -51,15 +51,6 @@ export function RoomAnalysis({ id }: { id: string }) {
           ai.clear();
         }}
       />
-      <p className="text-caption text-muted">
-        {!image
-          ? "Choose a clear room photo, or skip AI and enter measurements manually."
-          : !consent
-            ? "Consent is required to analyse this photo."
-            : ai.busy
-              ? "Room analysis is processing; duplicate submissions are disabled."
-              : "Only tentative visible observations will be returned; confirm them against your room."}
-      </p>
       <Privacy checked={consent} onChange={setConsent} />
       <Button
         type="button"

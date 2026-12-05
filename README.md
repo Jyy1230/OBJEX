@@ -123,3 +123,5 @@ The targeted [mobile action refinement](docs/MOBILE_ACTION_REFINEMENT.md) standa
 ### Final footprint MVP
 
 The active journey is Equipment → Room → Results, with automatic two-position footprint checks, compact shared-room equipment comparison and a simple My Plan/report overview. Doorway and extra-space tasks are retired from the active UI; historical records remain intact. All six opt-in AI features and existing GLB/AR workflows remain available. Five lightweight orthographic model renders support the measured 2D diagrams. See [implementation and focused checks](docs/FOOTPRINT_MVP.md).
+
+The latest UI cleanup keeps sources internally while shortening product specifications and AR guidance. Room AI uses one expandable form; comparison uses compact selectors, five essential rows, a factual outcome and paired layouts at a common scale. Sample assets remain available internally at `/preview?sample=true`, without a user-facing sample entry.

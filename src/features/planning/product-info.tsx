@@ -1,95 +1,121 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { findEquipment, priceLabel } from "./catalogue";
-import { assetForEquipment } from "./assets";
-import { catalogueCalibrations } from "./calibration";
 export function ProductInfo({
   id,
   compact = false,
   supplierAction = true,
+  specificationsOnly = false,
 }: {
   id: string;
   compact?: boolean;
   supplierAction?: boolean;
+  specificationsOnly?: boolean;
 }) {
   const item = findEquipment(id),
     r = item?.research;
   if (!item) return null;
   if (!r)
     return (
-      <p className="text-caption text-muted">
-        Legacy example planning item · Not reassigned to a supplier product.{" "}
+      <p className="text-small text-muted">
+        Example equipment · Unconfirmed.{" "}
         <Link
           className="text-action"
           href={`/equipment?category=${encodeURIComponent(item.category)}`}
         >
-          Choose a researched replacement
-        </Link>{" "}
-        Add it separately; this saved item remains until you explicitly remove
-        it.
+          Find supplier equipment
+        </Link>
       </p>
     );
-  const model = assetForEquipment(id)?.model,
-    c = catalogueCalibrations[id];
+  const weight = r.weight
+    .replace(/^(\d+) or (\d+) kg.*unconfirmed$/i, "$1–$2 kg · Unconfirmed")
+    .replace(
+      /^(\d+(?:\.\d+)? kg) shown.*requires confirmation$/i,
+      "$1 · Unconfirmed",
+    );
+  const rows = [
+    ...(!specificationsOnly
+      ? [
+          [
+            "Width",
+            r.dimensions.width !== undefined
+              ? `${r.dimensions.width} cm`
+              : "Not available",
+          ],
+          [
+            "Length",
+            r.dimensions.depth !== undefined
+              ? `${r.dimensions.depth} cm`
+              : "Not available",
+          ],
+          [
+            "Height",
+            r.dimensions.height !== undefined
+              ? `${r.dimensions.height} cm`
+              : "Not available",
+          ],
+        ]
+      : []),
+    ["Maximum listed load", `${r.maxLoadKg} kg`],
+    ["Weight", weight],
+  ];
   return (
-    <div className="product-info space-y-2">
-      <p className="supplier-name">{r.supplier}</p>
-      <p className="supplier-price">{priceLabel(item)}</p>
-      <p className="text-caption text-muted">
-        Indicative research price · 4 December 2026 · Confirm current quotation.
-      </p>
+    <div className="product-info space-y-3">
+      {!specificationsOnly && (
+        <>
+          <p className="supplier-name">{r.supplier}</p>
+          <p className="supplier-price">{priceLabel(item)}</p>
+          <p className="text-caption text-muted">
+            Indicative price · Confirm current quotation
+          </p>
+        </>
+      )}
       {!compact && (
         <>
-          <p className="text-small">
-            Supplier-listed footprint:{" "}
-            {r.dimensions.width !== undefined &&
-            r.dimensions.depth !== undefined
-              ? `${r.dimensions.width} × ${r.dimensions.depth} cm`
-              : "not confirmed"}
-            {r.provisional ? " · provisional" : ""}
-            {r.dimensions.height !== undefined
-              ? ` · Height ${r.dimensions.height} cm`
-              : ""}
-          </p>
-          {r.adjustableHeight && (
-            <p className="text-caption">
-              {r.adjustableHeight.label}: {r.adjustableHeight.min}–
-              {r.adjustableHeight.max} cm.
+          <dl className="specification-rows">
+            {rows.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+            {r.adjustableHeight && (
+              <div>
+                <dt>
+                  {r.adjustableHeight.label
+                    .replace(/^Listed /i, "")
+                    .replace(/\s*\(.*\)/, "")}
+                </dt>
+                <dd>
+                  {r.adjustableHeight.min}–{r.adjustableHeight.max} cm
+                  {r.adjustableHeight.label.includes("confirmation")
+                    ? " · Unconfirmed"
+                    : ""}
+                </dd>
+              </div>
+            )}
+          </dl>
+          {r.provisional && (
+            <p className="text-caption text-muted">
+              Supplier-listed dimensions · Unconfirmed
             </p>
           )}
-          {r.heightNote && (
-            <p className="text-caption text-warning">{r.heightNote}</p>
-          )}
-          <p className="text-small">
-            Maximum listed load: {r.maxLoadKg} kg · Weight: {r.weight}
-          </p>
-          <ul className="list-disc pl-5 text-small">
+          <ul className="specification-features">
             {r.features.map((x) => (
-              <li key={x}>{x}</li>
+              <li key={x}>
+                {x.replace(
+                  /; configuration and folded dimensions require confirmation$/,
+                  " · Unconfirmed",
+                )}
+              </li>
             ))}
           </ul>
-          {r.folded && <p className="text-caption">Folded: {r.folded}</p>}
-          {r.packaging && <p className="text-caption">{r.packaging}</p>}
-          {r.notes.map((x) => (
-            <p className="text-caption text-muted" key={x}>
-              {x}
-            </p>
-          ))}
-          <p className="text-caption">
-            {model
-              ? "Hi3D-generated model"
-              : (item.modelNotice ?? "3D model coming soon")}
-            {c
-              ? ` · ${c.statusLabel ?? (c.status === "matched" ? "Model dimensions matched" : "Approximate model preview · dimensions require confirmation")} · Fixed-scale preview`
-              : ""}
-          </p>
         </>
       )}
       {supplierAction && <SupplierLink id={id} />}
     </div>
   );
 }
-/** One external supplier action for details, comparison and AI discovery. */
 export function SupplierLink({ id }: { id: string }) {
   const item = findEquipment(id);
   if (!item?.research) return null;
@@ -100,8 +126,10 @@ export function SupplierLink({ id }: { id: string }) {
       target="_blank"
       rel="noopener noreferrer"
     >
-      View supplier <span className="sr-only">for {item.name}</span>
-      <ArrowUpRight size={18} aria-hidden="true" />
+      View supplier<span className="sr-only"> for {item.name}</span>
+      <ArrowUpRight size={18} aria-hidden />
     </a>
   );
 }
+
+export { modelHeightContext } from "./viewer-presentation";

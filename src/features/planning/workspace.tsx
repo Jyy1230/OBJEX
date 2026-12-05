@@ -11,11 +11,10 @@ import {
   Upload,
   Plus,
   ClipboardList,
-
 } from "lucide-react";
 import { EquipmentThumbnail } from "./equipment-thumbnail";
 import { assetForEquipment, contextPath } from "./assets";
-import { Metrics, Disclosure } from "./visual-ui";
+import { Metrics } from "./visual-ui";
 import { Button } from "@/components/ui/button";
 import { catalogueCalibrations } from "./calibration";
 import { catalogueMeasurements } from "./default-measurements";
@@ -126,14 +125,6 @@ export function Catalogue() {
           Add custom equipment
         </Link>
       </div>
-      <Disclosure title="Research sources & limitations">
-        <p>
-          Supplier information is research, not a current quotation. Product
-          visuals are labelled model renders or category placeholders. Confirm
-          dimensions, source/date, prices and availability with your supplier
-          before ordering.
-        </p>
-      </Disclosure>
     </>
   );
 }
@@ -174,7 +165,6 @@ export function EquipmentActions({ id }: { id: string }) {
           <ArrowLeftRight size={17} aria-hidden="true" />
           <span>Compare options</span>
         </Link>
-
       </div>
       {saved > 0 && !warning && (
         <p
@@ -206,7 +196,7 @@ export function EquipmentMeasurements({ id }: { id: string }) {
       <Metrics
         values={[
           ["Width", dimension(m?.width)],
-          ["Depth", dimension(m?.depth)],
+          ["Length", dimension(m?.depth)],
           ["Height", dimension(m?.height)],
         ]}
       />
@@ -222,15 +212,13 @@ export function EquipmentMeasurements({ id }: { id: string }) {
             Math.abs(m.height - catalogueCalibrations[id].dimensions.y * 100) >
               2)) && (
           <p className="safety-note">
-            Your confirmed measurements differ from this catalogue model.
-            Fixed-scale AR retains the configured model dimensions; verify
-            physical fit separately.
+            Your measurements differ from the model preview.
           </p>
         )}
       <p className="text-caption text-muted">
         {confirmedSizes(m)
-          ? "Width/depth user-confirmed; height is user-entered. Not independently verified."
-          : "Supplier research or entered dimensions, unconfirmed. Review the displayed dimensions before checking fit. Model geometry is separate."}
+          ? "User-entered measurements · Not independently verified"
+          : "Supplier-listed or entered dimensions · Unconfirmed"}
       </p>
     </section>
   );

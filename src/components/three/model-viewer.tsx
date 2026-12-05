@@ -27,12 +27,15 @@ import {
   type ConversionViewer,
 } from "@/lib/ar/imported-usdz";
 
+import { ViewerGuidance } from "@/features/planning/viewer-guidance";
+
 type Props = {
   alt: string;
   sample?: boolean;
   onModelError?: () => void;
   calibration?: CatalogueCalibration;
   iosSrc?: string;
+  heightContext?: string;
   physicalDimensions?: {
     width?: number;
     depth?: number;
@@ -64,6 +67,7 @@ function ViewerSession({
   alt,
   sample = true,
   calibration,
+  heightContext,
   iosSrc,
   physicalDimensions,
   onModelError,
@@ -519,55 +523,11 @@ function ViewerSession({
         <Maximize size={20} aria-hidden="true" />
         View in your room
       </Button>
-      <p className="safety-note">
-        {fixed
-          ? "Visual preview only. Confirm fit using actual measurements."
-          : "Visual preview — not to scale. Confirm physical equipment dimensions separately."}
-      </p>
-      {fixed && (
-        <section
-          className="safety-note"
-          aria-label="Configured catalogue scale"
-        >
-          <p className="font-semibold">
-            {dimensionMatch === false
-              ? "Model dimensions mismatch"
-              : calibration!.statusLabel
-                ? calibration!.statusLabel
-                : calibration!.status === "matched"
-                  ? "Model dimensions matched"
-                  : "Approximate model preview · dimensions require confirmation"}{" "}
-            · Fixed-scale preview
-          </p>
-          <p>
-            Configured W × D × H: {(calibration!.dimensions.x * 100).toFixed(0)}{" "}
-            × {(calibration!.dimensions.z * 100).toFixed(0)} ×{" "}
-            {(calibration!.dimensions.y * 100).toFixed(0)} cm.
-          </p>
-          <p>
-            Move your phone slowly to detect the floor. Place, move or rotate
-            where supported. The model maintains its configured size; camera
-            zoom only changes your view.
-          </p>
-          {calibration!.note && <p>{calibration!.note}</p>}
-          {calibration!.status === "provisional" && (
-            <p>
-              Walking-frame height is an 88 cm model configuration, not a
-              confirmed overall product height.
-            </p>
-          )}
-          <p>
-            Numerical matching is not independent physical verification.
-            Native-device fixed-scale behaviour requires physical testing.
-          </p>
-          {dimensionMatch === false && (
-            <p role="alert">
-              Model dimensions differ from configured metadata. AR is disabled;
-              continue in 3D and review the asset.
-            </p>
-          )}
-        </section>
-      )}
+      <ViewerGuidance
+        calibration={fixed ? calibration : undefined}
+        dimensionMatch={dimensionMatch}
+        heightContext={heightContext}
+      />
       {file &&
         dimensions &&
         physicalDimensions?.confirmed &&
@@ -680,47 +640,16 @@ function ViewerSession({
       )}
       <Disclosure title="Model details">
         <p>
-          Geometry dimensions use the GLB’s metre-based coordinate system. They
-          are not verified physical product dimensions. AR resizing does not
-          change original geometry measurements.{" "}
           {sample
-            ? "This is a licensed sample, not verified care equipment."
-            : "Confirm actual dimensions with your supplier or by measuring the equipment."}
+            ? "Sample model dimensions are not product measurements."
+            : "Model geometry is not verified product size."}
         </p>
         {file && arScale && (
           <p>
-            {arScale.reason
-              ? `Unusually ${arScale.reason === "small" ? "small" : "large"} model: ${arScale.factor.toFixed(2)}× uniform initial preview adjustment.`
-              : "Initial preview uses original geometry scale."}{" "}
-            Original proportions are preserved; adjusted preview dimensions are
-            not verified product dimensions.
+            {arScale.reason ? "Initial preview size adjusted uniformly. " : ""}
+            Original proportions are preserved.
           </p>
         )}
-      </Disclosure>
-      <Disclosure title="AR requirements">
-        <p>
-          Use a supported iPhone/iPad in Safari or a compatible Android browser
-          over HTTPS. Find a well-lit horizontal surface.{" "}
-          {fixed
-            ? "Move or rotate where supported. Pinch resizing is disabled; camera movement changes apparent size only."
-            : "Follow native placement controls to move, rotate and pinch to scale uniformly."}
-        </p>
-        <p>
-          {localFile
-            ? "Imports use WebXR or iOS Quick Look. Android Scene Viewer cannot download local Blob URLs and is disabled for imports. Keep this tab open during preparation."
-            : "Hosted models can use WebXR, Android Scene Viewer or iOS Quick Look, depending on device support."}
-        </p>
-        {iosNote && iosPreparation !== "failed" && <p>{iosNote}</p>}
-        <p>
-          {iosSrc
-            ? "Quick Look uses the hosted USDZ automatically converted and audited from this exact GLB."
-            : "Quick Look prepares USDZ from the actual model."}{" "}
-          Support detection does not verify rendering on a physical device. If
-          AR fails, return to the 3D viewer.{" "}
-          {fixed
-            ? "Fixed scale uses configured model dimensions, not a fit, delivery or safety assessment."
-            : "Free scaling is not a calibrated fit or safety assessment."}
-        </p>
       </Disclosure>
     </section>
   );

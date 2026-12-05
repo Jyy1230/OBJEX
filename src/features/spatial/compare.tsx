@@ -1,7 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { Box, ChevronDown } from "lucide-react";
+import {
+  comparisonOutcome,
+  comparisonDifferences,
+  spaceAssessment,
+} from "./comparison-presentation";
 import { usePlan } from "./use-plan";
 import { allEquipment, resolveEquipment } from "./store";
 import { catalogueMeasurements } from "../planning/default-measurements";
@@ -11,11 +17,15 @@ import { Disclosure } from "../planning/visual-ui";
 import { Button } from "@/components/ui/button";
 import { Field, number } from "./ui";
 import { equipmentCategories, type SpatialMeasurements } from "./types";
-import { footprint, spaceSentence, validDimension } from "./footprint";
-import { SpatialDiagram } from "./diagrams";
+import { footprint, validDimension } from "./footprint";
+import { SpatialDiagram, DiagramLegend } from "./diagrams";
 import { readSession, writeSession } from "./session";
 import { PlanningAI } from "../ai/planning";
 export function Compare() {
+  const resultRef = useRef<HTMLElement>(null);
+  const [picker, setPicker] = useState<number | null>(null),
+    [editing, setEditing] = useState<number | null>(null);
+
   const { plan, ready, update, warning } = usePlan(),
     q = useSearchParams(),
     id = q.get("equipment") ?? "";
@@ -27,6 +37,18 @@ export function Compare() {
     [loaded, setLoaded] = useState(false),
     [checked, setChecked] = useState(false),
     [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (checked) {
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      resultRef.current?.scrollIntoView({
+        behavior: reduced ? "instant" : "smooth",
+        block: "start",
+      });
+      resultRef.current?.focus({ preventScroll: true });
+    }
+  }, [checked]);
   useEffect(() => {
     if (!ready) return;
     const t = setTimeout(() => {
@@ -99,20 +121,27 @@ export function Compare() {
       : null,
   );
   const prices = ids.map((x) => findEquipment(x)?.research?.price);
-  const rows: [string, (string | number)[]][] = [
+  const outcome = comparisonOutcome(results),
+    differences = comparisonDifferences(areas, results, prices);
+  const rows = [
     [
-      "Fit status",
+      "Fit result",
       results.map((r) =>
         r ? (r.footprintFits ? "Fits" : "Does not fit") : "Measurements needed",
       ),
     ],
-    ["Width", ms.map((m) => (m.width ? m.width + " cm" : "Not available"))],
-    ["Length", ms.map((m) => (m.depth ? m.depth + " cm" : "Not available"))],
-    ["Height", ms.map((m) => (m.height ? m.height + " cm" : "Not available"))],
+    [
+      "Width × length",
+      ms.map((m) =>
+        validDimension(m.width) && validDimension(m.depth)
+          ? `${m.width} × ${m.depth} cm`
+          : "Not available",
+      ),
+    ],
     [
       "Footprint area",
       areas.map((a) =>
-        a === null ? "Not available" : Number((a / 10000).toFixed(4)) + " m²",
+        a === null ? "Not available" : `${(a / 10000).toFixed(2)} m²`,
       ),
     ],
     [
@@ -123,283 +152,315 @@ export function Compare() {
           : "Not available",
       ),
     ],
-    ["Supplier", items.map((x) => x?.supplier ?? "Not available")],
-    [
-      "Remaining width",
-      results.map((r) =>
-        r ? Math.max(0, r.unusedWidth) + " cm" : "Not available",
-      ),
-    ],
-    [
-      "Remaining length",
-      results.map((r) =>
-        r ? Math.max(0, r.unusedDepth) + " cm" : "Not available",
-      ),
-    ],
-    [
-      "More width needed",
-      results.map((r) =>
-        r ? Math.max(0, -r.unusedWidth) + " cm" : "Not available",
-      ),
-    ],
-    [
-      "More length needed",
-      results.map((r) =>
-        r ? Math.max(0, -r.unusedDepth) + " cm" : "Not available",
-      ),
-    ],
   ];
   return (
-    <div className="planning-workflow simple-comparison">
+    <div className="planning-workflow simple-comparison clean-comparison">
       <h1 className="text-h1 font-semibold">Compare equipment</h1>
-      <p>Two options. The same room.</p>
-      <label className="block text-small">
-        Equipment category
-        <select
-          className="field"
-          value={category}
-          onChange={(e) => {
-            setCategory(e.target.value);
-            setLeft("");
-            setRight("");
-            setChecked(false);
-          }}
-        >
-          {equipmentCategories.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-      </label>
-      <div className="comparison-selectors">
-        {ids.map((value, i) => (
-          <section key={i}>
-            <strong>Option {i ? "B" : "A"}</strong>
-            {items[i] && (
-              <EquipmentThumbnail
-                id={value}
-                image={items[i]?.referenceImage}
-                name={items[i]?.name ?? ""}
-                className="h-20 w-full"
-              />
-            )}
-            {items[i] && (
-              <p className="comparison-product-name">{items[i]!.name}</p>
-            )}
-            <label className="text-small">
-              {value ? "Change" : "Select equipment"}
-              <select
-                className="field"
-                aria-label={`Option ${i ? "B" : "A"}`}
-                value={value}
-                onChange={(e) => {
-                  (i ? setRight : setLeft)(e.target.value);
+      {(!checked || !valid) && (
+        <>
+          <label className="block text-small">
+            Equipment category
+            <select
+              className="field"
+              value={category}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setLeft("");
+                setRight("");
+                setChecked(false);
+                setPicker(null);
+                setEditing(null);
+              }}
+            >
+              {equipmentCategories.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <div className="compact-comparison-options">
+            {ids.map((value, i) => (
+              <section key={i} className={`comparison-option option-${i}`}>
+                <span className="option-badge">Option {i ? "B" : "A"}</span>
+                {items[i] ? (
+                  <EquipmentThumbnail
+                    id={value}
+                    image={items[i]?.referenceImage}
+                    name={items[i]?.name}
+                    sizes="200px"
+                    className="comparison-option-image"
+                  />
+                ) : (
+                  <div className="comparison-option-image empty-option">
+                    <Box size={42} aria-hidden />
+                  </div>
+                )}
+                <h2>{items[i]?.name ?? "Choose equipment"}</h2>
+                <p className="text-small">
+                  {validDimension(ms[i].width) && validDimension(ms[i].depth)
+                    ? `${ms[i].width} × ${ms[i].depth} cm`
+                    : "Dimensions needed"}
+                </p>
+                <p className="option-price">
+                  {value && findEquipment(value)?.research
+                    ? priceLabel(findEquipment(value)!)
+                    : "Price not available"}
+                  {value && findEquipment(value)?.research && (
+                    <small>Indicative price</small>
+                  )}
+                </p>
+                <button
+                  type="button"
+                  className="secondary option-change"
+                  aria-expanded={picker === i}
+                  onClick={() => setPicker(picker === i ? null : i)}
+                >
+                  {value ? "Change" : "Select equipment"}
+                  <ChevronDown size={16} aria-hidden />
+                </button>
+                {picker === i && (
+                  <label className="block text-small">
+                    Select Option {i ? "B" : "A"}
+                    <select
+                      autoFocus
+                      className="field"
+                      aria-label={`Option ${i ? "B" : "A"}`}
+                      value={value}
+                      onChange={(e) => {
+                        (i ? setRight : setLeft)(e.target.value);
+                        setPicker(null);
+                        setEditing(null);
+                        setChecked(false);
+                      }}
+                    >
+                      <option value="">Choose equipment</option>
+                      {options
+                        .filter((x) => x.id !== ids[1 - i])
+                        .map((x) => (
+                          <option key={x.id} value={x.id}>
+                            {x.name}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                )}
+                {value && (
+                  <button
+                    type="button"
+                    className="text-action edit-option-size"
+                    aria-expanded={editing === i}
+                    onClick={() => setEditing(editing === i ? null : i)}
+                  >
+                    {validDimension(ms[i].width) && validDimension(ms[i].depth)
+                      ? "Edit dimensions"
+                      : "Enter dimensions"}
+                  </button>
+                )}
+              </section>
+            ))}
+          </div>
+          {editing !== null && ids[editing] && (
+            <section className="comparison-dimension-editor panel">
+              <h2>Option {editing ? "B" : "A"} dimensions</h2>
+              <div className="grid grid-cols-2 gap-3">
+                {(["width", "depth"] as const).map((key) => (
+                  <Field
+                    key={key}
+                    label={`Option ${editing ? "B" : "A"} ${key === "width" ? "width" : "length"} (cm)`}
+                    displayLabel={key === "width" ? "Width" : "Length"}
+                    unit="cm"
+                    value={ms[editing][key]}
+                    onChange={(v) => {
+                      setSizes({
+                        ...sizes,
+                        [ids[editing]]: {
+                          ...ms[editing],
+                          [key]: number(v),
+                          confirmed: false,
+                          measurementOrigin: "user",
+                        },
+                      });
+                      setChecked(false);
+                    }}
+                  />
+                ))}
+              </div>
+              <button className="text-action" onClick={() => setEditing(null)}>
+                Done
+              </button>
+            </section>
+          )}
+          <section className="comparison-room panel">
+            <h2>Room size</h2>
+            <div className="grid grid-cols-2 gap-3">
+              <Field
+                label="Comparison room width (cm)"
+                displayLabel="Width"
+                unit="cm"
+                value={room.roomWidth}
+                onChange={(v) => {
+                  setRoom({ ...room, roomWidth: number(v) });
                   setChecked(false);
                 }}
-              >
-                <option value="">Choose equipment</option>
-                {options
-                  .filter((x) => x.id !== ids[1 - i])
-                  .map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name}
-                    </option>
-                  ))}
-              </select>
-            </label>
-            {items[i] && (
-              <Disclosure title="Dimensions & source">
-                <Field
-                  label={`Option ${i ? "B" : "A"} width (cm)`}
-                  value={ms[i].width}
-                  onChange={(v) => {
-                    setSizes({
-                      ...sizes,
-                      [value]: {
-                        ...ms[i],
-                        width: number(v),
-                        confirmed: false,
-                        measurementOrigin: "user",
-                      },
-                    });
-                    setChecked(false);
-                  }}
-                />
-                <Field
-                  label={`Option ${i ? "B" : "A"} length (cm)`}
-                  value={ms[i].depth}
-                  onChange={(v) => {
-                    setSizes({
-                      ...sizes,
-                      [value]: {
-                        ...ms[i],
-                        depth: number(v),
-                        confirmed: false,
-                        measurementOrigin: "user",
-                      },
-                    });
-                    setChecked(false);
-                  }}
-                />
-                <p className="text-caption text-muted">
-                  {ms[i].source ??
-                    "User-entered dimensions; source not supplied"}
-                </p>
-                <Link
-                  className="text-action"
-                  href={
-                    items[i]?.custom
-                      ? `/equipment/custom?equipment=${value}`
-                      : `/equipment/${value}`
-                  }
-                >
-                  Product details & supplier
-                </Link>
-              </Disclosure>
-            )}
+              />
+              <Field
+                label="Comparison room length (cm)"
+                displayLabel="Length"
+                unit="cm"
+                value={room.roomDepth}
+                onChange={(v) => {
+                  setRoom({ ...room, roomDepth: number(v) });
+                  setChecked(false);
+                }}
+              />
+            </div>
           </section>
-        ))}
-      </div>
-      <section className="comparison-room panel">
-        <h2>
-          Same room: {room.roomWidth ?? "—"} × {room.roomDepth ?? "—"} cm
-        </h2>
-        <details open={!room.roomWidth || !room.roomDepth}>
-          <summary>Edit room size</summary>
-          <div className="grid grid-cols-2 gap-3">
-            <Field
-              label="Comparison room width (cm)"
-              displayLabel="Width"
-              unit="cm"
-              value={room.roomWidth}
-              onChange={(v) => {
-                setRoom({ ...room, roomWidth: number(v) });
-                setChecked(false);
-              }}
-            />
-            <Field
-              label="Comparison room length (cm)"
-              displayLabel="Length"
-              unit="cm"
-              value={room.roomDepth}
-              onChange={(v) => {
-                setRoom({ ...room, roomDepth: number(v) });
-                setChecked(false);
-              }}
-            />
-          </div>
-        </details>
-      </section>
-      <Button
-        className="w-full"
-        disabled={!valid}
-        onClick={() => setChecked(true)}
-      >
-        Compare options
-      </Button>
-      {!valid && (
-        <p className="text-small">
-          Choose two different products in one category and enter valid
-          equipment and room measurements.
-        </p>
+          <Button
+            className="w-full"
+            disabled={!valid}
+            onClick={() => {
+              setChecked(true);
+              setEditing(null);
+              setPicker(null);
+            }}
+          >
+            Compare options
+          </Button>
+          {!valid && (
+            <p className="text-small text-muted">
+              Choose two different products and enter their sizes and your room
+              size.
+            </p>
+          )}
+          <Link
+            className="text-action"
+            href="/equipment/custom?new=true&returnTo=compare"
+          >
+            Add custom equipment
+          </Link>
+        </>
       )}
       {checked && valid && (
-        <>
+        <section
+          ref={resultRef}
+          tabIndex={-1}
+          className="comparison-results"
+          aria-label="Comparison results"
+        >
+          <div
+            className={`comparison-outcome ${results.some((r) => r?.footprintFits) ? "fit-yes" : "fit-no"}`}
+          >
+            <h2>{outcome}</h2>
+          </div>
+          <div className="comparison-result-products">
+            {items.map((item, i) => (
+              <div key={ids[i]}>
+                <EquipmentThumbnail
+                  id={ids[i]}
+                  image={item?.referenceImage}
+                  name={item?.name}
+                  sizes="180px"
+                  className="h-20 w-full"
+                />
+                <span className="text-caption">Option {i ? "B" : "A"}</span>
+                <h3>{item!.name}</h3>
+                <strong
+                  className={`fit-badge ${results[i]?.footprintFits ? "fit-yes" : "fit-no"}`}
+                >
+                  {results[i]?.footprintFits ? "Fits" : "Does not fit"}
+                </strong>
+              </div>
+            ))}
+          </div>
           <table className="equipment-comparison-table">
-            <caption>
-              Based on the displayed measurements; both positions checked
-              automatically.
+            <caption className="sr-only">
+              Equipment compared in the same room
             </caption>
             <thead>
               <tr>
                 <th scope="col">Measure</th>
-                {items.map((x, i) => (
-                  <th scope="col" key={i}>
-                    <span>Option {i ? "B" : "A"}</span>
-                    <br />
-                    {x!.name}
-                  </th>
-                ))}
+                <th scope="col">Option A</th>
+                <th scope="col">Option B</th>
               </tr>
             </thead>
             <tbody>
               {rows.map(([label, values]) => (
-                <tr key={label}>
+                <tr key={label as string}>
                   <th scope="row">{label}</th>
-                  {values.map((v, i) => (
-                    <td key={i}>
-                      {label === "Fit status" ? (
-                        <strong
-                          className={`fit-badge ${results[i]?.footprintFits ? "fit-yes" : "fit-no"}`}
-                        >
-                          {v}
-                        </strong>
-                      ) : (
-                        v
-                      )}
-                    </td>
+                  {(values as string[]).map((v, i) => (
+                    <td key={i}>{v}</td>
                   ))}
                 </tr>
               ))}
+              <tr>
+                <th scope="row">Space in room</th>
+                {results.map((r, i) => (
+                  <td key={i}>
+                    {spaceAssessment(r).map((text) => (
+                      <p key={text}>{text}</p>
+                    ))}
+                  </td>
+                ))}
+              </tr>
             </tbody>
           </table>
-          <section className="comparison-summary panel">
+          <section className="comparison-differences panel">
             <h2>What’s different?</h2>
-            <p>
-              {results[0]!.footprintFits === results[1]!.footprintFits
-                ? results[0]!.footprintFits
-                  ? "Both options fit your room."
-                  : "Neither option fits your room."
-                : `Option ${results[0]!.footprintFits ? "A" : "B"} fits your room; the other does not.`}
-            </p>
-            {areas.every((a) => a !== null) && areas[0] !== areas[1] && (
-              <p>
-                Option {areas[0]! < areas[1]! ? "A" : "B"} occupies
-                approximately{" "}
-                {Number(
-                  (
-                    100 *
-                    (1 -
-                      Math.min(...(areas as number[])) /
-                        Math.max(...(areas as number[])))
-                  ).toFixed(1),
-                )}
-                % less floor area.
-              </p>
+            <p className="main-comparison-finding">{outcome}.</p>
+            {differences.length > 0 && (
+              <ul>
+                {differences.map((point, i) => (
+                  <li key={i}>
+                    {point.before}
+                    <strong>{point.value}</strong>
+                    {point.after}
+                  </li>
+                ))}
+              </ul>
             )}
-            {typeof prices[0]?.amount === "number" &&
-              typeof prices[1]?.amount === "number" &&
-              prices[0].kind === prices[1].kind &&
-              prices[0].amount === prices[1].amount && (
-                <p>
-                  Both have the same indicative{" "}
-                  {prices[0].kind === "monthly-rental"
-                    ? "monthly rental"
-                    : "purchase"}{" "}
-                  price.
-                </p>
-              )}
-            <p className="text-small">
-              Smaller or cheaper does not establish clinical suitability. Prices
-              need a current supplier quotation.
-            </p>
           </section>
-          {results.map((r, i) => (
-            <details className="comparison-diagram" key={ids[i]}>
-              <summary>Option {i ? "B" : "A"} room layout</summary>
-              <SpatialDiagram
-                compact
-                m={ms[i]}
-                r={r!}
-                id={ids[i]}
-                scaleSpan={scaleSpan}
-              />
-              <p>{spaceSentence(r!)}</p>
-            </details>
-          ))}
-          <div className="result-actions">
+          <section className="comparison-layouts">
+            <h2>Room layout comparison</h2>
+            <p className="shared-room-size">
+              Room {room.roomWidth} × {room.roomDepth} cm
+            </p>
+            <div className="comparison-layout-grid">
+              {results.map((r, i) => (
+                <article key={ids[i]}>
+                  <h3>Option {i ? "B" : "A"}</h3>
+                  <strong
+                    className={`fit-badge ${r!.footprintFits ? "fit-yes" : "fit-no"}`}
+                  >
+                    {r!.footprintFits ? "Fits" : "Does not fit"}
+                  </strong>
+                  <SpatialDiagram
+                    compact
+                    minimal
+                    hideLegend
+                    m={ms[i]}
+                    r={r!}
+                    id={ids[i]}
+                    scaleSpan={scaleSpan}
+                  />
+                  <div className="layout-space-assessment">
+                    {spaceAssessment(r).map((text) => (
+                      <p key={text}>{text}</p>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+            <DiagramLegend overflow={results.some((r) => !r?.footprintFits)} />
+          </section>
+          {!results.some((r) => r?.footprintFits) && (
+            <p className="text-small">
+              You can save an option for later consideration. Neither fits this
+              room.
+            </p>
+          )}
+          <div className="comparison-choice-actions">
             {ids.map((x, i) => (
               <Button
-                className={i ? "secondary" : ""}
+                variant="secondary"
                 key={x}
                 onClick={() => {
                   if (
@@ -425,7 +486,16 @@ export function Compare() {
               </Button>
             ))}
           </div>
-          <Disclosure title="Optional AI comparison insights">
+          <button
+            className="secondary w-full"
+            onClick={() => {
+              setChecked(false);
+              window.scrollTo({ top: 0, behavior: "instant" });
+            }}
+          >
+            Edit comparison
+          </button>
+          <Disclosure title="Optional AI comparison explanation">
             <PlanningAI
               plan={{
                 ...plan,
@@ -440,14 +510,8 @@ export function Compare() {
               m={ms[0]}
             />
           </Disclosure>
-        </>
+        </section>
       )}
-      <Link
-        className="text-action"
-        href={`/equipment/custom?new=true&returnTo=compare`}
-      >
-        Add custom equipment
-      </Link>
       <Link className="secondary" href="/my-plan">
         Review My Plan
       </Link>

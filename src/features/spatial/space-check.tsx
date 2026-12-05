@@ -2,12 +2,11 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Camera, CheckCircle2, XCircle, Info } from "lucide-react";
+import { ArrowLeft, CheckCircle2, XCircle, Info } from "lucide-react";
 import { Button, primaryActionClass } from "@/components/ui/button";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
 import { Disclosure } from "../planning/visual-ui";
-import { ProductInfo } from "../planning/product-info";
-import { assetForEquipment, contextPath } from "../planning/assets";
+import { contextPath } from "../planning/assets";
 import { RoomAnalysis } from "../ai/room";
 import { PlanningAI } from "../ai/planning";
 import { usePlan } from "./use-plan";
@@ -20,7 +19,6 @@ import {
   recordFootprint,
   measurementError,
   spaceSentence,
-  basis,
 } from "./footprint";
 import { SpaceProgress } from "./space-progress";
 import { SpatialDiagram } from "./diagrams";
@@ -91,8 +89,7 @@ export function SpaceCheck({
     go("results");
   }
   const result = checkedFootprint(m),
-    saved = plan.measurements[id],
-    asset = assetForEquipment(id);
+    saved = plan.measurements[id];
   if (!ready || loaded !== loadKey)
     return <p role="status">Loading measurements…</p>;
   if (!item)
@@ -181,12 +178,6 @@ export function SpaceCheck({
             <>
               <p className="remaining-space">{spaceSentence(result)}</p>
               <SpatialDiagram id={id} m={m} r={result} />
-              <p className="text-small text-muted">
-                {result.orientation === "rotated"
-                  ? "Shown turned sideways."
-                  : "Shown in its original position."}{" "}
-                Both positions were checked automatically.
-              </p>
             </>
           ) : (
             <button className={primaryActionClass} onClick={() => go("room")}>
@@ -231,32 +222,6 @@ export function SpaceCheck({
               Edit measurements
             </button>
           </div>
-          <section className="result-ar-card">
-            <h2>See it in your room</h2>
-            <EquipmentThumbnail
-              id={id}
-              image={item.referenceImage}
-              name={item.name}
-              className="result-equipment-image"
-              sizes="(max-width: 640px) 90vw, 480px"
-            />
-            {asset?.model ? (
-              <Link
-                className={primaryActionClass}
-                href={contextPath("/preview", id)}
-              >
-                <Camera size={20} />
-                See it in your room
-              </Link>
-            ) : (
-              <>
-                <p>No matching 3D model available.</p>
-                <Link className="secondary" href={contextPath("/create", id)}>
-                  Import a 3D model
-                </Link>
-              </>
-            )}
-          </section>
           <Disclosure
             title="Optional AI planning insights & layouts"
             open={view !== "result"}
@@ -308,7 +273,8 @@ export function SpaceCheck({
                 <div className="workflow-fields">
                   <Field
                     label="Equipment width (cm)"
-                    displayLabel="Width — Side to side"
+                    displayLabel="Width"
+                    description="Side to side"
                     unit="cm"
                     value={m.width}
                     required
@@ -323,7 +289,8 @@ export function SpaceCheck({
                   />
                   <Field
                     label="Equipment length (cm)"
-                    displayLabel="Length — Front to back"
+                    displayLabel="Length"
+                    description="Front to back"
                     unit="cm"
                     value={m.depth}
                     required
@@ -337,21 +304,7 @@ export function SpaceCheck({
                     }
                   />
                 </div>
-                <Disclosure title="Measurement sources & product information">
-                  <p>{basis(m)}</p>
-                  <Field
-                    label="Measurement source"
-                    type="text"
-                    value={m.source}
-                    onChange={(v) => edit({ ...m, source: v })}
-                  />
-                  <ProductInfo id={id} compact />
-                  <p>
-                    Height: {m.height ?? "Not available"}
-                    {m.height ? " cm" : ""}. Height is not used for this
-                    floor-space check.
-                  </p>
-                </Disclosure>
+
                 <Button type="submit">Continue</Button>
               </>
             ) : (
@@ -383,18 +336,7 @@ export function SpaceCheck({
               </>
             )}
           </form>
-          {step === "room" && (
-            <section className="room-ai-secondary">
-              <Camera size={22} aria-hidden />
-              <Disclosure title="Understand your room with AI">
-                <p className="text-small">
-                  Optional photo analysis. You still enter your own room
-                  measurements.
-                </p>
-                <RoomAnalysis id={id} />
-              </Disclosure>
-            </section>
-          )}
+          {step === "room" && <RoomAnalysis id={id} />}
         </>
       )}
       {(error || warning) && (
@@ -402,10 +344,6 @@ export function SpaceCheck({
           {error || warning}
         </p>
       )}
-      <p className="workflow-limitation">
-        Based on your dimensions. Confirm suitability with your supplier or care
-        team.
-      </p>
       {step === "results" && (
         <p className="text-caption text-muted">
           Remaining dimensions are not walking space or clinical clearance.

@@ -6,16 +6,21 @@ import Link from "next/link";
 import { primaryActionClass } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight, Upload } from "lucide-react";
 import { EquipmentMeasurements } from "@/features/planning/workspace";
-import { ProductInfo } from "@/features/planning/product-info";
+import {
+  ProductInfo,
+  modelHeightContext,
+} from "@/features/planning/product-info";
 import { GeneratedPreview } from "./generated-preview";
 import { ModelViewer } from "@/components/three/model-viewer";
 import { Disclosure } from "@/features/planning/visual-ui";
 export function PreviewPage({
   task,
   equipmentId,
+  sample = false,
 }: {
   task?: string;
   equipmentId?: string;
+  sample?: boolean;
 }) {
   const product = equipmentId ? findEquipment(equipmentId) : undefined;
   const model = equipmentId ? assetForEquipment(equipmentId)?.model : undefined;
@@ -53,6 +58,24 @@ export function PreviewPage({
         </div>
       </div>
     );
+  if (!model && !task && !sample)
+    return (
+      <section className="mx-auto max-w-3xl">
+        <h1 className="text-h1 font-semibold">Visualise your equipment</h1>
+        <p className="my-4">
+          Choose care equipment or import your own 3D model.
+        </p>
+        <Link className={primaryActionClass} href="/equipment">
+          Choose equipment
+        </Link>
+        <Link
+          className="secondary mt-3"
+          href={contextPath("/import", equipmentId)}
+        >
+          Import 3D model
+        </Link>
+      </section>
+    );
   return (
     <div className="mx-auto max-w-4xl">
       <Link
@@ -87,6 +110,14 @@ export function PreviewPage({
           sample={false}
           calibration={catalogueCalibrations[equipmentId!]}
           iosSrc={model.usdz}
+          heightContext={
+            catalogueCalibrations[equipmentId!]
+              ? modelHeightContext(
+                  equipmentId!,
+                  catalogueCalibrations[equipmentId!].dimensions.y,
+                )
+              : undefined
+          }
         />
       ) : (
         <ModelViewer

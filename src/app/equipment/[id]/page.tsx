@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Scan, Upload } from "lucide-react";
+import { ArrowLeft, Upload } from "lucide-react";
 import { notFound } from "next/navigation";
 import {
   equipment,
@@ -12,7 +12,10 @@ import {
   EquipmentMeasurements,
 } from "@/features/planning/workspace";
 import { Disclosure } from "@/features/planning/visual-ui";
-import { ProductInfo } from "@/features/planning/product-info";
+import {
+  ProductInfo,
+  modelHeightContext,
+} from "@/features/planning/product-info";
 import { catalogueCalibrations } from "@/features/planning/calibration";
 import { ModelViewer } from "@/components/three/model-viewer";
 import { assetForEquipment, contextPath } from "@/features/planning/assets";
@@ -62,6 +65,14 @@ export default async function Page({
               sample={false}
               calibration={catalogueCalibrations[item.id]}
               iosSrc={asset.model.usdz}
+              heightContext={
+                catalogueCalibrations[item.id]
+                  ? modelHeightContext(
+                      item.id,
+                      catalogueCalibrations[item.id].dimensions.y,
+                    )
+                  : undefined
+              }
             />
           ) : (
             <>
@@ -102,25 +113,12 @@ export default async function Page({
               </p>
             </>
           )}
-          <Disclosure title="Specifications & source">
-            <p>{item.description}</p>
-            <ProductInfo id={item.id} />
-          </Disclosure>
-          <Disclosure title="3D preview & accuracy">
-            <p>
-              {asset.model
-                ? "Hi3D-generated catalogue model with configured, fixed AR scale. Numerical geometry matching is not independent physical verification."
-                : "A matching GLB is not supplied. Arbitrary imports remain uncalibrated visual previews."}
-            </p>
-            <Link
-              href={asset.model ? contextPath("/preview", item.id) : "/preview"}
-              className="inline-flex min-h-11 items-center gap-2 font-medium text-accent"
-            >
-              <Scan size={16} />
-              {asset.model
-                ? "Explore 3D model"
-                : "Open separate sample chair viewer"}
-            </Link>
+          <Disclosure title="Specifications">
+            <ProductInfo
+              id={item.id}
+              specificationsOnly
+              supplierAction={false}
+            />
           </Disclosure>
         </div>
       </div>

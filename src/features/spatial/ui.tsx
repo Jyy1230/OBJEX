@@ -26,6 +26,7 @@ export function Field({
   unit,
   displayLabel,
   disabled = false,
+  description,
 }: {
   label: string;
   value?: string | number;
@@ -36,10 +37,18 @@ export function Field({
   unit?: string;
   displayLabel?: string;
   disabled?: boolean;
+  description?: string;
 }) {
   return (
     <label className="block min-w-0 text-small font-medium">
-      {displayLabel ?? label}
+      {description ? (
+        <span className="measurement-field-label">
+          <strong>{displayLabel ?? label}</strong>
+          <span>{description}</span>
+        </span>
+      ) : (
+        (displayLabel ?? label)
+      )}
       <span className={unit ? "unit-input" : "field-control"}>
         <input
           aria-label={label}
@@ -168,13 +177,27 @@ export function PhysicalFields({
         <Field
           label="Equipment width (cm)"
           value={m.width}
-          onChange={(v) => set({ ...m, width: number(v), confirmed: false, measurementOrigin: "user" })}
+          onChange={(v) =>
+            set({
+              ...m,
+              width: number(v),
+              confirmed: false,
+              measurementOrigin: "user",
+            })
+          }
           required
         />
         <Field
           label="Equipment length (cm)"
           value={m.depth}
-          onChange={(v) => set({ ...m, depth: number(v), confirmed: false, measurementOrigin: "user" })}
+          onChange={(v) =>
+            set({
+              ...m,
+              depth: number(v),
+              confirmed: false,
+              measurementOrigin: "user",
+            })
+          }
           required
         />
       </div>
@@ -210,7 +233,10 @@ export function PhysicalFields({
           />
         </>
       )}
-      <p className="text-caption text-muted">Based on the measurements shown. Model geometry and AR do not establish physical size.</p>
+      <p className="text-caption text-muted">
+        Based on the measurements shown. Model geometry and AR do not establish
+        physical size.
+      </p>
     </>
   );
 }

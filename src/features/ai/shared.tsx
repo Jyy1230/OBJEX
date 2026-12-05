@@ -7,18 +7,20 @@ export function AIPanel({
   children,
   entry = false,
   subtitle,
+  icon,
 }: {
   title: string;
   children: React.ReactNode;
   entry?: boolean;
   subtitle?: string;
+  icon?: React.ReactNode;
 }) {
   return (
     <details
       className={`panel ai-panel my-5 ${entry ? "ai-discovery-entry" : ""}`}
     >
       <summary className="flex min-h-12 cursor-pointer items-center gap-2 text-small font-semibold">
-        <Sparkles aria-hidden size={18} />
+        {icon ?? <Sparkles aria-hidden size={18} />}
         <span className="min-w-0 flex-1">
           <span>{title}</span>
           {subtitle && (

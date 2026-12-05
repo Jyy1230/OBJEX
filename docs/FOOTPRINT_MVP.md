@@ -11,3 +11,7 @@ Five transparent WebP top-view images are generated offline by `scripts/render-t
 All six existing AI entry points remain. Planning facts, schema fields, prompt scope and summary staleness now match footprint-only checks. No provider/model/budget/rate-control changes. Legacy doorway routes redirect to the active equipment check; old Access links/checkpoints map to Room.
 
 Focused validation: `node --conditions=react-server --import tsx --test tests/workflow.test.ts tests/planning-controls.test.ts`; TypeScript and scoped ESLint; one production build. `scripts/verify-footprint-mvp.mjs` checks the three-step journey, result/save consistency, comparison and mobile layouts with all APIs blocked. No live AI, Hi3D or native AR tests are required for this UI scope. Physical AR behaviour has not been newly verified.
+
+## UI cleanup
+
+Equipment details use concise specifications and contextual uncertainty labels. Check has no duplicate AR card or source disclosure. Room analysis has one expandable panel. Comparison presentation formats area to two decimals, preserves signed per-axis space assessments, scrolls to results and uses one common-scale diagram pair/legend. Both preference buttons have equal emphasis. Only presentation helpers and markup change; measurement engines, session/save rules, assets and native launch handlers remain intact. Focused checks use tests/comparison-presentation.test.ts and scripts/verify-ui-cleanup.mjs, with APIs and 3D asset downloads blocked.

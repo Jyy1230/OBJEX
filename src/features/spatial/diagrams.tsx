@@ -10,12 +10,16 @@ export function SpatialDiagram({
   id,
   compact = false,
   scaleSpan,
+  minimal = false,
+  hideLegend = false,
 }: {
   m: SpatialMeasurements;
   r: ReturnType<typeof assessPlanning>;
   id: string;
   compact?: boolean;
   scaleSpan?: number;
+  minimal?: boolean;
+  hideLegend?: boolean;
 }) {
   const uid = useId().replace(/:/g, ""),
     rw = m.roomWidth!,
@@ -37,18 +41,20 @@ export function SpatialDiagram({
     <figure
       className={`simple-spatial-diagram ${compact ? "diagram-compact" : ""}`}
     >
-      <div className="diagram-dimensions">
-        <span>
-          Room width
-          <br />
-          <strong>{rw} cm</strong>
-        </span>
-        <span>
-          Room length
-          <br />
-          <strong>{rd} cm</strong>
-        </span>
-      </div>
+      {!minimal && (
+        <div className="diagram-dimensions">
+          <span>
+            Room width
+            <br />
+            <strong>{rw} cm</strong>
+          </span>
+          <span>
+            Room length
+            <br />
+            <strong>{rd} cm</strong>
+          </span>
+        </div>
+      )}
       <svg
         viewBox="0 0 340 270"
         role="img"
@@ -136,31 +142,25 @@ export function SpatialDiagram({
           <path d={`M${Math.min(rx, x) - 15} ${ry}v${rd * scale}`} />
         </g>
       </svg>
-      <div className="diagram-dimensions">
-        <span>
-          Equipment width
-          <br />
-          <strong>{w} cm</strong>
-        </span>
-        <span>
-          Equipment length
-          <br />
-          <strong>{d} cm</strong>
-        </span>
-      </div>
+      {!minimal && (
+        <div className="diagram-dimensions">
+          <span>
+            Equipment width
+            <br />
+            <strong>{w} cm</strong>
+          </span>
+          <span>
+            Equipment length
+            <br />
+            <strong>{d} cm</strong>
+          </span>
+        </div>
+      )}
       <figcaption>
-        <p className="diagram-legend">
-          <span>Solid: room</span>
-          <span>Dashed: equipment footprint</span>
-          {!r.footprintFits && <span>Red: overflow</span>}
-        </p>
-        <p className="text-caption text-muted">
-          {render
-            ? mismatch
-              ? "Approximate model illustration: model and entered sizes differ. The dashed measured footprint is authoritative."
-              : "Top-view model illustration; the measured footprint is authoritative."
-            : "Schematic footprint — no matching calibrated model."}
-        </p>
+        {!hideLegend && <DiagramLegend overflow={!r.footprintFits} />}
+        {(!render || mismatch) && (
+          <p className="text-caption text-muted">Illustration only</p>
+        )}
       </figcaption>
     </figure>
   );
@@ -168,4 +168,14 @@ export function SpatialDiagram({
 /** Retained for historical modules only; the route is no longer an active task. */
 export function DoorwayDiagram({ input }: { input: DoorwayInput }) {
   return <DoorwayWidthDiagram input={input} />;
+}
+
+export function DiagramLegend({ overflow = false }: { overflow?: boolean }) {
+  return (
+    <div className="diagram-legend" aria-label="Diagram legend">
+      <span className="legend-room">Room</span>
+      <span className="legend-equipment">Equipment</span>
+      {overflow && <span className="legend-overflow">Overflow</span>}
+    </div>
+  );
 }

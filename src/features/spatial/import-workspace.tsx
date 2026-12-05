@@ -5,8 +5,7 @@ import { GlbUpload } from "../create/glb-upload";
 import { ARPreparation } from "../planning/ar-preparation";
 import { EquipmentMeasurements } from "../planning/workspace";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
-import { Disclosure } from "../planning/visual-ui";
-import { chairSample, contextPath } from "../planning/assets";
+import { contextPath } from "../planning/assets";
 import { usePlan } from "./use-plan";
 import { resolveEquipment } from "./store";
 export function ImportWorkspace({ equipmentId }: { equipmentId?: string }) {
@@ -107,15 +106,7 @@ export function ImportWorkspace({ equipmentId }: { equipmentId?: string }) {
       >
         Skip for now
       </Link>
-      <Disclosure title="Separate sample viewer">
-        <p>
-          The sample chair is a viewer test asset, not a matching care-equipment
-          model.
-        </p>
-        <Link href={contextPath("/preview", item?.id)} className="text-action">
-          Try {chairSample.name}
-        </Link>
-      </Disclosure>
+
     </div>
   );
 }
