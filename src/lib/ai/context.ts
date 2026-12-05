@@ -1,3 +1,4 @@
+import { equipmentReportPlan } from "@/features/spatial/report-scope";
 import { planningFacts } from "@/features/spatial/planning-facts";
 import { equipment, findEquipment } from "@/features/planning/catalogue";
 import {
@@ -53,13 +54,22 @@ export function buildContext(action: AIAction, input: AIInput) {
     return {
       categories: [...new Set(equipment.map((x) => x.category)), "Other"],
     };
-  if (action === "summarise-report")
+  if (action === "summarise-report") {
+    const selectedId =
+      input.equipmentId ??
+      (plan.selected.length === 1 ? plan.selected[0] : undefined);
+    const scoped = equipmentReportPlan(plan, selectedId);
+    if (!scoped)
+      throw new Error("Choose one saved equipment item for the summary.");
     return {
-      facts: planningFacts(plan),
-      observations: input.observations ?? [],
+      facts: planningFacts(scoped),
+      observations: (input.observations ?? []).filter((s) =>
+        s.startsWith(selectedId + ":"),
+      ),
       instruction:
-        "Missing/unknown/unconfirmed/not-applicable fields are already classified by the application. Do not classify fields as missing. Return missing: [].",
+        "Summarise this equipment only. Missing fields are already classified by the application; return missing: []. Do not refer to other equipment.",
     };
+  }
   return {
     facts: planningFacts(plan, {
       id,

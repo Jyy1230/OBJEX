@@ -104,3 +104,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Use footprint.ts for numeric eligibility and automatic two-position evaluation; never persist a fabricated `confirmed: true`. New checks record a four-dimension signature, and old/edited records need an explicit check. Sources and manual-vs-source provenance remain distinct.
 - My Plan, comparison, AI facts and standard reports follow footprint-only scope. Preserve all six AI entry points, consent, fresh sessions, explicit save and destructive confirmation. Old routes/checkpoints resolve gracefully.
 - Only added top-view thumbnails may be generated from models; never change GLB/USDZ or AR code for this request. Focused tests and one production build suffice; no paid API calls or broad asset/native-AR audit. See docs/FOOTPRINT_MVP.md.
+
+## Individual reports and result previews
+- Reports, summary exports and preparation AI requests require one explicitly selected saved equipment ID. Never send unrelated records or observations; retain per-ID fingerprints and legacy records without mixing bulk summaries into individual output.
+- Rotate 90° is a temporary 2D preview with engine-owned status/dimensions and outside-only overflow. It must not persist preview orientation or change 3D/AR. The explicit save remains the automatic footprint check and is labelled accordingly when the preview differs.
+- Saved-card removal confirms first and changes only selected/preferred membership; preserve other equipment and historical records. Keep AI consent and manual reports without AI.

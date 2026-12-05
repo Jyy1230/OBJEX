@@ -216,9 +216,9 @@ export function EquipmentMeasurements({ id }: { id: string }) {
           </p>
         )}
       <p className="text-caption text-muted">
-        {confirmedSizes(m)
-          ? "User-entered measurements · Not independently verified"
-          : "Supplier-listed or entered dimensions · Unconfirmed"}
+        {confirmedSizes(m) || m.measurementOrigin === "user"
+          ? "Your dimensions"
+          : "Supplier dimensions"}
       </p>
     </section>
   );

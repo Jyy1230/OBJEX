@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
+import { Trash2, Pencil } from "lucide-react";
+import { removeSavedEquipment } from "./report-scope";
 import { useSearchParams } from "next/navigation";
 import { usePlan } from "./use-plan";
 import { resolveEquipment } from "./store";
-import { checkedFootprint, fitStatus, spaceSentence } from "./footprint";
+import { checkedFootprint, fitStatus } from "./footprint";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
-import { ProductInfo } from "../planning/product-info";
 import { Disclosure } from "../planning/visual-ui";
 import { primaryActionClass } from "@/components/ui/button";
 import { AISummary } from "../ai/summary";
@@ -25,7 +26,14 @@ export function Dashboard() {
     typeof q.get("equipment") === "string" && ids.includes(q.get("equipment")!)
       ? q.get("equipment")
       : null;
-  if (q.get("view") === "summary") return <AISummary plan={plan} journey />;
+  if (q.get("view") === "summary")
+    return (
+      <AISummary
+        plan={plan}
+        equipmentId={q.get("equipment") ?? undefined}
+        journey
+      />
+    );
   return (
     <div className="preparation-workflow simple-plan">
       <h1 className="text-h1 font-semibold">Your home care plan</h1>
@@ -100,43 +108,65 @@ export function Dashboard() {
                     )}
                   </div>
                 </div>
-                {r && <p className="text-small">{spaceSentence(r)}</p>}
-                <Link
-                  className="secondary"
-                  href={savedPlanPath(
-                    spacePath(id, r ? "results" : "equipment"),
-                  )}
+                <button
+                  className="plan-remove icon-button"
+                  aria-label={`Remove equipment: ${item.name}`}
+                  onClick={() => {
+                    if (window.confirm(`Remove ${item.name} from My Plan?`))
+                      update(removeSavedEquipment(plan, id));
+                  }}
                 >
-                  {r ? "View space check" : "View details & edit"}
-                </Link>
-                <Disclosure title="Product details & plan actions">
-                  <ProductInfo id={id} compact />
+                  <Trash2 size={20} aria-hidden />
+                </button>
+                {m?.width && m?.depth && (
+                  <p className="plan-essential-size">
+                    Equipment {m.width} × {m.depth} cm
+                    {m.roomWidth && m.roomDepth ? (
+                      <span>
+                        Room {m.roomWidth} × {m.roomDepth} cm
+                      </span>
+                    ) : null}
+                  </p>
+                )}
+                <div className="plan-card-actions">
                   <Link
-                    className="text-action"
+                    className={primaryActionClass}
+                    href={savedPlanPath(
+                      spacePath(id, r ? "results" : "equipment"),
+                    )}
+                  >
+                    {r ? "View result" : "Check your space"}
+                  </Link>
+                  <Link
+                    className="secondary"
+                    href={`/report?equipment=${encodeURIComponent(id)}`}
+                  >
+                    View report
+                  </Link>
+                </div>
+                <div className="plan-card-secondary">
+                  <Link
+                    className="secondary"
+                    href={savedPlanPath(spacePath(id))}
+                  >
+                    <Pencil size={16} aria-hidden />
+                    Edit
+                  </Link>
+                  <Link
+                    className="secondary"
                     href={contextPath("/compare", id)}
                   >
-                    Compare equipment
+                    Compare
                   </Link>
-                  <button
-                    className="text-action"
-                    onClick={() => update({ ...plan, preferred: id })}
-                  >
-                    Choose as preferred option
-                  </button>
-                  <button
-                    className="text-action"
-                    onClick={() =>
-                      update({
-                        ...plan,
-                        selected: plan.selected.filter((x) => x !== id),
-                        preferred:
-                          plan.preferred === id ? undefined : plan.preferred,
-                      })
-                    }
-                  >
-                    Remove from My Plan
-                  </button>
-                </Disclosure>
+                  {plan.preferred !== id && (
+                    <button
+                      className="secondary"
+                      onClick={() => update({ ...plan, preferred: id })}
+                    >
+                      Set preferred
+                    </button>
+                  )}
+                </div>
               </article>
             );
           },
@@ -159,10 +189,7 @@ export function Dashboard() {
         </div>
       )}
       {warning && <p role="alert">{warning}</p>}
-      <p className="text-small text-muted">
-        Based on your dimensions. Confirm suitability with your supplier or care
-        team.
-      </p>
+
       <ResetPlanAction />
     </div>
   );

@@ -2,19 +2,19 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, XCircle, Info } from "lucide-react";
+import { ArrowLeft, RotateCw, CheckCircle2, XCircle, Info } from "lucide-react";
 import { Button, primaryActionClass } from "@/components/ui/button";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
-import { Disclosure } from "../planning/visual-ui";
 import { contextPath } from "../planning/assets";
 import { RoomAnalysis } from "../ai/room";
-import { PlanningAI } from "../ai/planning";
+import { ResultInsights } from "../ai/result-insights";
 import { usePlan } from "./use-plan";
 import { readPlan, resolveEquipment } from "./store";
 import { writeSession } from "./session";
 import { Field, number, useEquipmentId, EquipmentSelect } from "./ui";
 import type { SpatialMeasurements } from "./types";
 import {
+  orientationPreview,
   checkedFootprint,
   recordFootprint,
   measurementError,
@@ -27,7 +27,6 @@ import {
   parseSpaceStep,
   spacePath,
   restoreSpaceDraft,
-  parsePlanningView,
   type SpaceStep,
 } from "./workflow";
 export function SpaceCheck({
@@ -39,6 +38,7 @@ export function SpaceCheck({
     router = useRouter();
   const resume = q.get("resume") === "true",
     loadKey = `${id}:${resume}`;
+  const [preview, setPreview] = useState<"original" | "rotated" | null>(null);
   const [m, setM] = useState<SpatialMeasurements>({}),
     [loaded, setLoaded] = useState(""),
     [error, setError] = useState(""),
@@ -47,6 +47,7 @@ export function SpaceCheck({
     const t = setTimeout(() => {
       setM(restoreSpaceDraft(id, readPlan().measurements[id] ?? {}, resume));
       setLoaded(loadKey);
+      setPreview(null);
       setError("");
     }, 0);
     return () => clearTimeout(t);
@@ -62,10 +63,11 @@ export function SpaceCheck({
           : measurementError(m, true)
             ? "room"
             : "results";
-  const item = resolveEquipment(plan, id),
-    view = parsePlanningView(q.get("view"));
+  const item = resolveEquipment(plan, id);
+
   function edit(next: SpatialMeasurements) {
     setM(next);
+    setPreview(null);
     writeSession(`ruang:fit-draft:v1:${id}`, next);
     setError("");
   }
@@ -88,7 +90,12 @@ export function SpaceCheck({
     edit(recordFootprint(m));
     go("results");
   }
-  const result = checkedFootprint(m),
+  const automatic = checkedFootprint(m),
+    result = automatic
+      ? preview
+        ? orientationPreview({ ...m, orientation: preview })
+        : automatic
+      : null,
     saved = plan.measurements[id];
   if (!ready || loaded !== loadKey)
     return <p role="status">Loading measurements…</p>;
@@ -177,7 +184,25 @@ export function SpaceCheck({
           {result ? (
             <>
               <p className="remaining-space">{spaceSentence(result)}</p>
+              {preview && (
+                <p role="status" className="orientation-preview-context">
+                  {preview === "rotated" ? "Sideways" : "Original"} preview ·
+                  Automatic check:{" "}
+                  {automatic?.footprintFits ? "Fits" : "Does not fit"}
+                </p>
+              )}
               <SpatialDiagram id={id} m={m} r={result} />
+              <button
+                className="secondary rotate-footprint"
+                onClick={() =>
+                  setPreview(
+                    result.orientation === "original" ? "rotated" : "original",
+                  )
+                }
+              >
+                <RotateCw size={20} aria-hidden />
+                Rotate 90°
+              </button>
             </>
           ) : (
             <button className={primaryActionClass} onClick={() => go("room")}>
@@ -202,9 +227,11 @@ export function SpaceCheck({
               }}
               disabled={!result}
             >
-              {saved?.footprintCheck === m.footprintCheck && result
-                ? "Save updated plan"
-                : "Save to My Plan"}
+              {preview && preview !== automatic?.orientation
+                ? "Save automatic result"
+                : saved?.footprintCheck === m.footprintCheck && result
+                  ? "Save updated plan"
+                  : "Save to My Plan"}
             </Button>
             <Link
               className={
@@ -222,19 +249,14 @@ export function SpaceCheck({
               Edit measurements
             </button>
           </div>
-          <Disclosure
-            title="Optional AI planning insights & layouts"
-            open={view !== "result"}
-          >
-            <PlanningAI
-              plan={{
-                ...plan,
-                measurements: { ...plan.measurements, [id]: m },
-              }}
-              id={id}
-              m={m}
-            />
-          </Disclosure>
+          <ResultInsights
+            plan={plan}
+            id={id}
+            m={m}
+            result={result}
+            onPreview={setPreview}
+            onEdit={() => go("equipment")}
+          />
           <Link className="text-action" href="/my-plan">
             Review My Plan
           </Link>

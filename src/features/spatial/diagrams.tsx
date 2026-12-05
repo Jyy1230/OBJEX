@@ -1,4 +1,5 @@
 "use client";
+import { overflowRegions } from "./diagram-overflow";
 import { useId } from "react";
 import type { assessPlanning } from "./engine";
 import type { SpatialMeasurements, DoorwayInput } from "./types";
@@ -32,6 +33,7 @@ export function SpatialDiagram({
     y = 135 - (d * scale) / 2,
     rx = 170 - (rw * scale) / 2,
     ry = 135 - (rd * scale) / 2;
+  const overflow = overflowRegions(rw, rd, w, d);
   const render = renders[id as keyof typeof renders];
   const mismatch =
     render &&
@@ -61,6 +63,20 @@ export function SpatialDiagram({
         aria-label={`Room ${rw} by ${rd} cm; evaluated equipment ${w} by ${d} cm; ${r.footprintFits ? "fits" : "does not fit"}; ${r.orientation === "rotated" ? "turned sideways" : "original position"}`}
       >
         <defs>
+          <pattern
+            id={uid + "overflow"}
+            width="8"
+            height="8"
+            patternUnits="userSpaceOnUse"
+          >
+            <rect width="8" height="8" fill="#F7E0D6" fillOpacity=".5" />
+            <path
+              d="M-2 2 2-2M0 8 8 0M6 10 10 6"
+              stroke="#B96F54"
+              strokeOpacity=".65"
+              strokeWidth="1.5"
+            />
+          </pattern>
           <pattern
             id={uid + "grid"}
             width="16"
@@ -96,7 +112,7 @@ export function SpatialDiagram({
           y={ry}
           width={rw * scale}
           height={rd * scale}
-          fill={`url(#${uid}grid)`}
+          fill="#F1F6F4"
           stroke="var(--accent)"
           strokeWidth="2"
         />
@@ -106,8 +122,8 @@ export function SpatialDiagram({
           y={y}
           width={w * scale}
           height={d * scale}
-          fill={r.footprintFits ? "var(--seafoam)" : "var(--peach)"}
-          stroke={r.footprintFits ? "var(--accent)" : "var(--error)"}
+          fill="var(--seafoam)"
+          stroke="var(--accent)"
           strokeWidth="2"
           strokeDasharray="6 4"
         />
@@ -132,6 +148,19 @@ export function SpatialDiagram({
             />
           </g>
         )}
+        {overflow.map((area, i) => (
+          <rect
+            key={i}
+            data-overflow
+            x={rx + area.x * scale}
+            y={ry + area.y * scale}
+            width={area.width * scale}
+            height={area.depth * scale}
+            fill={`url(#${uid}overflow)`}
+            stroke="var(--error)"
+            strokeWidth="1.5"
+          />
+        ))}
         <g
           stroke="var(--accent)"
           strokeWidth="1.7"
@@ -157,7 +186,7 @@ export function SpatialDiagram({
         </div>
       )}
       <figcaption>
-        {!hideLegend && <DiagramLegend overflow={!r.footprintFits} />}
+        {!hideLegend && <DiagramLegend overflow={overflow.length > 0} />}
         {(!render || mismatch) && (
           <p className="text-caption text-muted">Illustration only</p>
         )}

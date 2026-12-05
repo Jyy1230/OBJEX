@@ -1,5 +1,6 @@
 import type { Plan, SpatialMeasurements } from "./types";
 import {
+  orientationPreview,
   checkedFootprint,
   footprint,
   fitStatus,
@@ -59,7 +60,14 @@ export function planningFacts(
           }
         : (options.m ?? saved);
       const r =
-        options.m || options.comparisonIds ? footprint(m) : checkedFootprint(m);
+        options.m?.previewOrientation && !options.comparisonIds
+          ? orientationPreview({
+              ...m,
+              orientation: options.m.previewOrientation,
+            })
+          : options.m || options.comparisonIds
+            ? footprint(m)
+            : checkedFootprint(m);
       const fields: Record<string, RecordedField> = {};
       for (const [key, label] of [
         ["width", "Equipment width"],

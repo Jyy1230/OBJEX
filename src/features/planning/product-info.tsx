@@ -65,9 +65,7 @@ export function ProductInfo({
         <>
           <p className="supplier-name">{r.supplier}</p>
           <p className="supplier-price">{priceLabel(item)}</p>
-          <p className="text-caption text-muted">
-            Indicative price · Confirm current quotation
-          </p>
+          <p className="text-caption text-muted">Indicative price</p>
         </>
       )}
       {!compact && (

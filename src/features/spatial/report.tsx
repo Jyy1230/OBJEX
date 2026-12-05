@@ -1,6 +1,10 @@
 "use client";
+import { useSearchParams } from "next/navigation";
+import { ReportSelector } from "./report-selector";
+import { equipmentReportPlan, reportFileStem } from "./report-scope";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { resolveEquipment } from "./store";
 import { usePlan } from "./use-plan";
 import { reportData, REPORT_LIMITATION } from "./report-data";
 import { ReportActions } from "./report-actions";
@@ -9,9 +13,13 @@ import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
 import { ProductInfo } from "../planning/product-info";
 import { basis, spaceSentence } from "./footprint";
 import { SpatialDiagram } from "./diagrams";
+import { useAIState } from "../ai/use-ai";
+import { equipmentFingerprint } from "../ai/local";
 import { AISummary } from "../ai/summary";
 export function PreparationReport() {
-  const { plan, ready } = usePlan(),
+  const { plan: fullPlan, ready } = usePlan(),
+    id = useSearchParams().get("equipment") ?? undefined,
+    plan = equipmentReportPlan(fullPlan, id),
     [createdAt, setCreatedAt] = useState("");
   useEffect(() => {
     const t = setTimeout(() => setCreatedAt(new Date().toISOString()), 0);
@@ -37,8 +45,21 @@ export function PreparationReport() {
       window.removeEventListener("afterprint", after);
     };
   }, []);
+  const reportName = plan && id ? resolveEquipment(plan, id)?.name : undefined;
+  const local = useAIState();
+  useEffect(() => {
+    if (!reportName || !id) return;
+    const title = document.querySelector("title");
+    if (!title) return;
+    const previous = title.textContent ?? "";
+    title.replaceChildren(
+      document.createTextNode(reportFileStem(reportName, id)),
+    );
+    return () => title.replaceChildren(document.createTextNode(previous));
+  }, [reportName, id]);
   if (!ready || !createdAt) return <p role="status">Preparing your report…</p>;
-  const data = reportData(plan, createdAt);
+  if (!plan) return <ReportSelector plan={fullPlan} />;
+  const data = reportData(plan, createdAt, id);
   return (
     <div className="preparation-workflow">
       <Link className="text-action print-hidden" href="/my-plan">
@@ -48,12 +69,9 @@ export function PreparationReport() {
         <header className="report-heading">
           <Logo className="brand-logo-report" />
           <h1 className="text-h1 font-semibold">
-            Home care preparation report
+            {data.entries[0].equipment.name} report
           </h1>
-          <p>
-            {data.entries.length} equipment items · Preferred:{" "}
-            {data.preferred ?? "Not selected"}
-          </p>
+
           <p className="text-small">
             {new Intl.DateTimeFormat("en-MY", {
               dateStyle: "long",
@@ -84,6 +102,9 @@ export function PreparationReport() {
               Equipment: {e.measurements.width ?? "—"} ×{" "}
               {e.measurements.depth ?? "—"} cm (width × length)
             </p>
+            {typeof e.measurements.height === "number" && (
+              <p>Height: {e.measurements.height} cm</p>
+            )}
             <p>
               Room: {e.measurements.roomWidth ?? "—"} ×{" "}
               {e.measurements.roomDepth ?? "—"} cm
@@ -99,10 +120,7 @@ export function PreparationReport() {
                 />
               </>
             ) : (
-              <p>
-                Run a new footprint check. Earlier records have been retained
-                without being relabelled as current results.
-              </p>
+              <p>Check your saved dimensions to see a result.</p>
             )}
             <p>Next step: {e.next}</p>
             <details>
@@ -114,13 +132,26 @@ export function PreparationReport() {
             </details>
           </section>
         ))}
+        {id &&
+          local.state.summaries?.[id]?.fingerprint ===
+            equipmentFingerprint(fullPlan, local.state, id) && (
+            <section className="report-ai-summary">
+              <h2>AI preparation summary</h2>
+              <p>{local.state.summaries[id].data.overview}</p>
+              <ul>
+                {local.state.summaries[id].data.steps.slice(0, 3).map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+              <p>AI-assisted · Review required</p>
+            </section>
+          )}
         <p>{REPORT_LIMITATION}</p>
-        <p>Confirm delivery and assembly requirements with your supplier.</p>
       </article>
-      <ReportActions plan={plan} print />
+      <ReportActions key={id} plan={plan} equipmentId={id} print />
       <details className="print-hidden">
         <summary>Optional AI preparation summary</summary>
-        <AISummary plan={plan} compact />
+        <AISummary plan={fullPlan} equipmentId={id} compact />
       </details>
     </div>
   );

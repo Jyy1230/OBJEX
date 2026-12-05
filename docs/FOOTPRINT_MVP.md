@@ -15,3 +15,11 @@ Focused validation: `node --conditions=react-server --import tsx --test tests/wo
 ## UI cleanup
 
 Equipment details use concise specifications and contextual uncertainty labels. Check has no duplicate AR card or source disclosure. Room analysis has one expandable panel. Comparison presentation formats area to two decimals, preserves signed per-axis space assessments, scrolls to results and uses one common-scale diagram pair/legend. Both preference buttons have equal emphasis. Only presentation helpers and markup change; measurement engines, session/save rules, assets and native launch handlers remain intact. Focused checks use tests/comparison-presentation.test.ts and scripts/verify-ui-cleanup.mjs, with APIs and 3D asset downloads blocked.
+
+## Individual reporting and 2D preview
+
+Reports require an explicitly selected saved ID (`/report?equipment=…`). Standard copy/download/print and AI summary requests use that one-item scope, excluding unrelated measurements, preferences, scenarios and observations. Per-item AI summaries retain independent fingerprints under the existing AI storage key; old bulk records remain stored but are not mixed into individual reports. Printing uses a product-named document title, which supplies the browser's suggested PDF name; summary downloads use a product-named text filename.
+
+My Plan cards expose result/report/edit actions and a confirmed icon removal that changes only selected/preferred membership, retaining historical records. Rotate 90° is a temporary 2D preview: its diagram, displayed fit and AI context follow that orientation. The automatic result remains separately identified and the explicit save action saves the automatic check. Previewing alone never writes My Plan or modifies models. Overflow hatching is restricted to the footprint area outside the room.
+
+Focused validation: tests/individual-reports.test.ts and scripts/verify-individual-planning.mjs. AI browser responses are injected test fixtures; no paid calls or native AR audits are required.

@@ -13,6 +13,7 @@ export type Allowance = { value?: number; purpose: string };
 export type Allowances = Record<Side, Allowance>;
 export type SpatialMeasurements = PlanningMeasurements & {
   footprintCheck?: string;
+  previewOrientation?: "original" | "rotated";
   measurementOrigin?: "user" | "supplier";
   reviewedSpecifications?: ReviewedSpecifications;
   specificationReviewedAt?: string;

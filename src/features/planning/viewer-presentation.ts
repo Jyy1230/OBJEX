@@ -16,5 +16,5 @@ export function modelHeightContext(id: string, modelHeight: number) {
     .replace(/^Listed /i, "")
     .replace(/\s*\(.*\)/, "")
     .toLowerCase();
-  return `Model height: ${Math.round(modelHeight * 100)} cm. Listed ${label}: ${h.min}–${h.max} cm${h.label.includes("platform") ? " (platform datum unconfirmed)" : ""}.`;
+  return `Model height: ${Math.round(modelHeight * 100)} cm. Listed ${label}: ${h.min}–${h.max} cm${h.label.includes("platform") ? " (height reference unconfirmed)" : ""}.`;
 }

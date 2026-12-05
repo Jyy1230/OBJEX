@@ -10,7 +10,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { Badge, Metrics, Disclosure } from "@/features/planning/visual-ui";
+import { Badge, Metrics } from "@/features/planning/visual-ui";
 import { Button } from "@/components/ui/button";
 import {
   matchesConfiguredDimensions,
@@ -65,7 +65,6 @@ function ViewerSession({
   src,
   file,
   alt,
-  sample = true,
   calibration,
   heightContext,
   iosSrc,
@@ -638,19 +637,6 @@ function ViewerSession({
           </p>
         </section>
       )}
-      <Disclosure title="Model details">
-        <p>
-          {sample
-            ? "Sample model dimensions are not product measurements."
-            : "Model geometry is not verified product size."}
-        </p>
-        {file && arScale && (
-          <p>
-            {arScale.reason ? "Initial preview size adjusted uniformly. " : ""}
-            Original proportions are preserved.
-          </p>
-        )}
-      </Disclosure>
     </section>
   );
 }

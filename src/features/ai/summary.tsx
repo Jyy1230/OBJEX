@@ -1,459 +1,184 @@
 "use client";
-import {
-  ClipboardList,
-  ListChecks,
-  MessagesSquare,
-  CircleHelp,
-  Lightbulb,
-} from "lucide-react";
 import Link from "next/link";
-import { Disclosure } from "../planning/visual-ui";
-import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
-import { resolveEquipment } from "../spatial/store";
-import {
-  PreparationIllustration,
-  PreparationIssueRow,
-} from "../spatial/preparation-ui";
-import { planningFacts, missingInformation } from "../spatial/planning-facts";
-import { FactCards } from "./fact-cards";
-import { validateAIOutput } from "./validation";
-import { useSessionState } from "../spatial/active-session";
 import { Button } from "@/components/ui/button";
-import { useAI, useAIState } from "./use-ai";
-import { Privacy, AIState, Lines } from "./shared";
-import { publicPlan, stable, type AIResults } from "./contracts";
-import { confirmedObservations, reportFingerprint } from "./local";
 import type { Plan } from "../spatial/types";
+import { equipmentReportPlan } from "../spatial/report-scope";
+import { ReportSelector } from "../spatial/report-selector";
+import { resolveEquipment } from "../spatial/store";
+import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
+import { useAI, useAIState } from "./use-ai";
+import { Privacy } from "./shared";
+import { publicPlan } from "./contracts";
+import { confirmedObservations, equipmentFingerprint } from "./local";
+import { useSessionState } from "../spatial/active-session";
 export function AISummary({
   plan,
+  equipmentId,
   compact = false,
   journey = false,
 }: {
   plan: Plan;
+  equipmentId?: string;
   compact?: boolean;
   journey?: boolean;
 }) {
-  const ai = useAI("summarise-report"),
-    local = useAIState();
-  const [consent, setConsent] = useSessionState("summary" + ":consent", false),
-    [source, setSource] = useSessionState("summary" + ":source", "");
-  const fingerprint = reportFingerprint(plan, local.state);
-  const facts = planningFacts(plan);
-  const stale =
-    !!local.state.summary && local.state.summary.fingerprint !== fingerprint;
-  const raw =
-    ai.data && source === fingerprint ? ai.data : local.state.summary?.data;
-  let data: AIResults["summarise-report"] | undefined;
-  try {
-    data = raw ? validateAIOutput("summarise-report", raw) : undefined;
-  } catch {
-    /* Preserve stored legacy data without displaying unvalidated guidance. */
-  }
-  const outdated = ai.data ? source !== fingerprint : stale;
-  const summarySaved = Boolean(
-    data &&
-    local.state.summary?.fingerprint === fingerprint &&
-    stable(local.state.summary.data) === stable(raw),
-  );
-  if (journey) {
-    const controls = (
-      <div className="summary-consent">
-        <h3>Using your saved plan</h3>
-        <div className="summary-equipment-preview">
-          {plan.selected.map((id) => {
-            const item = resolveEquipment(plan, id);
-            return item ? (
-              <div key={id}>
-                <EquipmentThumbnail
-                  id={id}
-                  image={item.referenceImage}
-                  name={item.name}
-                  className="h-24 w-full"
-                />
-                <strong>{item.name}</strong>
-              </div>
-            ) : null;
-          })}
-        </div>
-        <Privacy checked={consent} onChange={setConsent} />
-        <Disclosure title="How your data is used">
-          <p>
-            Only your current saved equipment plan and user-confirmed
-            observations are sent to external AI via Vercel AI Gateway. Photos
-            are not saved or included here. Avoid personal details and medical
-            records. No inputs are sent until you choose Generate AI Summary.
-          </p>
-          <p>
-            AI suggestions do not replace confirmed measurements, your supplier
-            or care team. The standard report remains available without consent.
-          </p>
-        </Disclosure>
-        {!plan.selected.length && <p>Save equipment to My Plan first.</p>}
-        {!!plan.selected.length && !publicPlan(plan, plan.selected) && (
-          <p role="status">
-            This plan exceeds AI input limits or contains unsupported inputs.
-            Use the standard report.
-          </p>
-        )}
-        <Button
-          className="w-full"
-          disabled={
-            !consent ||
-            ai.busy ||
-            !plan.selected.length ||
-            !publicPlan(plan, plan.selected)
-          }
-          onClick={() => {
-            setSource(fingerprint);
-            void ai.run({
-              plan: publicPlan(plan, plan.selected),
-              observations: confirmedObservations(plan, local.state),
-            });
-          }}
-        >
-          Generate AI Summary
-        </Button>
-        <AIState busy={ai.busy} error={ai.error} />
-        <Link className="secondary w-full" href="/report">
-          View standard report
-        </Link>
-      </div>
-    );
-    return (
-      <section
-        className="preparation-ai-summary"
-        aria-label="AI preparation summary"
-        data-has-summary={!!data}
-      >
-        {!data ? (
-          <>
-            <header className="preparation-hero">
-              <PreparationIllustration />
-              <h2>Get a clearer next-step plan.</h2>
-              <p>Optional planning support using your saved plan.</p>
-            </header>
-            {controls}
-          </>
-        ) : (
-          <>
-            <p className="preparation-badge badge-checked">
-              AI-assisted · Review required
-            </p>
-            <h2 className="preparation-ai-title">Your AI summary</h2>
-            {outdated ? (
-              <>
-                <p className="safety-note" role="status">
-                  OUTDATED — underlying plan changed; review or generate again.
-                </p>
-                <details className="disclosure">
-                  <summary>View previous AI summary — outdated</summary>
-                  <p>
-                    Historical suggestions only. Current facts remain
-                    authoritative.
-                  </p>
-                  <SummarySections data={{ ...data, missing: [] }} />
-                </details>
-                {controls}
-              </>
-            ) : (
-              <>
-                <div className="preparation-summary-hero">
-                  <PreparationIllustration />
-                  <p>{data.overview}</p>
-                </div>
-                {data.steps.length > 0 && (
-                  <section className="preparation-section">
-                    <h3>AI suggested next steps</h3>
-                    <ol className="preparation-ai-steps">
-                      {data.steps.slice(0, 3).map((text, i) => (
-                        <li key={i}>
-                          <span>{i + 1}</span>
-                          <p>{text}</p>
-                        </li>
-                      ))}
-                    </ol>
-                  </section>
-                )}
-                <section className="preparation-section">
-                  <h3>Resolve recorded planning issues</h3>
-                  <p className="text-caption text-muted">
-                    Calculated from saved inputs, separate from AI
-                    recommendations.
-                  </p>
-                  {facts.issues.slice(0, 3).map((issue) => (
-                    <PreparationIssueRow
-                      key={issue.id}
-                      plan={plan}
-                      issue={issue}
-                      thumbnail
-                    />
-                  ))}
-                  {!facts.issues.length && (
-                    <p>
-                      No unresolved items under your saved criteria. This is not
-                      safety clearance.
-                    </p>
-                  )}
-                </section>
-                <Disclosure title="Full AI summary & questions">
-                  <SummarySections
-                    data={{ ...data, missing: missingInformation(facts) }}
-                  />
-                </Disclosure>
-                <Disclosure title="Generate again">{controls}</Disclosure>
-              </>
-            )}
-            {summarySaved && (
-              <p className="preferred-confirmation" role="status">
-                AI summary saved on this device
-              </p>
-            )}
-            {ai.data && source === fingerprint && !summarySaved && (
-              <div className="preparation-summary-save">
-                <p>
-                  New result is not saved until you choose Save AI summary
-                  locally.
-                </p>
-                <Button
-                  className="secondary w-full"
-                  onClick={() =>
-                    local.save({
-                      ...local.state,
-                      summary: {
-                        data: ai.data!,
-                        model: ai.model,
-                        createdAt: new Date().toISOString(),
-                        fingerprint,
-                      },
-                    })
-                  }
-                >
-                  Save AI summary locally
-                </Button>
-              </div>
-            )}
-            {local.state.summary && (
-              <button
-                className="text-action"
-                onClick={() => {
-                  const next = { ...local.state };
-                  delete next.summary;
-                  local.save(next);
-                  ai.clear();
-                }}
-              >
-                Remove saved AI summary
-              </button>
-            )}
-            {ai.error && (
-              <AIState busy={ai.busy} error={ai.error} available={!!data} />
-            )}
-          </>
-        )}
-        <Disclosure title="Calculated facts & sources">
-          <FactCards facts={facts} showIssues={false} />
-        </Disclosure>
-        {local.warning && <p role="alert">{local.warning}</p>}
-        <p className="text-caption text-muted">
-          AI suggestions require review and do not replace confirmed
-          measurements.
-        </p>
-        {data && (
-          <Link className="primary-summary-link" href="/report">
-            View preparation report
-          </Link>
-        )}
-        <Link className="secondary w-full" href="/my-plan">
-          Back to My Plan
-        </Link>
-      </section>
-    );
-  }
+  const scoped = equipmentReportPlan(plan, equipmentId);
+  if (!scoped || !equipmentId) return <ReportSelector plan={plan} ai />;
   return (
-    <section
-      data-has-summary={!!data}
-      className="panel ai-panel my-5"
-      aria-label="AI preparation summary"
-    >
-      <div className="print-hidden space-y-4">
-        <h2 className="text-h3 font-semibold">AI preparation summary</h2>
-        <p className="text-small text-muted">
-          Optional. Only the current saved plan and user-confirmed observations
-          are sent. Your normal report stays available.
-        </p>
-        {!publicPlan(plan, plan.selected) && (
-          <p className="safety-note">
-            This plan exceeds the current AI input limits or contains
-            unsupported saved inputs. The normal report remains available.
-          </p>
-        )}
-        <p className="text-caption text-muted">
-          {!plan.selected.length
-            ? "Save equipment to My Plan first."
-            : !consent
-              ? "Consent is required to generate an AI summary. Your normal report remains available."
-              : ai.busy
-                ? "Summary request is processing; duplicate submissions are disabled."
-                : "Generate only when you want a new summary; saved results do not regenerate automatically."}
-        </p>
-        <Privacy checked={consent} onChange={setConsent} />
-        <Button
-          type="button"
-          disabled={
-            !consent ||
-            ai.busy ||
-            !plan.selected.length ||
-            !publicPlan(plan, plan.selected)
-          }
-          onClick={() => {
-            setSource(fingerprint);
-            void ai.run({
-              plan: publicPlan(plan, plan.selected),
-              observations: confirmedObservations(plan, local.state),
-            });
-          }}
-        >
-          Generate AI Summary
-        </Button>
-        <AIState busy={ai.busy} error={ai.error} available={!!data} />
-        {ai.data && source === fingerprint && (
-          <Button
-            type="button"
-            onClick={() =>
-              local.save({
-                ...local.state,
-                summary: {
-                  data: ai.data!,
-                  model: ai.model,
-                  createdAt: new Date().toISOString(),
-                  fingerprint,
-                },
-              })
-            }
-          >
-            Save AI summary locally
-          </Button>
-        )}
-        {local.state.summary && (
-          <button
-            className="secondary"
-            type="button"
-            onClick={() => {
-              const next = { ...local.state };
-              delete next.summary;
-              local.save(next);
-              ai.clear();
-            }}
-          >
-            Remove saved AI summary
-          </button>
-        )}
-        {local.warning && <p role="alert">{local.warning}</p>}
-      </div>
-      <div className="mt-5">
-        {compact ? (
-          <details>
-            <summary className="min-h-11 cursor-pointer text-small font-semibold">
-              Saved facts & missing information
-            </summary>
-            <FactCards facts={facts} showIssues={false} />
-          </details>
-        ) : (
-          <FactCards facts={facts} showIssues={false} />
-        )}
-      </div>
-      {data && (
-        <div className="space-y-3 break-words">
-          <p className="mt-4 text-caption text-accent">
-            AI-assisted ·{" "}
-            {outdated
-              ? "OUTDATED — underlying plan changed; review or generate again"
-              : "Review required — not a safety or readiness certification"}
-          </p>
-          {ai.data && (
-            <p className="print-hidden text-caption text-muted">
-              New result is not saved until you choose Save AI summary locally.
-            </p>
-          )}
-          {outdated ? (
-            <details>
-              <summary className="min-h-11 cursor-pointer text-small font-semibold">
-                View previous AI summary — outdated
-              </summary>
-              <p className="text-small">
-                Historical suggestions only. Current recorded facts are shown
-                above.
-              </p>
-              <SummarySections data={{ ...data, missing: [] }} />
-            </details>
-          ) : compact ? (
-            <>
-              <p className="text-small">{data.overview}</p>
-              <details className="ai-full-summary">
-                <summary className="min-h-11 cursor-pointer text-small font-semibold">
-                  View full AI summary
-                </summary>
-                <SummarySections
-                  data={{ ...data, missing: missingInformation(facts) }}
-                />
-              </details>
-            </>
-          ) : (
-            <SummarySections
-              data={{ ...data, missing: missingInformation(facts) }}
-            />
-          )}
-        </div>
-      )}
-    </section>
+    <IndividualSummary
+      key={equipmentId}
+      fullPlan={plan}
+      plan={scoped}
+      id={equipmentId}
+      compact={compact && !journey}
+    />
   );
 }
-function SummarySections({ data }: { data: AIResults["summarise-report"] }) {
+function IndividualSummary({
+  fullPlan,
+  plan,
+  id,
+  compact,
+}: {
+  fullPlan: Plan;
+  plan: Plan;
+  id: string;
+  compact: boolean;
+}) {
+  const ai = useAI("summarise-report", id),
+    local = useAIState(),
+    item = resolveEquipment(plan, id)!;
+  const [consent, setConsent] = useSessionState(
+      `individual-summary:${id}:consent`,
+      false,
+    ),
+    [generatedFor, setGeneratedFor] = useSessionState(
+      `individual-summary:${id}:source`,
+      "",
+    );
+  const fingerprint = equipmentFingerprint(fullPlan, local.state, id),
+    saved = local.state.summaries?.[id];
+  const generated =
+    ai.data && generatedFor === fingerprint ? ai.data : undefined;
+  const data =
+    generated ?? (saved?.fingerprint === fingerprint ? saved.data : undefined);
+  const Heading = compact ? "h2" : "h1";
   return (
-    <>
-      {data.overview && (
-        <>
-          <h3 className="text-small font-semibold">Preparation overview</h3>
-          <p className="text-small">{data.overview}</p>
-        </>
+    <section
+      className={`individual-ai-summary ${compact ? "" : "panel"}`}
+      aria-label={`${item.name} AI summary`}
+    >
+      <Heading
+        className={compact ? "text-h2 font-semibold" : "text-h1 font-semibold"}
+      >
+        AI summary for {item.name}
+      </Heading>
+      <EquipmentThumbnail
+        id={id}
+        image={item.referenceImage}
+        name={item.name}
+        className="h-24 w-24"
+      />
+      <p>
+        Only this equipment’s saved plan and confirmed observations are shared.
+      </p>
+      <Privacy concise checked={consent} onChange={setConsent} />
+      <Button
+        disabled={!consent || ai.busy}
+        onClick={() => {
+          setGeneratedFor(fingerprint);
+          void ai.run({
+            equipmentId: id,
+            plan: publicPlan(plan, [id]),
+            observations: confirmedObservations(plan, local.state),
+          });
+        }}
+      >
+        {ai.busy ? "Preparing summary…" : "Generate AI summary"}
+      </Button>
+      {ai.error && (
+        <p role="alert">{ai.error} Your standard report is still available.</p>
       )}
-      <div className="summary-insights">
-        {[
-          { title: "Key findings", items: data.findings, Icon: Lightbulb },
-          {
-            title: "Attention required",
-            items: data.issues,
-            Icon: ClipboardList,
-          },
-          {
-            title: "Recommended next steps",
-            items: data.steps,
-            Icon: ListChecks,
-          },
-          {
-            title: "Questions for supplier",
-            items: data.supplierQuestions,
-            Icon: MessagesSquare,
-          },
-          {
-            title: "Questions for care team",
-            items: data.careTeamQuestions,
-            Icon: MessagesSquare,
-          },
-          {
-            title: "Missing information · Recorded states",
-            items: data.missing,
-            Icon: CircleHelp,
-          },
-        ]
-          .filter((s) => s.items.length)
-          .map(({ title, items, Icon }) => (
-            <section key={title}>
-              <Icon size={19} aria-hidden />
-              <Lines title={title} items={items} />
-            </section>
-          ))}
-      </div>
-    </>
+      {saved && saved.fingerprint !== fingerprint && (
+        <p role="status">
+          Saved measurements or observations changed. Generate a new summary.
+        </p>
+      )}
+      {data && (
+        <section className="individual-summary-content">
+          <p className="text-small text-accent">
+            AI-assisted · Review required
+          </p>
+          <p>{data.overview}</p>
+          {data.steps.length > 0 && (
+            <>
+              <h2>Next steps</h2>
+              <ul>
+                {data.steps.slice(0, 3).map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {data.findings.length > 0 && (
+            <>
+              <h2>Planning notes</h2>
+              <ul>
+                {data.findings.slice(0, 3).map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+      {generated && (
+        <Button
+          variant="secondary"
+          onClick={() =>
+            local.save({
+              ...local.state,
+              summaries: {
+                ...local.state.summaries,
+                [id]: {
+                  data: generated,
+                  fingerprint,
+                  model: ai.model,
+                  createdAt: new Date().toISOString(),
+                },
+              },
+            })
+          }
+        >
+          Save summary to this report
+        </Button>
+      )}
+      {saved && (
+        <button
+          className="secondary"
+          onClick={() => {
+            if (window.confirm(`Remove the AI summary for ${item.name}?`)) {
+              const summaries = { ...local.state.summaries };
+              delete summaries[id];
+              local.save({ ...local.state, summaries });
+              ai.clear();
+              setGeneratedFor("");
+            }
+          }}
+        >
+          Remove AI summary
+        </button>
+      )}
+      {local.warning && <p role="alert">{local.warning}</p>}
+      <Link
+        className="secondary"
+        href={`/report?equipment=${encodeURIComponent(id)}`}
+      >
+        View standard report
+      </Link>
+      <Link className="secondary" href="/my-plan">
+        Back to My Plan
+      </Link>
+    </section>
   );
 }

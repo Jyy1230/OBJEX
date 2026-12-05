@@ -5,22 +5,29 @@ import { Button } from "@/components/ui/button";
 import type { Plan } from "./types";
 import { readAI } from "../ai/local";
 import { resolveEquipment } from "./store";
+import { equipmentReportPlan, reportFileStem } from "./report-scope";
 import { summaryText } from "./report-data";
 export function ReportActions({
   plan,
   print = false,
+  equipmentId,
 }: {
   plan: Plan;
   print?: boolean;
+  equipmentId?: string;
 }) {
   const [notice, setNotice] = useState(""),
     [fallback, setFallback] = useState("");
+  const id =
+    equipmentId ?? (plan.selected.length === 1 ? plan.selected[0] : undefined);
+  const scoped = equipmentReportPlan(plan, id);
+  const item = id && scoped ? resolveEquipment(scoped, id) : undefined;
   function text() {
     const observations = readAI().observations;
     return (
-      summaryText(plan) +
+      summaryText(plan, undefined, id) +
       "\n\nUser-confirmed observations\n" +
-      plan.selected
+      (scoped?.selected ?? [])
         .flatMap((id) =>
           (observations[id]?.items ?? []).map(
             (item) => `${resolveEquipment(plan, id)?.name ?? id}: ${item}`,
@@ -47,24 +54,21 @@ export function ReportActions({
       ),
       a = document.createElement("a");
     a.href = url;
-    a.download = "ruang-care-plan.txt";
+    a.download = `${reportFileStem(item!.name, id!)}.txt`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     setNotice("Summary download requested.");
   }
+  if (!scoped || !item) return null;
   return (
     <div className="preparation-export print-hidden">
-      <Button
-        className="w-full"
-        disabled={!plan.selected.length}
-        onClick={download}
-      >
+      <Button className="w-full" disabled={!scoped} onClick={download}>
         <Download size={19} aria-hidden />
         Download summary
       </Button>
       <Button
         className="secondary w-full"
-        disabled={!plan.selected.length}
+        disabled={!scoped}
         onClick={() => void copy()}
       >
         <Copy size={19} aria-hidden />

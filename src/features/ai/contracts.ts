@@ -109,6 +109,7 @@ export type AIResults = { [K in AIAction]: z.infer<(typeof outputs)[K]> };
 const n = z.number().finite().min(0).max(10000).optional();
 const allowance = z.object({ value: n, purpose: z.string().max(80) });
 export const measurementsSchema = z.object({
+  previewOrientation: z.enum(["original", "rotated"]).optional(),
   footprintCheck: z.string().max(200).optional(),
   measurementOrigin: z.enum(["user", "supplier"]).optional(),
   width: n,

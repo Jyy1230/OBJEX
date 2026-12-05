@@ -920,3 +920,42 @@ h1,h2,h3 { overflow-wrap: anywhere; }
 .comparison-choice-actions > button { width:100%; min-height:48px; }
 @media(min-width:380px){ .comparison-layout-grid {grid-template-columns:repeat(2,minmax(0,1fr))}.comparison-choice-actions{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media(max-width:374px){ .comparison-option {padding:12px}.comparison-option h2{font-size:14px}.comparison-option-image{height:90px} }
+
+/* Individual reports and concise, accessible planning actions. */
+.simple-plan-item { position:relative; }
+.simple-plan .simple-plan-item-heading { padding-right:40px; }
+.plan-remove { position:absolute; top:12px; right:10px; display:flex; align-items:center; justify-content:center; width:48px; height:48px; color:var(--muted); border-radius:12px; }
+.plan-remove:hover { background:var(--peach); color:var(--error); }
+.plan-essential-size { font-size:15px; line-height:1.6; margin-block:12px 16px; }
+.plan-essential-size > span { display:block; color:var(--muted); }
+.plan-card-actions { display:grid; gap:12px; margin-block:16px; }
+.plan-card-actions > a { width:100%; min-height:48px; }
+.plan-card-secondary { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
+.plan-card-secondary > a,.plan-card-secondary > button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:8px 12px; flex:1; font-size:14px; }
+.report-selector { display:grid; gap:20px; margin-block:20px; }
+.report-selector h1 { margin-bottom:0; }
+.report-selector > a,.report-selector > button { width:100%; min-height:48px; }
+.preparation-export { display:grid; gap:12px; margin-top:24px; margin-bottom:24px; }
+.individual-ai-summary { display:grid; gap:18px; margin-block:20px; }
+.individual-ai-summary > a,.individual-ai-summary > button { width:100%; min-height:48px; }
+.individual-summary-content h2,.report-ai-summary h2 { font-size:20px; font-weight:600; margin-block:16px 10px; }
+.individual-summary-content ul,.report-ai-summary ul,.simple-ai-answer ul { list-style:disc; padding-left:20px; }
+.individual-summary-content li + li,.report-ai-summary li + li,.simple-ai-answer li + li { margin-top:10px; }
+.result-insights { padding:16px; border:1px solid var(--border); border-radius:18px; background:var(--seafoam); margin-block:24px; }
+.result-insights > summary { display:flex; align-items:center; gap:10px; min-height:48px; font-size:17px; font-weight:600; cursor:pointer; }
+.result-insights > summary span { flex:1; }
+.result-insights > summary svg { flex-shrink:0; }
+.result-insights-content { display:grid; gap:18px; padding-top:16px; }
+.result-insights-content > button { width:100%; }
+.simple-ai-answer > section + section { margin-top:20px; }
+.simple-ai-answer h3,.inline-position-options h3 { font-size:19px; font-weight:600; margin-bottom:10px; }
+.simple-ai-answer p + p { margin-top:10px; }
+.simple-ai-answer a,.simple-ai-answer button { width:100%; }
+.inline-position-options { display:grid; gap:16px; }
+.inline-position-options h4 { font-size:16px; font-weight:600; }
+.orientation-preview-context { margin-block:12px; font-size:15px; font-weight:600; color:var(--accent); }
+.rotate-footprint { width:100%; display:flex; align-items:center; justify-content:center; gap:10px; min-height:48px; margin-block:16px 24px; }
+.simple-space-check .privacy-consent,.individual-ai-summary .privacy-consent { font-size:14px; line-height:1.5; }
+.report-item > p + p { margin-top:10px; }
+.report-ai-summary { margin-block:24px; }
+@media(min-width:480px){.plan-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}

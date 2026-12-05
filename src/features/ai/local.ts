@@ -1,10 +1,19 @@
 import { planningFacts, missingInformation } from "../spatial/planning-facts";
 import { validateAIOutput } from "./validation";
+import { validId } from "../spatial/store";
+import { equipmentReportPlan } from "../spatial/report-scope";
 import type { Plan } from "../spatial/types";
 import { publicPlan, stable, outputs, type AIResults } from "./contracts";
 export const AI_KEY = "ruang:ai:v1",
   AI_EVENT = "ruang-ai-updated";
+export type EquipmentSummary = {
+  fingerprint: string;
+  data: AIResults["summarise-report"];
+  model: string;
+  createdAt: string;
+};
 export type AIState = {
+  summaries?: Record<string, EquipmentSummary>;
   observations: Record<string, { items: string[]; confirmedAt: string }>;
   summary?: {
     fingerprint: string;
@@ -32,6 +41,31 @@ export function readAI(): AIState {
             confirmedAt: v.confirmedAt,
           };
       }
+    if (raw.summaries && typeof raw.summaries === "object") {
+      state.summaries = {};
+      for (const [id, value] of Object.entries(raw.summaries)) {
+        if (!validId(id)) continue;
+        const v = value as EquipmentSummary;
+        if (
+          v &&
+          typeof v.fingerprint === "string" &&
+          typeof v.createdAt === "string" &&
+          typeof v.model === "string"
+        ) {
+          const data = outputs["summarise-report"].safeParse(v.data);
+          if (data.success) {
+            try {
+              state.summaries[id] = {
+                ...v,
+                data: validateAIOutput("summarise-report", data.data),
+              };
+            } catch {
+              /* Invalid records do not hide other equipment summaries. */
+            }
+          }
+        }
+      }
+    }
     const summary = raw.summary;
     if (
       summary &&
@@ -75,12 +109,21 @@ export function reportFingerprint(plan: Plan, state: AIState) {
     observations: confirmedObservations(plan, state),
   });
 }
+export function equipmentFingerprint(plan: Plan, state: AIState, id: string) {
+  const scoped = equipmentReportPlan(plan, id);
+  return stable({
+    scope: "individual-equipment-v1",
+    plan: scoped ? publicPlan(scoped, [id]) : null,
+    observations: scoped ? confirmedObservations(scoped, state) : [],
+  });
+}
 export function savedAISummaryText(plan: Plan) {
   try {
     const state = readAI(),
-      s = state.summary;
+      id = plan.selected.length === 1 ? plan.selected[0] : undefined,
+      s = id ? state.summaries?.[id] : undefined;
     if (!s) return [];
-    const stale = s.fingerprint !== reportFingerprint(plan, state);
+    const stale = s.fingerprint !== equipmentFingerprint(plan, state, id!);
     return [
       "\nAI-assisted preparation summary",
       `Created: ${s.createdAt}; ${stale ? "OUTDATED — underlying plan changed. Review or generate again." : "Based on the saved plan at generation time."}`,
