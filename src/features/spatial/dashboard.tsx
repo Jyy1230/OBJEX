@@ -7,7 +7,6 @@ import { usePlan } from "./use-plan";
 import { resolveEquipment } from "./store";
 import { checkedFootprint, fitStatus } from "./footprint";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
-import { Disclosure } from "../planning/visual-ui";
 import { primaryActionClass } from "@/components/ui/button";
 import { AISummary } from "../ai/summary";
 import { ResetPlanAction } from "./reset-plan";
@@ -67,18 +66,6 @@ export function Dashboard() {
             Find equipment
           </Link>
         </div>
-      )}
-      {issues.length > 0 && (
-        <Disclosure title={`Next steps (${issues.length})`}>
-          {issues.map((i) => (
-            <p key={i.id} className="plan-next-step">
-              {i.text}
-              <Link className="text-action" href={i.action.href}>
-                {i.action.label}
-              </Link>
-            </p>
-          ))}
-        </Disclosure>
       )}
       <section className="simple-plan-items" aria-label="Saved equipment">
         {(focused && q.get("view") === "equipment" ? [focused] : ids).map(

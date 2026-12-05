@@ -65,10 +65,6 @@ export function Catalogue() {
         ))}
       </div>
       <Discovery />
-      <p className="mb-3 text-caption text-muted">
-        Malaysian supplier research · 4 December 2026 · Indicative prices;
-        confirm specifications and current quotations.
-      </p>
       <div className="catalogue-grid">
         {equipment
           .filter((i) => category === "All" || i.category === category)

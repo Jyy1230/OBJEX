@@ -48,12 +48,6 @@ export default async function Page({
         Equipment
       </Link>
       <div className="detail-title mb-4">
-        <p className="text-caption text-muted">
-          {item.research
-            ? `${item.id.toUpperCase()} · Supplier research`
-            : "Legacy example planning item"}{" "}
-          · {item.category}
-        </p>
         <h1 className="text-h1 font-semibold">{item.name}</h1>
       </div>
       <div className="equipment-detail grid items-start gap-6 md:grid-cols-2">

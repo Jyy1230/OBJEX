@@ -611,9 +611,6 @@ function ViewerSession({
             ],
           ]}
         />
-        <p className="text-caption text-muted">
-          Model dimensions · Not verified physical product dimensions
-        </p>
         {ready && !dimensions && (
           <p role="status" className="mt-2 text-small text-warning">
             Bounding box dimensions are unavailable for this model.
