@@ -17,7 +17,8 @@ import { removeSavedEquipment } from "./report-scope";
 import { useSearchParams } from "next/navigation";
 import { usePlan } from "./use-plan";
 import { resolveEquipment } from "./store";
-import { checkedFootprint, fitStatus, validDimension } from "./footprint";
+import { checkedFootprint, validDimension } from "./footprint";
+import { savedEquipmentStatus } from "./saved-equipment";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
 import { primaryActionClass } from "@/components/ui/button";
 import { AISummary } from "../ai/summary";
@@ -34,7 +35,7 @@ export function Dashboard() {
     q = useSearchParams();
   if (!ready) return <p role="status">Loading My Plan…</p>;
   const ids = plan.selected.filter((id) => resolveEquipment(plan, id)),
-    statuses = ids.map((id) => fitStatus(plan.measurements[id]));
+    statuses = ids.map((id) => savedEquipmentStatus(plan.measurements[id]));
   const focused =
     q.get("equipment") && ids.includes(q.get("equipment")!)
       ? q.get("equipment")
@@ -63,9 +64,7 @@ export function Dashboard() {
     },
     {
       label: "Not checked",
-      value: statuses.filter(
-        (s) => s === "Not checked yet" || s === "Measurements needed",
-      ).length,
+      value: statuses.filter((s) => s === "Not checked").length,
       Icon: Clock,
       kind: "unchecked",
     },
@@ -123,18 +122,13 @@ export function Dashboard() {
               const item = resolveEquipment(plan, id)!,
                 m = plan.measurements[id],
                 r = checkedFootprint(m),
-                status = fitStatus(m);
+                status = savedEquipmentStatus(m);
               const step = r
                 ? "results"
                 : validDimension(m?.width) && validDimension(m?.depth)
                   ? "room"
                   : "equipment";
-              const action =
-                status === "Not checked yet"
-                  ? "Check if it fits"
-                  : status === "Measurements needed"
-                    ? "Enter measurements"
-                    : "View result";
+              const action = r ? "View result" : "Check if it fits";
               return (
                 <article
                   className="calm-equipment-card"
@@ -193,7 +187,12 @@ export function Dashboard() {
                     </div>
                     <div>
                       <dt>Room</dt>
-                      <dd>{dimensions(m?.roomWidth, m?.roomDepth)}</dd>
+                      <dd>
+                        {validDimension(m?.roomWidth) &&
+                        validDimension(m?.roomDepth)
+                          ? dimensions(m?.roomWidth, m?.roomDepth)
+                          : "Not measured"}
+                      </dd>
                     </div>
                   </dl>
                   <Link

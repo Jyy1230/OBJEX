@@ -4,15 +4,17 @@ export function ViewerGuidance({
   calibration,
   dimensionMatch,
   heightContext,
+  showDimensions = true,
 }: {
   calibration?: CatalogueCalibration;
   dimensionMatch: boolean | null;
   heightContext?: string;
+  showDimensions?: boolean;
 }) {
   return (
     <section className="viewer-guidance" aria-label="AR preview guidance">
       <h2>{viewerGuidanceTitle(calibration, dimensionMatch)}</h2>
-      {calibration && (
+      {calibration && showDimensions && (
         <p className="viewer-guidance-size">
           {[
             calibration.dimensions.x,

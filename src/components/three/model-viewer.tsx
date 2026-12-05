@@ -36,6 +36,7 @@ type Props = {
   calibration?: CatalogueCalibration;
   iosSrc?: string;
   heightContext?: string;
+  showDimensions?: boolean;
   physicalDimensions?: {
     width?: number;
     depth?: number;
@@ -67,6 +68,7 @@ function ViewerSession({
   alt,
   calibration,
   heightContext,
+  showDimensions = true,
   iosSrc,
   physicalDimensions,
   onModelError,
@@ -523,6 +525,7 @@ function ViewerSession({
         View in your room
       </Button>
       <ViewerGuidance
+        showDimensions={showDimensions}
         calibration={fixed ? calibration : undefined}
         dimensionMatch={dimensionMatch}
         heightContext={heightContext}
@@ -591,32 +594,34 @@ function ViewerSession({
       <p role="status" aria-live="polite" className="text-small text-accent">
         {arMessage}
       </p>
-      <section aria-labelledby="model-dimensions">
-        <h2 id="model-dimensions" className="text-small font-semibold">
-          {file ? "Original geometry dimensions" : "Model bounding box"}
-        </h2>
-        <Metrics
-          values={[
-            [
-              "Width (X)",
-              dimensions ? `${(dimensions.x * 100).toFixed(1)} cm` : "—",
-            ],
-            [
-              "Depth (Z)",
-              dimensions ? `${(dimensions.z * 100).toFixed(1)} cm` : "—",
-            ],
-            [
-              "Height (Y)",
-              dimensions ? `${(dimensions.y * 100).toFixed(1)} cm` : "—",
-            ],
-          ]}
-        />
-        {ready && !dimensions && (
-          <p role="status" className="mt-2 text-small text-warning">
-            Bounding box dimensions are unavailable for this model.
-          </p>
-        )}
-      </section>
+      {showDimensions && (
+        <section aria-labelledby="model-dimensions">
+          <h2 id="model-dimensions" className="text-small font-semibold">
+            {file ? "Original geometry dimensions" : "Model bounding box"}
+          </h2>
+          <Metrics
+            values={[
+              [
+                "Width (X)",
+                dimensions ? `${(dimensions.x * 100).toFixed(1)} cm` : "—",
+              ],
+              [
+                "Depth (Z)",
+                dimensions ? `${(dimensions.z * 100).toFixed(1)} cm` : "—",
+              ],
+              [
+                "Height (Y)",
+                dimensions ? `${(dimensions.y * 100).toFixed(1)} cm` : "—",
+              ],
+            ]}
+          />
+          {ready && !dimensions && (
+            <p role="status" className="mt-2 text-small text-warning">
+              Bounding box dimensions are unavailable for this model.
+            </p>
+          )}
+        </section>
+      )}
       {file && arScale && (
         <section>
           <h3 className="text-small font-semibold">

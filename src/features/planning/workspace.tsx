@@ -4,17 +4,14 @@ import { usePlan } from "../spatial/use-plan";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { EquipmentCard } from "./equipment-card";
-import {
-  ArrowLeftRight,
-  Ruler,
-  Check,
-  Plus,
-  ClipboardList,
-} from "lucide-react";
+import { ArrowLeftRight, Ruler, Plus } from "lucide-react";
 import { EquipmentThumbnail } from "./equipment-thumbnail";
 import { assetForEquipment, contextPath } from "./assets";
 import { Metrics } from "./visual-ui";
-import { Button } from "@/components/ui/button";
+import { primaryActionClass } from "@/components/ui/button";
+import { SupplierAction } from "./supplier-action";
+import { supplierUrlForEquipment } from "./supplier-url";
+import { savedPlanPath } from "../spatial/session";
 import { catalogueCalibrations } from "./calibration";
 import { catalogueMeasurements } from "./default-measurements";
 import { equipment, categories } from "./catalogue";
@@ -23,7 +20,7 @@ import { type PlanningMeasurements } from "./fit";
 function dimension(value: unknown) {
   return typeof value === "number" && value > 0 && Number.isFinite(value)
     ? `${value} cm`
-    : "Not entered";
+    : "—";
 }
 function confirmedSizes(m: PlanningMeasurements | undefined) {
   return (
@@ -123,57 +120,27 @@ export function Catalogue() {
   );
 }
 export function EquipmentActions({ id }: { id: string }) {
-  const { plan, update, ready, warning, saved } = usePlan();
-  const selected = plan.selected.includes(id);
+  const { plan } = usePlan();
+  const path = contextPath("/space-fit", id);
+  const name = equipment.find((item) => item.id === id)?.name ?? "equipment";
   return (
-    <div className="detail-actions mt-5">
-      <div className="detail-main-actions">
-        <Link
-          href={`/space-fit?equipment=${id}`}
-          className="action-button plan-equipment-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-accent px-3 text-small font-semibold text-white"
-        >
-          <Ruler size={16} />
-          Plan with this equipment
+    <div className="equipment-detail-actions">
+      <Link
+        className={primaryActionClass + " equipment-check-action"}
+        href={plan.selected.includes(id) ? savedPlanPath(path) : path}
+      >
+        <Ruler size={20} aria-hidden />
+        Check if it fits
+      </Link>
+      <div
+        className={`equipment-secondary-actions ${supplierUrlForEquipment(id) ? "has-supplier" : ""}`}
+      >
+        <Link href={contextPath("/compare", id)} className="secondary">
+          <ArrowLeftRight size={20} aria-hidden />
+          <span>Compare</span>
         </Link>
-        <Button
-          variant="secondary"
-          className="detail-add-plan"
-          disabled={!ready || selected}
-          onClick={() =>
-            update({
-              ...plan,
-              selected: [...plan.selected, id],
-              measurements: {
-                ...plan.measurements,
-                [id]: catalogueMeasurements(id, plan.measurements[id]),
-              },
-            })
-          }
-        >
-          {selected ? <Check size={16} /> : <ClipboardList size={16} />}{" "}
-          {selected ? "In My Plan" : "Add to My Plan"}
-        </Button>
+        <SupplierAction id={id} name={name} />
       </div>
-      <div className="detail-secondary-actions">
-        <Link href={`/compare?equipment=${id}`} className="secondary">
-          <ArrowLeftRight size={17} aria-hidden="true" />
-          <span>Compare options</span>
-        </Link>
-      </div>
-      {saved > 0 && !warning && (
-        <p
-          key={saved}
-          role="status"
-          className="saved-feedback text-caption text-success"
-        >
-          Saved to My Plan
-        </p>
-      )}
-      {warning && (
-        <p role="alert" className="text-small text-error">
-          {warning}
-        </p>
-      )}
     </div>
   );
 }
@@ -209,11 +176,6 @@ export function EquipmentMeasurements({ id }: { id: string }) {
             Your measurements differ from the model preview.
           </p>
         )}
-      <p className="text-caption text-muted">
-        {confirmedSizes(m) || m.measurementOrigin === "user"
-          ? "Your dimensions"
-          : "Supplier dimensions"}
-      </p>
     </section>
   );
 }

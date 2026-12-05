@@ -114,3 +114,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Current navigation is Home / Equipment / AR / My Plan. No Discover, Visualise or Check secondary tabs. AR uses the existing `/import` page directly without equipment selection; contextual imports still accept equipment IDs.
 - Catalogue custom creation uses the shared plan-add style for a compact + Add button on the right of the Equipment title. No catalogue-bottom import button or floating + action. Preserve standalone space-check selection, custom comparisons and saved equipment actions.
 - Legacy Equipment tool URLs resolve gracefully. Reuse existing upload/viewer/AR and calculation paths; imported GLBs remain temporary and are never stored by saving equipment. Do not change model processing or imply physical AR verification.
+
+## Equipment detail saving
+- Detail-header stars toggle saved membership, never preference; confirm removal and preserve historical measurements/results. Save without a check uses catalogue physical/source dimensions only and never fabricates a check signature. No separate favourites store.
+- My Plan labels every record without a current valid result Not checked, with Check if it fits and Not measured for missing room dimensions. Preserve explicit result saves, deduplication and per-equipment reports/AI.
+- On catalogue details, show only Equipment size; hide model bounding-box and repeated calibration size rows through presentation props. Retain internal dimensions, model processing, calibration and native AR behaviour.

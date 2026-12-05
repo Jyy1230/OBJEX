@@ -11,6 +11,7 @@ import {
   EquipmentActions,
   EquipmentMeasurements,
 } from "@/features/planning/workspace";
+import { EquipmentDetailHeader } from "@/features/planning/equipment-detail-header";
 import { Disclosure } from "@/features/planning/visual-ui";
 import {
   ProductInfo,
@@ -47,9 +48,7 @@ export default async function Page({
         <ArrowLeft size={18} />
         Equipment
       </Link>
-      <div className="detail-title mb-4">
-        <h1 className="text-h1 font-semibold">{item.name}</h1>
-      </div>
+      <EquipmentDetailHeader id={item.id} name={item.name} />
       <div className="equipment-detail grid items-start gap-6 md:grid-cols-2">
         <div className="relative overflow-hidden rounded-[24px]">
           {asset.model ? (
@@ -57,6 +56,7 @@ export default async function Page({
               src={asset.model.src}
               alt={asset.model.alt}
               sample={false}
+              showDimensions={false}
               calibration={catalogueCalibrations[item.id]}
               iosSrc={asset.model.usdz}
               heightContext={
@@ -88,26 +88,26 @@ export default async function Page({
           )}
         </div>
         <div>
-          <ProductInfo id={item.id} compact />
+          <ProductInfo id={item.id} compact supplierAction={false} />
           <EquipmentMeasurements id={item.id} />
           <EquipmentActions id={item.id} />
-          {!asset.model && (
-            <>
-              <Link
-                className={"secondary w-full mt-3"}
-                href={contextPath("/import", item.id)}
-              >
-                <Upload size={18} />
-                Import matching model
-              </Link>
-              <p className="mt-2 text-caption text-muted">
-                3D preview unavailable for this product. Measurement-based
-                planning and comparison remain available. Import a matching GLB
-                optionally.
-              </p>
-            </>
-          )}
           <Disclosure title="Specifications">
+            {!asset.model && (
+              <>
+                <Link
+                  className={"secondary w-full mt-3"}
+                  href={contextPath("/import", item.id)}
+                >
+                  <Upload size={18} />
+                  Import matching model
+                </Link>
+                <p className="mt-2 text-caption text-muted">
+                  3D preview unavailable for this product. Measurement-based
+                  planning and comparison remain available. Import a matching
+                  GLB optionally.
+                </p>
+              </>
+            )}
             <ProductInfo
               id={item.id}
               specificationsOnly

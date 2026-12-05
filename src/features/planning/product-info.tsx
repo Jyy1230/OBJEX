@@ -64,8 +64,13 @@ export function ProductInfo({
       {!specificationsOnly && (
         <>
           <p className="supplier-name">{r.supplier}</p>
-          <p className="supplier-price">{priceLabel(item)}</p>
-          <p className="text-caption text-muted">Indicative price</p>
+          <p className="supplier-price">
+            {compact ? "Est. " : ""}
+            {priceLabel(item)}
+          </p>
+          {!compact && (
+            <p className="text-caption text-muted">Indicative price</p>
+          )}
         </>
       )}
       {!compact && (

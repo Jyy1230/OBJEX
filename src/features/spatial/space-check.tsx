@@ -270,7 +270,7 @@ export function SpaceCheck({
             >
               <Star
                 size={20}
-                fill={isSaved ? "currentColor" : "none"}
+                fill={plan.selected.includes(id) ? "currentColor" : "none"}
                 aria-hidden
               />
               {isSaved ? "Saved to My Plan" : "Save to My Plan"}
