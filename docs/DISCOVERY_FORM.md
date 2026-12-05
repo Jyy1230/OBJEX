@@ -1,23 +1,43 @@
-# Equipment discovery form
+# Situation-led equipment finder
 
-The shared Find equipment with AI accordion retains its original heading, icon,
-colours and accessibility text scaling. The form has one needs/activities text
-area, optional multi-select equipment chips and an optional room selector.
-Hospital bed, Home mobility and Bathroom support example chips populate the
-existing prompts and synchronise category/room selection without submitting.
-Rent/purchase and RM budget remain optional under Budget & preferences.
+The existing sparkle accordion is titled “What equipment do I need?”. One
+natural-language description replaces the separate room, category and preference
+fields. The three quick-start chips fill the description only; they neither
+select categories nor submit. Consent, loading/error states and manual browsing
+remain available. Existing catalogue filters are unchanged.
 
-The combined description is sent as `text`; the existing required `activity`
-string is empty because there is no separate activity field. No user content is
-fabricated or duplicated. Unspecified room/budget are omitted and the existing
-Not decided preference is retained. Request schemas, backend validation, intent
-inference/conflicts, recommendation filtering and result actions are unchanged.
+The request uses `text` plus `discoveryMode: "situation"`. No room, budget,
+preference, saved-plan data or fabricated structured values are sent. The
+situation-mode context provides all active predefined catalogue categories and
+research, rather than pre-filtering candidates by keywords. The model reads
+explicit room/budget/rental preferences from the original description; missing
+preferences remain unspecified. Legacy structured clients retain their previous
+intent matching and conflict checks.
 
-One explicit external-AI consent checkbox and a short privacy reminder precede
-the full-width Find equipment button. The shared limitation notice remains.
-No automatic submissions, retries or extra AI calls are introduced.
+The discovery-only system instructions and strict situation-generation schema
+require a concise goal, up to three distinct category recommendations with up
+to two brief bullets each, and one next step. Existing recommendation/confirm/
+question arrays remain empty for compatibility. General response validation still
+accepts legacy envelopes, which can be grouped into categories without product
+invention. Both server and client constrain and deduplicate category results;
+unknown/unavailable categories and empty cards are omitted. Safety validation,
+server rate limits, budget controls and zero automatic retries remain intact.
 
-Validation: `tests/discovery-intent.test.ts` and `scripts/verify-discovery.mjs`
-cover optional-field submission, payload mapping, consent, budget/intent
-validation, multi-select, example prompts, filtered results and A/A+/A++ layouts
-at 320/390/1280 px. Browser AI responses are intercepted fixtures, never paid calls.
+Results use a seafoam goal, existing category illustrations, concise bullet
+lists, filtered-catalogue Explore options links and a beige next step. Edit
+description retains the text and resets consent for the next request. Empty or
+invalid responses retain manual browsing; no filler categories are manufactured.
+Comparison AI remains disabled. Other AI tools and product/model data are untouched.
+
+Verification without live AI calls:
+
+- `node --conditions=react-server --import tsx --test tests/discovery-intent.test.ts tests/discovery-finder.test.ts tests/ai-reliability.test.ts`
+- `node scripts/verify-discovery.mjs` against the running production build,
+  setting `RUANG_PLAYWRIGHT_MODULE` to an existing Playwright module if necessary.
+- Browser fixtures exercise the supplied hospital-discharge description, category
+  links and filters, product entry and a measured space check, retained editing,
+  consent/loading, empty/invalid/service-error handling, and A/A+/A++ on mobile
+  and desktop without overflow. AI endpoint responses are intercepted fixtures.
+
+These tests verify the prompt/context contract and complete application journey.
+Live model interpretation quality has not been represented as a paid test call.

@@ -16,8 +16,8 @@ links and no website controls. See [print behaviour and actual PDF checks](docs/
 
 ## Equipment discovery
 
-Find equipment with AI uses one needs field, compact examples and optional budget
-preferences. See [form behaviour and fixture checks](docs/DISCOVERY_FORM.md).
+“What equipment do I need?” uses one situation description and compact examples,
+then suggests exploratory categories with links to the existing catalogue filters. See [form behaviour and fixture checks](docs/DISCOVERY_FORM.md).
 
 ## Room photo insights
 

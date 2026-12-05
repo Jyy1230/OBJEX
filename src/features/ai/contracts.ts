@@ -57,6 +57,17 @@ export const specificationSchema = z.object({
 });
 export const outputs = {
   "discover-equipment": z.object({
+    goal: z.string().max(240).optional(),
+    categories: z
+      .array(
+        z.object({
+          category: z.enum(discoveryCategories),
+          bullets: z.array(z.string().min(1).max(240)).max(2),
+        }),
+      )
+      .max(3)
+      .optional(),
+    nextStep: z.string().max(240).optional(),
     recommendations: z
       .array(
         z.object({
@@ -105,6 +116,12 @@ export const outputs = {
     missing: list,
   }),
 };
+/** Situation-led generation requires the new fields; general validation still accepts legacy envelopes. */
+export const discoverySituationOutput = outputs["discover-equipment"].extend({
+  goal: z.string().min(1).max(240),
+  categories: outputs["discover-equipment"].shape.categories.unwrap(),
+  nextStep: z.string().min(1).max(240),
+});
 export type AIResults = { [K in AIAction]: z.infer<(typeof outputs)[K]> };
 const n = z.number().finite().min(0).max(10000).optional();
 const allowance = z.object({ value: n, purpose: z.string().max(80) });
@@ -194,6 +211,7 @@ export const requestSchema = z
     consent: z.literal(true),
     session: z.string().uuid(),
     text: z.string().max(6000).optional(),
+    discoveryMode: z.literal("situation").optional(),
     image: z.string().max(1_400_000).optional(),
     room: z.enum(["Bedroom", "Living room", "Bathroom", "Other"]).optional(),
     equipmentId: id.optional(),

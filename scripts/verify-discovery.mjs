@@ -44,190 +44,132 @@ async function context(options = {}) {
   return c;
 }
 
+const description =
+  "My elderly mother is coming home from the hospital soon. She has difficulty getting out of bed and moving around independently. I want to prepare a comfortable space for her but I'm not sure what equipment to look for.";
+const fixture = {
+  goal: "Explore equipment options for your mother's return home and daily movement.",
+  categories: [
+    {
+      category: "Hospital Beds",
+      bullets: [
+        "Explore adjustable bed options when reviewing support for getting up.",
+        "Compare product dimensions with the available space in the bedroom.",
+      ],
+    },
+    {
+      category: "Walking Aids",
+      bullets: [
+        "Explore walking support options to discuss with your supplier and care team.",
+      ],
+    },
+    {
+      category: "Wheelchairs",
+      bullets: [
+        "Explore seated mobility options for moving between spaces at home.",
+        "Check product dimensions and discuss suitability with your care team.",
+      ],
+    },
+  ],
+  nextStep:
+    "Explore product options, then check the available space using confirmed measurements.",
+  recommendations: [],
+  confirm: [],
+  questions: [],
+};
 try {
   const c = await context(),
     p = await c.newPage();
   p.setDefaultTimeout(15000);
-  const calls = [];
   p.on("pageerror", (e) => report.errors.push(e.message));
+  const calls = [];
+  let responseMode = "normal",
+    release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
   await p.route("**/api/ai/discover-equipment", async (route) => {
-    calls.push(route.request().postDataJSON());
-    const item = (equipmentId) => ({
-      equipmentId,
-      reason: "Review the model's dimensions.",
-      considerations: [],
-    });
-    await route.fulfill({
-      json: {
-        data: {
-          recommendations: [item("wc-001"), item("bed-001"), item("cc-001")],
-          confirm: [],
-          questions: [],
+    const body = route.request().postDataJSON();
+    calls.push(body);
+    assert.equal(body.discoveryMode, "situation");
+    assert.equal(body.consent, true);
+    for (const key of ["room", "discovery", "plan", "image"])
+      assert.equal(body[key], undefined);
+    if (calls.length === 1) await gate;
+    if (responseMode === "error")
+      return route.fulfill({
+        status: 503,
+        json: {
+          error: "AI temporarily unavailable. Continue manually.",
+          code: "service",
         },
+      });
+    return route.fulfill({
+      json: {
+        data:
+          responseMode === "empty"
+            ? { ...fixture, categories: [] }
+            : responseMode === "invalid"
+              ? { bad: "response" }
+              : fixture,
         source: "live-ai",
         model: "mock-browser",
       },
     });
   });
   await p.goto(base + "/");
-  const panel = p.locator(".equipment-discovery");
-  await panel.locator(":scope > summary").click();
-  assert.equal(
-    await panel
-      .getByText("Tell us your needs and explore suitable equipment options.", {
-        exact: true,
-      })
-      .count(),
-    1,
-  );
+  const panel = p.locator(".equipment-discovery:visible");
+  const open = async () => {
+    if ((await panel.getAttribute("open")) === null)
+      await panel.locator(":scope > summary").click();
+  };
+  await open();
   assert.equal(await panel.locator("textarea").count(), 1);
-  assert.equal(
-    await panel
-      .getByLabel("Daily activities needing support (optional)")
-      .count(),
-    0,
-  );
+  assert.equal(await panel.locator("select,fieldset").count(), 0);
   const need = panel.getByRole("textbox", {
-    name: "What do you need help with?",
+    name: "Tell us about your situation",
     exact: true,
   });
-  assert.equal(
-    await need.getAttribute("placeholder"),
-    "e.g. Preparing a bedroom for my elderly mother after discharge.",
-  );
-  const room = panel.getByRole("combobox", {
-    name: "Where will you use it?",
-    exact: true,
-  });
-  const submit = panel.getByRole("button", {
-    name: "Find equipment",
-    exact: true,
-  });
-  const consent = panel.getByRole("checkbox", {
-    name: "I agree to share these inputs with external AI via Vercel AI Gateway.",
-    exact: true,
-  });
-  const preferences = panel.locator(".discovery-preferences");
-  assert.equal(await preferences.getAttribute("open"), null);
-  assert.ok(await submit.isDisabled());
-  const examples = [
-    [
-      "Hospital bed",
-      "Plan space for a hospital bed in a bedroom",
-      "Hospital Beds",
-      "Bedroom",
-    ],
-    ["Home mobility", "Find a wheelchair for use at home", "Wheelchairs", ""],
-    [
-      "Bathroom support",
-      "Explore a commode chair for the bathroom",
-      "Commode Chairs",
-      "Bathroom",
-    ],
-  ];
-  for (const [label, text, category, place] of examples) {
+  const consent = panel.getByRole("checkbox");
+  const submit = () =>
+    panel.getByRole("button", { name: "Find equipment", exact: true });
+  assert.ok(await submit().isDisabled());
+  for (const label of [
+    "Preparing for hospital discharge",
+    "Helping a loved one move around",
+    "Making the bathroom easier to use",
+  ]) {
     await panel.getByRole("button", { name: label, exact: true }).click();
-    assert.equal(await need.inputValue(), text);
-    assert.equal(await room.inputValue(), place);
-    assert.equal(
-      await panel
-        .getByRole("button", { name: category, exact: true })
-        .getAttribute("aria-pressed"),
-      "true",
-    );
+    assert.ok((await need.inputValue()).length > 40);
   }
-  assert.ok(await submit.isDisabled());
   assert.equal(calls.length, 0);
-  await panel
-    .getByRole("button", { name: "Commode Chairs", exact: true })
-    .click();
-  await panel.getByRole("button", { name: "Wheelchairs", exact: true }).click();
-  await panel
-    .getByRole("button", { name: "Walking Aids", exact: true })
-    .click();
-  assert.equal(await panel.locator("[aria-pressed=true]").count(), 2);
-  await panel.getByRole("button", { name: "Wheelchairs", exact: true }).click();
-  await panel
-    .getByRole("button", { name: "Walking Aids", exact: true })
-    .click();
-  const description =
-    "Preparing at home after discharge and needing help with daily activities.";
   await need.fill(description);
-  await room.selectOption("");
+  assert.ok(await submit().isDisabled());
   await consent.check();
-  await submit.click();
+  await submit().click();
   await panel
-    .getByRole("heading", { name: "Lynx Lite 20-inch", exact: true })
+    .getByRole("button", { name: "Finding equipment…", exact: true })
+    .waitFor();
+  assert.ok(
+    await panel
+      .getByRole("button", { name: "Finding equipment…", exact: true })
+      .isDisabled(),
+  );
+  release();
+  await panel
+    .getByRole("heading", { name: "Equipment to explore", exact: true })
     .waitFor();
   assert.equal(calls.length, 1);
   assert.equal(calls[0].text, description);
-  assert.deepEqual(calls[0].discovery, {
-    categories: [],
-    activity: "",
-    terms: "Not decided",
-  });
-  assert.equal(calls[0].room, undefined);
-  assert.equal(calls[0].consent, true);
-  await need.fill("I need a wheelchair in my bedroom");
-  await room.selectOption("Bathroom");
-  assert.ok(await submit.isDisabled());
-  assert.match(
-    await panel.getByRole("alert").innerText(),
-    /Please confirm the room/,
-  );
-  assert.equal(calls.length, 1);
-  await room.selectOption("Bedroom");
-  await preferences.locator("summary").click();
-  const budget = panel.getByRole("spinbutton", {
-    name: "Budget in RM (optional)",
-    exact: true,
-  });
-  await budget.fill("-1");
-  await submit.click();
-  assert.equal(calls.length, 1);
-  assert.equal(await budget.evaluate((e) => e.validity.rangeUnderflow), true);
-  await budget.fill("200");
-  await panel
-    .getByRole("combobox", { name: "Rent or purchase", exact: true })
-    .selectOption("Rent");
-  await submit.click();
-  await panel
-    .getByRole("heading", { name: "Lynx Lite 20-inch", exact: true })
-    .waitFor();
-  assert.equal(calls.length, 2);
-  assert.equal(calls[1].discovery.budget, 200);
-  assert.equal(calls[1].discovery.terms, "Rent");
-  assert.equal(calls[1].room, "Bedroom");
-  assert.deepEqual(calls[1].discovery.categories, ["Wheelchairs"]);
-  assert.equal(
-    await panel
-      .getByRole("link", { name: "Explore equipment", exact: true })
-      .count(),
-    1,
-  );
-  await panel
-    .getByRole("button", { name: "Walking Aids", exact: true })
-    .click();
-  assert.ok(await submit.isDisabled());
-  assert.match(
-    await panel.getByRole("alert").innerText(),
-    /equipment types do not match/,
-  );
-  await panel
-    .getByRole("button", { name: "Walking Aids", exact: true })
-    .click();
-  await consent.uncheck();
-  assert.ok(await submit.isDisabled());
-  await panel
-    .getByRole("button", { name: "Bathroom support", exact: true })
-    .click();
-  assert.equal(await room.inputValue(), "Bathroom");
-  assert.equal(
-    await panel
-      .getByRole("link", { name: "Explore equipment", exact: true })
-      .count(),
-    0,
-  );
+  assert.equal(await panel.locator(".finder-category-card").count(), 3);
+  assert.equal(await panel.locator("textarea,select").count(), 0);
+  for (const card of await panel.locator(".finder-category-card").all()) {
+    assert.ok((await card.locator("li").count()) <= 2);
+    for (const text of await card.locator("li").allTextContents())
+      assert.ok(text.split(/\s+/).length <= 15);
+    await card.locator("img").evaluate((e) => e.decode());
+  }
+  const result = panel.locator(".finder-results");
+  assert.equal(await result.locator("details").count(), 0);
   for (const size of ["Standard", "Large", "Extra large"]) {
     await p.getByRole("button", { name: /^Text size:/ }).click();
     await p.getByRole("radio", { name: size, exact: true }).check();
@@ -239,43 +181,149 @@ try {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
-      assert.equal(
-        await need.evaluate((e) => getComputedStyle(e).fontSize),
-        "16px",
-      );
-      for (const box of await panel
-        .locator("button")
-        .evaluateAll((nodes) =>
-          nodes.map((e) => ({ w: e.offsetWidth, h: e.offsetHeight })),
-        ))
-        assert.ok(box.w >= 44 && box.h >= 44);
+      for (const button of await panel
+        .locator(".finder-action,.discovery-submit")
+        .all())
+        assert.ok(
+          await button.evaluate(
+            (e) =>
+              e.offsetHeight >= 44 &&
+              getComputedStyle(e).borderRadius === "12px" &&
+              e.scrollWidth <= e.clientWidth,
+          ),
+        );
+    }
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
+  await panel.screenshot({ path: dir + "/finder-results-mobile-xlarge.png" });
+  await p.getByRole("button", { name: /^Text size:/ }).click();
+  await p.getByRole("radio", { name: "Standard", exact: true }).check();
+  await p.keyboard.press("Escape");
+  for (const category of ["Hospital Beds", "Walking Aids", "Wheelchairs"]) {
+    const link = panel.getByRole("link", {
+      name: "Explore options: " + category,
+      exact: true,
+    });
+    assert.equal(
+      await link.getAttribute("href"),
+      "/equipment?category=" + encodeURIComponent(category),
+    );
+    await link.click();
+    await p.waitForURL("**/equipment?category=*");
+    await p.locator(".equipment-card:not(.category-card)").first().waitFor();
+    const expected = { "Hospital Beds": 3, "Walking Aids": 2, Wheelchairs: 3 }[
+      category
+    ];
+    assert.equal(
+      await p.locator(".equipment-card:not(.category-card)").count(),
+      expected,
+    );
+    if (category === "Wheelchairs") {
+      await p
+        .getByRole("link", {
+          name: "View details: Lynx Lite 20-inch",
+          exact: true,
+        })
+        .click();
+      await p.waitForURL("**/equipment/wc-001");
+      await p
+        .getByRole("link", { name: "Check if it fits", exact: true })
+        .click();
+      await p.getByRole("button", { name: "Continue", exact: true }).click();
+      await p
+        .getByRole("spinbutton", { name: "Room width (cm)", exact: true })
+        .fill("200");
+      await p
+        .getByRole("spinbutton", { name: "Room length (cm)", exact: true })
+        .fill("240");
+      await p
+        .getByRole("button", { name: "Check if it fits", exact: true })
+        .click();
+      await p.getByRole("heading", { name: "It fits!", exact: true }).waitFor();
+    }
+    await p.getByRole("link", { name: "Home", exact: true }).click();
+    await p.waitForURL(base + "/");
+    await open();
+    await panel
+      .getByRole("heading", { name: "Equipment to explore", exact: true })
+      .waitFor();
+  }
+  assert.equal(calls.length, 1);
+  await panel
+    .getByRole("button", { name: "Edit description", exact: true })
+    .click();
+  assert.equal(await need.inputValue(), description);
+  assert.ok(!(await consent.isChecked()));
+  for (const size of ["Standard", "Large", "Extra large"]) {
+    await p.getByRole("button", { name: /^Text size:/ }).click();
+    await p.getByRole("radio", { name: size, exact: true }).check();
+    await p.keyboard.press("Escape");
+    for (const width of [320, 390, 1280]) {
+      await p.setViewportSize({ width, height: 900 });
       assert.ok(
-        await submit.evaluate(
-          (e) => e.offsetWidth === e.parentElement.clientWidth,
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
         ),
-      );
-      assert.equal(
-        await panel
-          .locator(":scope > summary")
-          .evaluate((e) => getComputedStyle(e).fontSize),
-        "15px",
       );
     }
   }
   await p.setViewportSize({ width: 390, height: 844 });
-  await panel.screenshot({ path: dir + "/discovery-mobile-xlarge.png" });
-  assert.deepEqual(report.errors, []);
-  assert.equal(calls.length, 2);
-  report.checks.push(
-    "Compact examples populate the combined need, categories and room; multi-select toggles remain independent.",
-    "Consent/empty needs, room/category conflicts and invalid budget prevent submission; omitted optional fields and explicit preferences map to the existing schema.",
-    "Recommendations remain filtered, stale results clear, and A/A+/A++ at 320/390/1280 have no overflow with 44px controls. All AI responses are intercepted fixtures.",
+  await panel.screenshot({ path: dir + "/finder-form-mobile-xlarge.png" });
+  responseMode = "empty";
+  await need.fill(
+    description + " I am still unsure which category to explore.",
   );
+  await consent.check();
+  await submit().click();
+  await panel.getByText(/No clear equipment categories yet/).waitFor();
+  assert.equal(await panel.locator(".finder-category-card").count(), 0);
+  await panel
+    .getByRole("button", { name: "Edit description", exact: true })
+    .click();
+  await need.fill(description + " Please help me explore options.");
+  await consent.check();
+  responseMode = "invalid";
+  await submit().click();
+  await panel.getByRole("alert").waitFor();
+  assert.equal(await panel.locator(".finder-category-card").count(), 0);
+  assert.ok(
+    await panel
+      .getByRole("link", { name: "Browse equipment", exact: true })
+      .isVisible(),
+  );
+  responseMode = "error";
+  await need.fill(description + " I have not chosen any equipment.");
+  await submit().click();
+  await panel
+    .getByRole("alert")
+    .filter({ hasText: "temporarily unavailable" })
+    .waitFor();
+  assert.equal(calls.length, 4);
+  assert.deepEqual(report.errors, []);
   await writeFile(
     dir + "/report.json",
-    JSON.stringify({ ...report, calls: calls.length }, null, 2),
+    JSON.stringify(
+      {
+        checks: [
+          "single description, no filters",
+          "no automatic example requests",
+          "explicit consent and loading",
+          "bounded category results",
+          "all catalogue routes and manual fit check",
+          "edit retains description",
+          "empty/invalid/service-error fallback",
+          "A/A+/A++ without overflow",
+        ],
+        calls: calls.length,
+        errors: report.errors,
+      },
+      null,
+      2,
+    ),
   );
-  for (const check of report.checks) console.log("PASS:", check);
+  console.log(
+    "PASS: Natural description → category suggestions → all filtered catalogues → product fit check. Consent/loading, retained editing, empty/invalid/error handling and A/A+/A++ mobile/desktop layouts passed; no live AI calls.",
+  );
 } finally {
   await browser.close();
 }

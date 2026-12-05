@@ -1,309 +1,204 @@
 "use client";
-import { useSessionState } from "../spatial/active-session";
+import { useEffect, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Sparkles, ChevronDown } from "lucide-react";
-import { usePlan } from "../spatial/use-plan";
-import { ProductInfo } from "../planning/product-info";
-import { selectableEquipment } from "../spatial/store";
-import { discoveryPlan } from "./contracts";
-import {
-  discoveryCategories,
-  discoveryConflict,
-  inferCategories,
-  inferredRoom,
-  type DiscoveryCategory,
-  type DiscoveryRoom,
-} from "./discovery-intent";
+import { Sparkles, ArrowRight } from "lucide-react";
+import { useSessionState } from "../spatial/active-session";
 import { useAI } from "./use-ai";
-import { AIPanel, AIState, Lines } from "./shared";
-import { Disclosure } from "../planning/visual-ui";
-import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
+import { AIPanel } from "./shared";
+import { finderResults } from "./finder-results";
 import { Button } from "@/components/ui/button";
-function previewText(text: string) {
-  if (text.length <= 180) return text;
-  const cut = text.lastIndexOf(" ", 180);
-  return text.slice(0, cut > 110 ? cut : 180) + "…";
-}
+
+const examples = [
+  {
+    label: "Preparing for hospital discharge",
+    text: "My elderly mother is coming home from hospital soon. She has difficulty getting out of bed and moving around independently. I want to prepare a comfortable space, but I'm not sure what equipment to look for.",
+  },
+  {
+    label: "Helping a loved one move around",
+    text: "My father has difficulty walking around the house independently. I want to explore equipment options to help with moving between rooms.",
+  },
+  {
+    label: "Making the bathroom easier to use",
+    text: "My mother finds standing for long periods and getting to the toilet difficult. I want to explore options for using the bathroom at home.",
+  },
+];
 export function Discovery() {
-  const { plan } = usePlan();
   const ai = useAI("discover-equipment");
-  const [need, setNeed] = useSessionState("discovery" + ":need", ""),
-    [room, setRoom] = useSessionState<DiscoveryRoom | "">(
-      "discovery" + ":room",
-      "",
-    ),
-    [categories, setCategories] = useSessionState<DiscoveryCategory[]>(
-      "discovery" + ":categories",
-      [],
-    ),
-    [terms, setTerms] = useSessionState<"Not decided" | "Rent" | "Purchase">(
-      "discovery" + ":terms",
-      "Not decided",
-    ),
-    [budget, setBudget] = useSessionState("discovery" + ":budget", ""),
-    [consent, setConsent] = useSessionState("discovery" + ":consent", false);
-  const conflict = discoveryConflict(need, room || undefined, categories);
-  const requested = categories.length ? categories : inferCategories(need);
+  const [need, setNeed] = useSessionState("discovery:need", "");
+  const [consent, setConsent] = useSessionState("discovery:consent", false);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (ai.data) heading.current?.focus();
+  }, [ai.data]);
+  const result = ai.data ? finderResults(ai.data) : null;
   return (
     <AIPanel
       entry
-      title="Find equipment with AI"
+      title="What equipment do I need?"
       className="equipment-discovery"
     >
-      <p>Tell us your needs and explore suitable equipment options.</p>
-      <div className="discovery-examples" aria-label="Example needs">
-        {[
-          {
-            label: "Hospital bed",
-            prompt: "Plan space for a hospital bed in a bedroom",
-          },
-          {
-            label: "Home mobility",
-            prompt: "Find a wheelchair for use at home",
-          },
-          {
-            label: "Bathroom support",
-            prompt: "Explore a commode chair for the bathroom",
-          },
-        ].map((example) => (
-          <button
-            className="chip discovery-example"
-            type="button"
-            key={example.label}
-            onClick={() => {
-              setNeed(example.prompt);
-              setCategories(inferCategories(example.prompt));
-              setRoom(inferredRoom(example.prompt) ?? "");
-              ai.clear();
+      {!result ? (
+        <>
+          <p>
+            Describe your situation and discover equipment options to explore.
+          </p>
+          <form
+            className="discovery-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!consent || !need.trim() || ai.busy) return;
+              void ai.run({ text: need.trim(), discoveryMode: "situation" });
             }}
           >
-            {example.label}
-          </button>
-        ))}
-      </div>
-      <form
-        className="discovery-form"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!consent || conflict || !need.trim() || ai.busy) return;
-          void ai.run({
-            text: need,
-            room: room || undefined,
-            discovery: {
-              categories: requested,
-              activity: "",
-              terms,
-              budget: budget ? Number(budget) : undefined,
-            },
-            plan: discoveryPlan(plan),
-          });
-        }}
-      >
-        <label className="block text-small">
-          What do you need help with?
-          <textarea
-            className="field min-h-24"
-            required
-            placeholder="e.g. Preparing a bedroom for my elderly mother after discharge."
-            maxLength={1200}
-            value={need}
-            onChange={(e) => {
-              setNeed(e.target.value);
-              ai.clear();
-            }}
-          />
-        </label>
-        <fieldset>
-          <legend className="text-small font-medium">
-            Equipment (optional)
-          </legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {discoveryCategories
-              .filter((category) =>
-                selectableEquipment(plan).some(
-                  (item) => item.category === category,
-                ),
-              )
-              .map((category) => (
-                <button
-                  key={category}
-                  type="button"
-                  aria-pressed={categories.includes(category)}
-                  className="chip"
-                  onClick={() => {
-                    setCategories((old) =>
-                      old.includes(category)
-                        ? old.filter((x) => x !== category)
-                        : [...old, category],
-                    );
-                    ai.clear();
-                  }}
-                >
-                  {category}
-                </button>
-              ))}
-          </div>
-        </fieldset>
-        <label className="text-small">
-          Where will you use it?
-          <select
-            className="field"
-            value={room}
-            onChange={(e) => {
-              setRoom(e.target.value as DiscoveryRoom | "");
-              ai.clear();
-            }}
-          >
-            <option value="">Select room (optional)</option>
-            {["Bedroom", "Living room", "Bathroom", "Other"].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
-        <details className="discovery-preferences">
-          <summary>
-            Budget &amp; preferences
-            <ChevronDown size={18} aria-hidden />
-          </summary>
-          <div className="discovery-preferences-fields">
-            <label className="text-small">
-              Rent or purchase
-              <select
+            <label>
+              Tell us about your situation
+              <textarea
+                ref={input}
                 className="field"
-                value={terms}
+                required
+                maxLength={1200}
+                value={need}
+                placeholder="e.g. My mother is coming home from hospital and needs help moving around."
                 onChange={(e) => {
-                  setTerms(e.target.value as typeof terms);
-                  ai.clear();
-                }}
-              >
-                {["Not decided", "Rent", "Purchase"].map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-            <label className="block text-small">
-              Budget in RM (optional)
-              <input
-                className="field"
-                type="number"
-                min="0"
-                max="1000000"
-                value={budget}
-                onChange={(e) => {
-                  setBudget(e.target.value);
+                  setNeed(e.target.value);
                   ai.clear();
                 }}
               />
             </label>
+            <div
+              className="discovery-examples"
+              aria-label="Quick-start examples"
+            >
+              {examples.map((example) => (
+                <button
+                  className="chip discovery-example"
+                  type="button"
+                  key={example.label}
+                  aria-pressed={need === example.text}
+                  disabled={ai.busy}
+                  onClick={() => {
+                    setNeed(example.text);
+                    ai.clear();
+                    input.current?.focus();
+                  }}
+                >
+                  {example.label}
+                </button>
+              ))}
+            </div>
+            <div className="discovery-consent">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  onChange={(e) => {
+                    setConsent(e.target.checked);
+                    if (!e.target.checked) ai.clear();
+                  }}
+                />
+                <span>
+                  I agree to share these inputs with external AI via Vercel AI
+                  Gateway.
+                </span>
+              </label>
+              <p>Avoid sharing personal or medical information.</p>
+            </div>
+            <Button
+              className="discovery-submit"
+              disabled={!consent || !need.trim() || ai.busy}
+              type="submit"
+            >
+              <Sparkles size={20} aria-hidden />
+              {ai.busy ? "Finding equipment…" : "Find equipment"}
+            </Button>
+          </form>
+        </>
+      ) : (
+        <div className="finder-results">
+          <h2 ref={heading} tabIndex={-1}>
+            Equipment to explore
+          </h2>
+          <div className="finder-goal">
+            <p>
+              {result.goal ||
+                "Review these equipment categories for your situation."}
+            </p>
           </div>
-        </details>
-        {conflict && (
-          <p role="alert" className="text-small font-medium">
-            {conflict}
-          </p>
-        )}
-        <div className="discovery-consent">
-          <label>
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(e) => {
-                setConsent(e.target.checked);
-                if (!e.target.checked) ai.clear();
-              }}
-            />
-            <span>
-              I agree to share these inputs with external AI via Vercel AI
-              Gateway.
-            </span>
-          </label>
-          <p>Avoid sharing personal or medical information.</p>
-        </div>
-        <Button
-          className="discovery-submit"
-          disabled={!consent || ai.busy || !!conflict || !need.trim()}
-          type="submit"
-        >
-          <Sparkles size={20} aria-hidden />
-          Find equipment
-        </Button>
-      </form>
-      <AIState busy={ai.busy} error={ai.error} available={!!ai.data} />
-      {ai.data && (
-        <>
-          {ai.data.recommendations.length === 0 && (
-            <p className="text-small font-medium">
-              No matching equipment suggestions yet. Clarify your needs or
-              browse equipment manually.
+          {result.categories.length ? (
+            <section>
+              <h3>Suggested equipment</h3>
+              <div className="finder-category-grid">
+                {result.categories.map((item) => (
+                  <article className="finder-category-card" key={item.category}>
+                    <Image
+                      src={item.image}
+                      alt={`${item.category} category illustration`}
+                      width={320}
+                      height={320}
+                      sizes="(min-width:768px) 200px, 70vw"
+                    />
+                    <div className="finder-category-copy">
+                      <h4>{item.category}</h4>
+                      <ul>
+                        {item.bullets.map((text, i) => (
+                          <li key={i}>{text}</li>
+                        ))}
+                      </ul>
+                      <Link
+                        className="secondary finder-action"
+                        href={`/equipment?category=${encodeURIComponent(item.category)}`}
+                        aria-label={`Explore options: ${item.category}`}
+                      >
+                        Explore options
+                        <ArrowRight size={18} aria-hidden />
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ) : (
+            <p role="status">
+              No clear equipment categories yet. Add detail about the activities
+              you need help with, or browse equipment manually.
             </p>
           )}
-          <div className="grid gap-3 sm:grid-cols-2">
-            {ai.data.recommendations.map((r, i) => {
-              const item = selectableEquipment(plan).find(
-                (x) => x.id === r.equipmentId,
-              );
-              if (
-                !item ||
-                (requested.length &&
-                  !requested.some((category) => item.category === category))
-              )
-                return null;
-              return (
-                <article className="ai-result-card" key={i}>
-                  <EquipmentThumbnail
-                    id={item.id}
-                    image={item.referenceImage}
-                    name={item.custom ? item.name : undefined}
-                  />
-                  <h3 className="mt-2 font-semibold">{item.name}</h3>
-                  <ProductInfo id={item.id} compact />
-                  <p className="text-caption text-muted">{item.category}</p>
-                  <p className="my-2 text-small">{previewText(r.reason)}</p>
-                  {r.reason.length > 180 && (
-                    <Disclosure title="Read full suggestion">
-                      <p>{r.reason}</p>
-                    </Disclosure>
-                  )}
-                  {r.considerations.length > 0 && (
-                    <p className="text-caption text-muted">
-                      {previewText(r.considerations[0])}
-                    </p>
-                  )}
-                  {(r.considerations.length > 1 ||
-                    r.considerations[0]?.length > 180) && (
-                    <Disclosure title="More planning considerations">
-                      <Lines
-                        title="Considerations to review"
-                        items={r.considerations}
-                      />
-                    </Disclosure>
-                  )}
-                  <Link
-                    className="secondary mt-3"
-                    href={
-                      item.custom
-                        ? `/equipment/custom?equipment=${item.id}`
-                        : `/equipment/${item.id}`
-                    }
-                  >
-                    Explore equipment
-                  </Link>
-                </article>
-              );
-            })}
-          </div>
-          <Disclosure title="Before you choose">
-            <Lines title="Confirm before choosing" items={ai.data.confirm} />
-            <Lines
-              title="Questions for supplier or care team"
-              items={ai.data.questions}
-            />
-          </Disclosure>
-          <Link className="secondary" href="/equipment/custom">
-            Add custom equipment
-          </Link>
-        </>
+          <section className="finder-next">
+            <h3>Next step</h3>
+            <p>{result.nextStep}</p>
+          </section>
+          <Button
+            className="finder-action"
+            variant="secondary"
+            type="button"
+            onClick={() => {
+              ai.clear();
+              setConsent(false);
+              requestAnimationFrame(() => input.current?.focus());
+            }}
+          >
+            Edit description
+          </Button>
+        </div>
       )}
+      {ai.busy && (
+        <p role="status" className="ai-loading">
+          Exploring equipment options…
+        </p>
+      )}
+      {ai.error && (
+        <p role="alert" className="safety-note">
+          {ai.error}
+        </p>
+      )}
+      <p className="finder-limitation">
+        Suggestions are for planning, not clinical advice.
+      </p>
+      <Link className="secondary finder-action" href="/equipment">
+        Browse equipment
+      </Link>
     </AIPanel>
   );
 }

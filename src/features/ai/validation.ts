@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { finderResults } from "./finder-results";
 import { compactRoomResult } from "./room-insights";
 import { outputs, type AIAction, type AIResults } from "./contracts";
 export class AIValidationError extends Error {
@@ -155,6 +156,41 @@ export function validateAIOutput<K extends AIAction>(
   }
   if (strings(parsed.data).some((s) => guarantee.test(s)))
     throw new AIValidationError("output");
+  if (action === "discover-equipment") {
+    const data = outputs["discover-equipment"].parse(parsed.data);
+    if (
+      data.categories !== undefined ||
+      data.goal !== undefined ||
+      data.nextStep !== undefined
+    ) {
+      const prose = [
+        data.goal ?? "",
+        data.nextStep ?? "",
+        ...(data.categories ?? []).flatMap((item) => item.bullets),
+      ];
+      if (
+        prose.some((text) =>
+          /\b(?:prescrib\w*|diagnos\w*|cure\w*|prevent(?:s)? (?:all )?falls|medically (?:required|necessary)|treat(?:s|ment)?)\b/i.test(
+            text,
+          ),
+        )
+      )
+        throw new AIValidationError("output");
+      const concise = finderResults(data);
+      return {
+        ...data,
+        goal: data.goal !== undefined ? concise.goal : undefined,
+        categories:
+          data.categories !== undefined
+            ? concise.categories.map(({ category, bullets }) => ({
+                category,
+                bullets,
+              }))
+            : undefined,
+        nextStep: data.nextStep !== undefined ? concise.nextStep : undefined,
+      } as AIResults[K];
+    }
+  }
   if (
     action === "analyse-room" &&
     strings(parsed.data).some((s) =>

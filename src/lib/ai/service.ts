@@ -9,6 +9,7 @@ import sharp from "sharp";
 import { generateText, Output, createGateway } from "ai";
 import {
   outputs,
+  discoverySituationOutput,
   requestSchema,
   actions,
   normaliseSpecifications,
@@ -52,8 +53,16 @@ const realProvider: ProviderCall = async (
   try {
     const result = await generateText({
       model: gateway(model),
-      system: systemPrompt,
-      output: Output.object({ schema: outputs[action] }),
+      system:
+        action === "discover-equipment"
+          ? systemPrompt + "\n" + instructions[action]
+          : systemPrompt,
+      output: Output.object({
+        schema:
+          action === "discover-equipment" && input.discoveryMode === "situation"
+            ? discoverySituationOutput
+            : outputs[action],
+      }),
       messages: [
         {
           role: "user",
@@ -260,6 +269,23 @@ export function createAIService(
             throw new AIError("output");
           const r =
             validated.data as import("@/features/ai/contracts").AIResults["discover-equipment"];
+          const availableCategories = new Set(
+            context.catalogue.map((c) => c.category),
+          );
+          if (r.categories) {
+            const seenCategories = new Set<string>();
+            r.categories = r.categories
+              .filter((item) => {
+                if (
+                  !availableCategories.has(item.category) ||
+                  seenCategories.has(item.category)
+                )
+                  return false;
+                seenCategories.add(item.category);
+                return true;
+              })
+              .slice(0, 3);
+          }
           const eligible = new Set(context.catalogue.map((c) => c.id));
           const known = new Set(
             buildContext("discover-equipment", {
