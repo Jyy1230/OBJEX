@@ -1,4 +1,5 @@
 "use client";
+import { RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePlan } from "./use-plan";
@@ -13,15 +14,17 @@ export function ResetPlanAction() {
     [ai, setAI] = useState(false),
     [error, setError] = useState("");
   return (
-    <section className="mt-6 text-small">
+    <section className="plan-reset-section text-small">
       <button
-        className="secondary"
+        className="plan-reset-trigger"
+        title="Reset saved plan"
         type="button"
         disabled={!ready}
         onClick={() => setOpen(!open)}
         aria-expanded={open}
       >
-        Start over / reset saved plan
+        <RotateCcw size={20} strokeWidth={1.8} aria-hidden />
+        Reset saved plan
       </button>
       {open && (
         <div className="panel mt-3 space-y-3">
