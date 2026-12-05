@@ -26,6 +26,9 @@ export function ViewerGuidance({
           cm
         </p>
       )}
+      {calibration?.fixedScale === false && (
+        <p className="text-small">{calibration.note}</p>
+      )}
       <ul>
         <li>Move your phone slowly to detect the floor.</li>
         <li>Tap to place and rotate the equipment.</li>

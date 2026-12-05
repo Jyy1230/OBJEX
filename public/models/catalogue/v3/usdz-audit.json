@@ -1,0 +1,149 @@
+[
+  {
+    "id": "bed-001",
+    "sourceBytes": 28245874,
+    "crateBytes": 14831789,
+    "worldBoundsMetres": [
+      [
+        -0.47999998927116394,
+        0.0,
+        -1.024999976158142
+      ],
+      [
+        0.47999998927116394,
+        1.2899199724197388,
+        1.024999976158142
+      ]
+    ],
+    "textures": 2,
+    "metresPerUnit": 1,
+    "upAxis": "Y",
+    "physicalDeviceTested": false
+  },
+  {
+    "id": "cc-002",
+    "sourceBytes": 8490803,
+    "crateBytes": 7434025,
+    "worldBoundsMetres": [
+      [
+        -0.2750000059604645,
+        0.0,
+        -0.2750000059604645
+      ],
+      [
+        0.2750000059604645,
+        0.8899999856948853,
+        0.2750000059604645
+      ]
+    ],
+    "textures": 2,
+    "metresPerUnit": 1,
+    "upAxis": "Y",
+    "physicalDeviceTested": false
+  },
+  {
+    "id": "lew-01",
+    "sourceBytes": 14451044,
+    "crateBytes": 9963982,
+    "worldBoundsMetres": [
+      [
+        -0.3055954591403819,
+        2.8256234685386517e-08,
+        -0.4740998900625717
+      ],
+      [
+        0.30559540262791246,
+        0.9124256351036713,
+        0.47409994657504106
+      ]
+    ],
+    "textures": 2,
+    "metresPerUnit": 1,
+    "upAxis": "Y",
+    "physicalDeviceTested": false
+  },
+  {
+    "id": "lew-02",
+    "sourceBytes": 11261578,
+    "crateBytes": 8909885,
+    "worldBoundsMetres": [
+      [
+        -0.3648646850871225,
+        5.858576196393628e-08,
+        -0.4758561287934963
+      ],
+      [
+        0.36486465579424143,
+        0.9829138041052043,
+        0.47585607020773435
+      ]
+    ],
+    "textures": 2,
+    "metresPerUnit": 1,
+    "upAxis": "Y",
+    "physicalDeviceTested": false
+  },
+  {
+    "id": "mc-001",
+    "sourceBytes": 58647216,
+    "crateBytes": 22023411,
+    "worldBoundsMetres": [
+      [
+        -0.32497018575668335,
+        0.0,
+        -0.5999618172645569
+      ],
+      [
+        0.32502979040145874,
+        1.0600000023841858,
+        0.6000382900238037
+      ]
+    ],
+    "textures": 2,
+    "metresPerUnit": 1,
+    "upAxis": "Y",
+    "physicalDeviceTested": false
+  },
+  {
+    "id": "pl-001",
+    "sourceBytes": 3307335,
+    "crateBytes": 2346805,
+    "worldBoundsMetres": [
+      [
+        -0.06511367857456207,
+        0.0,
+        -0.09288573637604713
+      ],
+      [
+        0.06511367857456207,
+        0.20000000298023224,
+        0.09288574382662773
+      ]
+    ],
+    "textures": 2,
+    "metresPerUnit": 1,
+    "upAxis": "Y",
+    "physicalDeviceTested": false
+  },
+  {
+    "id": "wa-002",
+    "sourceBytes": 4923814,
+    "crateBytes": 4372572,
+    "worldBoundsMetres": [
+      [
+        -0.14810595972679372,
+        0.0,
+        -0.14324450025026494
+      ],
+      [
+        0.14810590952072505,
+        0.7099999576832295,
+        0.1432444685126871
+      ]
+    ],
+    "textures": 2,
+    "metresPerUnit": 1,
+    "upAxis": "Y",
+    "physicalDeviceTested": false
+  }
+]

@@ -16,6 +16,7 @@ import { contextPath } from "../planning/assets";
 import { SupplierAction } from "../planning/supplier-action";
 import { supplierUrlForEquipment } from "../planning/supplier-url";
 import { EquipmentChooser } from "../planning/equipment-chooser";
+import { findEquipment } from "../planning/catalogue";
 import { RoomAnalysis } from "../ai/room";
 import { ResultInsights } from "../ai/result-insights";
 import { usePlan } from "./use-plan";
@@ -331,6 +332,12 @@ export function SpaceCheck({
                   image={item.referenceImage}
                   name={item.name}
                 />
+                {findEquipment(id)?.research?.requiresMeasuredFootprint && (
+                  <p className="safety-note">
+                    Listed dimensions may describe the pot rather than the full
+                    object. Enter its actual overall width and length.
+                  </p>
+                )}
                 <div className="workflow-fields">
                   <Field
                     label="Equipment width (cm)"

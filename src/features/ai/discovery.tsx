@@ -126,24 +126,28 @@ export function Discovery() {
             Equipment to explore (optional)
           </legend>
           <div className="mt-2 flex flex-wrap gap-2">
-            {discoveryCategories.map((category) => (
-              <button
-                key={category}
-                type="button"
-                aria-pressed={categories.includes(category)}
-                className="chip"
-                onClick={() => {
-                  setCategories((old) =>
-                    old.includes(category)
-                      ? old.filter((x) => x !== category)
-                      : [...old, category],
-                  );
-                  ai.clear();
-                }}
-              >
-                {category}
-              </button>
-            ))}
+            {discoveryCategories
+              .filter((category) =>
+                allEquipment(plan).some((item) => item.category === category),
+              )
+              .map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={categories.includes(category)}
+                  className="chip"
+                  onClick={() => {
+                    setCategories((old) =>
+                      old.includes(category)
+                        ? old.filter((x) => x !== category)
+                        : [...old, category],
+                    );
+                    ai.clear();
+                  }}
+                >
+                  {category}
+                </button>
+              ))}
           </div>
           <p className="mt-2 text-caption text-muted">
             {requested.length

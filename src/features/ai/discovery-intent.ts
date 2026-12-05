@@ -5,6 +5,8 @@ export const discoveryCategories = [
   "Walking Aids",
   "Commode Chairs",
   "Patient Lifts / Hoists",
+  "Comfort & Wellness",
+  "Home & Living",
   "Other",
 ] as const;
 export type DiscoveryCategory = (typeof discoveryCategories)[number];
@@ -16,6 +18,11 @@ export const discoveryRooms = [
 ] as const;
 export type DiscoveryRoom = (typeof discoveryRooms)[number];
 const patterns: [DiscoveryCategory, RegExp][] = [
+  ["Comfort & Wellness", /massage (?:chair|lounger)|按摩椅/i],
+  [
+    "Home & Living",
+    /snake plant|sansevieria|house ?plant|indoor plant|虎尾兰/i,
+  ],
   [
     "Patient Lifts / Hoists",
     /\b(?:patient (?:lifts?|hoists?)|transfer (?:lifts?|hoists?)|hoists?)\b|pengangkat pesakit|移位机|移位機/i,

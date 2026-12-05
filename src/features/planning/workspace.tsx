@@ -3,6 +3,7 @@ import { Discovery } from "../ai/discovery";
 import { usePlan } from "../spatial/use-plan";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { categoryIcon } from "./category-icon";
 import { EquipmentCard } from "./equipment-card";
 import { ArrowLeftRight, Ruler, Plus } from "lucide-react";
 import { EquipmentThumbnail } from "./equipment-thumbnail";
@@ -58,13 +59,25 @@ export function Catalogue() {
         </Link>
       </div>
       <div className="chip-strip" role="group" aria-label="Equipment category">
-        {["All", ...categories, "Other"].map((c) => (
+        {[
+          "All",
+          ...categories,
+          ...(Object.values(plan.customEquipment).some(
+            (item) => item.category === "Other",
+          )
+            ? ["Other"]
+            : []),
+        ].map((c) => (
           <button
             key={c}
             className="chip"
             aria-pressed={category === c}
             onClick={() => setCategory(c)}
           >
+            {(() => {
+              const Icon = categoryIcon(c);
+              return <Icon size={17} strokeWidth={1.8} aria-hidden />;
+            })()}
             {c}
           </button>
         ))}

@@ -56,8 +56,10 @@ export function ProductInfo({
           ],
         ]
       : []),
-    ["Maximum listed load", `${r.maxLoadKg} kg`],
-    ["Weight", weight],
+    ...(r.maxLoadKg !== undefined
+      ? [["Maximum listed load", `${r.maxLoadKg} kg`]]
+      : []),
+    ...(weight !== "Not listed" ? [["Weight", weight]] : []),
   ];
   return (
     <div className="product-info space-y-3">
@@ -98,6 +100,27 @@ export function ProductInfo({
               </div>
             )}
           </dl>
+          {r.heightNote && (
+            <p className="text-caption text-muted">{r.heightNote}</p>
+          )}
+          {r.heightRange && (
+            <p className="text-small">
+              {r.heightRange.label}: {r.heightRange.min}–{r.heightRange.max} cm
+            </p>
+          )}
+          {r.configurations && (
+            <dl className="specification-rows">
+              {r.configurations.map((c) => (
+                <div key={c.name}>
+                  <dt>{c.name}</dt>
+                  <dd>
+                    {c.dimensions.width} × {c.dimensions.depth} ×{" "}
+                    {c.dimensions.height ?? "—"} cm
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
           {r.provisional && (
             <p className="text-caption text-muted">
               Supplier-listed dimensions · Unconfirmed
@@ -113,6 +136,13 @@ export function ProductInfo({
               </li>
             ))}
           </ul>
+          {r.notes.length > 0 && (
+            <ul className="specification-features">
+              {r.notes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          )}
         </>
       )}
       {supplierAction && <SupplierLink id={id} />}

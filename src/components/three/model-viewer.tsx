@@ -76,7 +76,7 @@ function ViewerSession({
   onRetry,
 }: Props & { retryToken: number; onRetry: () => void }) {
   const localFile = Boolean(file) || Boolean(src?.startsWith("blob:"));
-  const fixed = Boolean(calibration) && !localFile;
+  const fixed = calibration?.fixedScale === true && !localFile;
   const calibrationOkay = useRef(!fixed);
   const [dimensionMatch, setDimensionMatch] = useState<boolean | null>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -526,7 +526,7 @@ function ViewerSession({
       </Button>
       <ViewerGuidance
         showDimensions={showDimensions}
-        calibration={fixed ? calibration : undefined}
+        calibration={calibration}
         dimensionMatch={dimensionMatch}
         heightContext={heightContext}
       />

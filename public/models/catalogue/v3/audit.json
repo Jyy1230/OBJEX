@@ -1,0 +1,201 @@
+[
+  {
+    "id": "bed-001",
+    "original": "bed-001.glb",
+    "originalBytes": 8580308,
+    "preparedBytes": 8580308,
+    "originalSha256": "a0fc3544641ec73077e54264c3a20a72c574f739206eec4217232542ec3c9224",
+    "preparedSha256": "a0fc3544641ec73077e54264c3a20a72c574f739206eec4217232542ec3c9224",
+    "validationErrors": 0,
+    "validationWarnings": 0,
+    "adjustment": "None; supplied dimensions and transforms preserved",
+    "dimensionsMetres": {
+      "x": 0.9599999785423279,
+      "y": 1.2899197340011597,
+      "z": 2.049999952316284
+    },
+    "floorY": 0,
+    "animations": [],
+    "materials": [
+      {
+        "name": "pbr_material",
+        "colorMap": true,
+        "normalMap": false
+      }
+    ],
+    "usdzBytes": 28245874
+  },
+  {
+    "id": "lew-01",
+    "original": "wellcare-powered-wheelchair_1.glb",
+    "originalBytes": 6314812,
+    "preparedBytes": 6314812,
+    "originalSha256": "ee789614fed319e56eef92c19dbcbd3df98ae31fd2fab129caebe3fa419bc3da",
+    "preparedSha256": "ee789614fed319e56eef92c19dbcbd3df98ae31fd2fab129caebe3fa419bc3da",
+    "validationErrors": 0,
+    "validationWarnings": 0,
+    "adjustment": "None; supplied dimensions and transforms preserved",
+    "dimensionsMetres": {
+      "x": 0.6111908617682944,
+      "y": 0.9124256351036713,
+      "z": 0.9481998931500821
+    },
+    "floorY": 0,
+    "animations": [],
+    "materials": [
+      {
+        "name": "pbr_material",
+        "colorMap": true,
+        "normalMap": false
+      }
+    ],
+    "usdzBytes": 14451044
+  },
+  {
+    "id": "lew-02",
+    "original": "wellcare-wheelchair_2.glb",
+    "originalBytes": 5198720,
+    "preparedBytes": 5198720,
+    "originalSha256": "0eebecbb5cccff41df6a02c2f6439e694e0a58d48fd3221b4d204a5e2175c77c",
+    "preparedSha256": "0eebecbb5cccff41df6a02c2f6439e694e0a58d48fd3221b4d204a5e2175c77c",
+    "validationErrors": 0,
+    "validationWarnings": 0,
+    "adjustment": "None; supplied dimensions and transforms preserved",
+    "dimensionsMetres": {
+      "x": 0.7297293115884829,
+      "y": 0.9829138041052043,
+      "z": 0.9517121990012307
+    },
+    "floorY": 0,
+    "animations": [],
+    "materials": [
+      {
+        "name": "pbr_material",
+        "colorMap": true,
+        "normalMap": false
+      }
+    ],
+    "usdzBytes": 11261578
+  },
+  {
+    "id": "wa-002",
+    "original": "aapharmacy-movease-quad-cane_1.glb",
+    "originalBytes": 3063196,
+    "preparedBytes": 3063196,
+    "originalSha256": "f48ed7c46c6aaa49ffd5b0bd5623adfcfc0417b4d969e2918638e090f1eef8ea",
+    "preparedSha256": "f48ed7c46c6aaa49ffd5b0bd5623adfcfc0417b4d969e2918638e090f1eef8ea",
+    "validationErrors": 0,
+    "validationWarnings": 0,
+    "adjustment": "None; supplied dimensions and transforms preserved",
+    "dimensionsMetres": {
+      "x": 0.296211859206305,
+      "y": 0.71,
+      "z": 0.2864889793421447
+    },
+    "floorY": 0,
+    "animations": [
+      "Height adjustment 71 to 93 cm"
+    ],
+    "materials": [
+      {
+        "name": "pbr_material",
+        "colorMap": true,
+        "normalMap": false
+      },
+      {
+        "name": "",
+        "colorMap": false,
+        "normalMap": false
+      }
+    ],
+    "usdzBytes": 4923814
+  },
+  {
+    "id": "cc-002",
+    "original": "bion-commode-chair_1.glb",
+    "originalBytes": 4473988,
+    "preparedBytes": 4473988,
+    "originalSha256": "e35efc3ffa3b966d0eb7b32513e627fc05632044bbb7384649697f2b76e39942",
+    "preparedSha256": "e35efc3ffa3b966d0eb7b32513e627fc05632044bbb7384649697f2b76e39942",
+    "validationErrors": 0,
+    "validationWarnings": 0,
+    "adjustment": "None; supplied dimensions and transforms preserved",
+    "dimensionsMetres": {
+      "x": 0.550000011920929,
+      "y": 0.8899999856948853,
+      "z": 0.550000011920929
+    },
+    "floorY": 0,
+    "animations": [],
+    "materials": [
+      {
+        "name": "pbr_material",
+        "colorMap": true,
+        "normalMap": false
+      }
+    ],
+    "usdzBytes": 8490803
+  },
+  {
+    "id": "mc-001",
+    "original": "hi3d-cuckoo-bespoke-massage-lounger_2.glb",
+    "originalBytes": 22339052,
+    "preparedBytes": 22339168,
+    "originalSha256": "d069587bd00df9a7ac1fab0cfb65aa3830aa0583dbfe1e01bd7daf4f30325bb2",
+    "preparedSha256": "94928fd2a810702d25803cc029baa6d37115d3558d2d3543df866672112021cd",
+    "validationErrors": 0,
+    "validationWarnings": 0,
+    "adjustment": "Rigid Y +0.5299891233444214m grounding only; no scaling",
+    "dimensionsMetres": {
+      "x": 0.6499999761581421,
+      "y": 1.0600000023841858,
+      "z": 1.2000000476837158
+    },
+    "floorY": 0,
+    "animations": [],
+    "materials": [
+      {
+        "name": "pbr_material",
+        "colorMap": true,
+        "normalMap": false
+      }
+    ],
+    "usdzBytes": 58647216
+  },
+  {
+    "id": "pl-001",
+    "original": "pl-001.glb",
+    "originalBytes": 764344,
+    "preparedBytes": 764344,
+    "originalSha256": "131024f80399c0f0f7631a53e5f38fdc06027eddaad82c1ca4ad4c332c3b66c1",
+    "preparedSha256": "131024f80399c0f0f7631a53e5f38fdc06027eddaad82c1ca4ad4c332c3b66c1",
+    "validationErrors": 0,
+    "validationWarnings": 0,
+    "adjustment": "None; supplied dimensions and transforms preserved",
+    "dimensionsMetres": {
+      "x": 0.13022735714912415,
+      "y": 0.20000000298023224,
+      "z": 0.18577148765325546
+    },
+    "floorY": 0,
+    "animations": [],
+    "materials": [
+      {
+        "name": "Variegated Snake Plant Leaves",
+        "colorMap": true,
+        "normalMap": false
+      },
+      {
+        "name": "Matte White Ceramic",
+        "colorMap": false,
+        "normalMap": false
+      },
+      {
+        "name": "Dark Brown Potting Mix",
+        "colorMap": true,
+        "normalMap": false
+      }
+    ],
+    "usdzBytes": 3307335
+  }
+]

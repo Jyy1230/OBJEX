@@ -23,5 +23,40 @@
     "src": "/images/top-view/bed-004.webp",
     "width": 100.00000000000007,
     "depth": 206.99999975562102
+  },
+  "bed-001": {
+    "src": "/images/top-view/bed-001.webp",
+    "width": 95.99999785423279,
+    "depth": 204.99999523162842
+  },
+  "lew-01": {
+    "src": "/images/top-view/lew-01.webp",
+    "width": 61.11908617682944,
+    "depth": 94.81998931500821
+  },
+  "lew-02": {
+    "src": "/images/top-view/lew-02.webp",
+    "width": 72.97293115884828,
+    "depth": 95.17121990012308
+  },
+  "wa-002": {
+    "src": "/images/top-view/wa-002.webp",
+    "width": 29.6211859206305,
+    "depth": 28.648897934214467
+  },
+  "cc-002": {
+    "src": "/images/top-view/cc-002.webp",
+    "width": 55.000001192092896,
+    "depth": 55.000001192092896
+  },
+  "mc-001": {
+    "src": "/images/top-view/mc-001.webp",
+    "width": 64.99999761581421,
+    "depth": 120.00000476837158
+  },
+  "pl-001": {
+    "src": "/images/top-view/pl-001.webp",
+    "width": 13.022735714912415,
+    "depth": 18.577148765325546
   }
 }

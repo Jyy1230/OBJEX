@@ -164,9 +164,13 @@ export function Compare() {
                 setEditing(null);
               }}
             >
-              {equipmentCategories.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
+              {equipmentCategories
+                .filter((c) =>
+                  allEquipment(plan).some((item) => item.category === c),
+                )
+                .map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
             </select>
           </label>
           <div className="compact-comparison-options">

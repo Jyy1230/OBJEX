@@ -1,7 +1,12 @@
 import type { footprint } from "./footprint";
 type Result = ReturnType<typeof footprint>;
 type Price =
-  { amount: number | null; kind: "purchase" | "monthly-rental" } | undefined;
+  | {
+      amount: number | null;
+      kind: "purchase" | "monthly-rental" | "rental-package";
+      quantity?: number;
+    }
+  | undefined;
 export function comparisonOutcome(results: Result[]) {
   if (results.length !== 2 || results.some((r) => !r))
     return "Measurements needed";
@@ -61,6 +66,7 @@ export function comparisonDifferences(
     typeof a?.amount === "number" &&
     typeof b?.amount === "number" &&
     a.kind === b.kind &&
+    (a.quantity ?? 1) === (b.quantity ?? 1) &&
     a.amount === b.amount
   )
     points.push({

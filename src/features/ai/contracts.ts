@@ -156,6 +156,8 @@ export const planSchema = z.object({
         "Walking Aids",
         "Commode Chairs",
         "Patient Lifts / Hoists",
+        "Comfort & Wellness",
+        "Home & Living",
         "Other",
       ]),
       supplier: z.string().max(200).optional(),

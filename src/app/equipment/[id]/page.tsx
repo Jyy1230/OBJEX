@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import {
   equipment,
   legacyEquipment,
+  retiredEquipment,
   findEquipment,
 } from "@/features/planning/catalogue";
 import {
@@ -21,7 +22,9 @@ import { catalogueCalibrations } from "@/features/planning/calibration";
 import { ModelViewer } from "@/components/three/model-viewer";
 import { assetForEquipment, contextPath } from "@/features/planning/assets";
 export function generateStaticParams() {
-  return [...equipment, ...legacyEquipment].map(({ id }) => ({ id }));
+  return [...equipment, ...retiredEquipment, ...legacyEquipment].map(
+    ({ id }) => ({ id }),
+  );
 }
 export async function generateMetadata({
   params,

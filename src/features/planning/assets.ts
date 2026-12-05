@@ -3,6 +3,7 @@ import {
   findEquipment,
   equipment,
   legacyEquipment,
+  retiredEquipment,
   type EquipmentId,
 } from "./catalogue";
 export type EquipmentModel = {
@@ -29,10 +30,20 @@ export type EquipmentAsset = {
 /** Only link a licensed, reviewed model that actually matches this equipment. No sample fallback. */
 export const equipmentAssets: Record<EquipmentId, EquipmentAsset> =
   Object.fromEntries(
-    [...equipment, ...legacyEquipment].map((item) => {
+    [...equipment, ...retiredEquipment, ...legacyEquipment].map((item) => {
       const v2 = ["bed-003", "bed-004"].includes(item.id);
-      const supplied = v2 || ["wc-001", "wf-001", "cc-001"].includes(item.id);
-      const version = v2 ? "v2" : "v1";
+      const v3 = [
+        "bed-001",
+        "lew-01",
+        "lew-02",
+        "wa-002",
+        "cc-002",
+        "mc-001",
+        "pl-001",
+      ].includes(item.id);
+      const supplied =
+        v2 || v3 || ["wc-001", "wf-001", "cc-001"].includes(item.id);
+      const version = v3 ? "v3" : v2 ? "v2" : "v1";
       return [
         item.id,
         {

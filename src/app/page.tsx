@@ -4,7 +4,11 @@ import { ResumePlanAction } from "@/features/spatial/resume-space-check";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { legacyEquipment as equipment } from "@/features/planning/catalogue";
+import {
+  legacyEquipment,
+  equipment,
+  categories,
+} from "@/features/planning/catalogue";
 import { assetForEquipment } from "@/features/planning/assets";
 import { EquipmentCard } from "@/features/planning/equipment-card";
 import { Discovery } from "@/features/ai/discovery";
@@ -58,14 +62,23 @@ export default function Home() {
           Equipment categories
         </h2>
         <div className="catalogue-grid">
-          {equipment.map((item) => (
-            <EquipmentCard
-              key={item.id}
-              item={item}
-              src={assetForEquipment(item.id)!.illustration}
-              categoryOnly
-            />
-          ))}
+          {categories.map((category) => {
+            const item =
+              legacyEquipment.find((item) => item.category === category) ??
+              equipment.find((item) => item.category === category)!;
+            return (
+              <EquipmentCard
+                key={item.id}
+                item={item}
+                src={
+                  legacyEquipment.includes(item)
+                    ? assetForEquipment(item.id)!.illustration
+                    : "/images/step-ar.webp"
+                }
+                categoryOnly
+              />
+            );
+          })}
         </div>
         <Link href="/equipment/custom" className="home-custom-equipment">
           Add custom equipment
