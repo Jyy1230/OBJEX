@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroAnimation } from "@/features/home/hero-animation";
 import { StartPlanningAction } from "@/features/spatial/active-session";
 import { ResumePlanAction } from "@/features/spatial/resume-space-check";
 import Image from "next/image";
@@ -30,14 +31,7 @@ export default function Home() {
           <p className="hero-description">Find equipment. Plan your space.</p>
         </div>
         <figure className="hero-illustration">
-          <Image
-            src="/images/clay-family.webp"
-            alt="Clay illustration of a Malaysian caregiver sitting with her elderly mother"
-            width={1000}
-            height={667}
-            sizes="(min-width:768px) 50vw, 100vw"
-            priority
-          />
+          <HeroAnimation />
           <figcaption className="sr-only">
             Conceptual brand illustration.
           </figcaption>

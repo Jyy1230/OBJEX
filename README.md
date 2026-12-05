@@ -8,6 +8,10 @@
 
 ## Run locally
 
+The homepage uses a local 524 KB looping hero video with accessible playback,
+off-screen pausing and a reduced-motion poster. See [hero media notes and focused
+verification](docs/HERO_ANIMATION.md).
+
 Use Node 22+ and npm. From the repository root:
 
 ```sh
