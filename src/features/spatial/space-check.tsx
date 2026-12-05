@@ -8,7 +8,7 @@ import {
   CheckCircle2,
   XCircle,
   Info,
-  Star,
+  Bookmark,
 } from "lucide-react";
 import { Button, primaryActionClass } from "@/components/ui/button";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
@@ -288,7 +288,7 @@ export function SpaceCheck({
               }}
               disabled={!result}
             >
-              <Star
+              <Bookmark
                 size={20}
                 fill={plan.selected.includes(id) ? "currentColor" : "none"}
                 aria-hidden

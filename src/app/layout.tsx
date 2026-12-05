@@ -6,6 +6,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "./globals.css";
 import { ActivePlanningSession } from "@/features/spatial/active-session";
 import { AppShell } from "@/components/layout/app-shell";
+import { textSizeBootstrap } from "@/components/layout/text-size-control";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ruang-homecare.vercel.app"),
@@ -19,5 +20,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#205D60" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className="antialiased"><body><ActivePlanningSession><AppShell>{children}</AppShell></ActivePlanningSession></body></html>;
+  return <html lang="en" className="antialiased" suppressHydrationWarning><body><script dangerouslySetInnerHTML={{ __html: textSizeBootstrap }} /><ActivePlanningSession><AppShell>{children}</AppShell></ActivePlanningSession></body></html>;
 }

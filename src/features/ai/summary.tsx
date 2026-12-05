@@ -11,6 +11,7 @@ import { Privacy } from "./shared";
 import { publicPlan } from "./contracts";
 import { confirmedObservations, equipmentFingerprint } from "./local";
 import { useSessionState } from "../spatial/active-session";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 export function AISummary({
   plan,
   equipmentId,
@@ -48,6 +49,7 @@ function IndividualSummary({
   const ai = useAI("summarise-report", id),
     local = useAIState(),
     item = resolveEquipment(plan, id)!;
+  const [confirm, confirmDialog] = useConfirm();
   const [consent, setConsent] = useSessionState(
       `individual-summary:${id}:consent`,
       false,
@@ -68,6 +70,7 @@ function IndividualSummary({
       className={`individual-ai-summary ${compact ? "" : "panel"}`}
       aria-label={`${item.name} AI summary`}
     >
+      {confirmDialog}
       <Heading
         className={compact ? "text-h2 font-semibold" : "text-h1 font-semibold"}
       >
@@ -156,8 +159,15 @@ function IndividualSummary({
       {saved && (
         <button
           className="secondary"
-          onClick={() => {
-            if (window.confirm(`Remove the AI summary for ${item.name}?`)) {
+          aria-haspopup="dialog"
+          onClick={async () => {
+            if (
+              await confirm({
+                title: "Remove AI summary?",
+                message: `The saved AI summary for ${item.name} will be deleted. Your plan and report are not affected.`,
+                confirmLabel: "Remove summary",
+              })
+            ) {
               const summaries = { ...local.state.summaries };
               delete summaries[id];
               local.save({ ...local.state, summaries });

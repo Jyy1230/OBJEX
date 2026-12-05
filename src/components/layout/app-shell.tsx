@@ -2,6 +2,7 @@ import { Logo } from "@/components/brand/logo";
 import { NavigationContext } from "./navigation-context";
 import Link from "next/link";
 import { Navigation } from "./navigation";
+import { TextSizeControl } from "./text-size-control";
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <NavigationContext>
@@ -11,6 +12,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
+      <div className="app-header-bar">
       <header className="app-header mx-auto flex w-full max-w-6xl items-center justify-between gap-5 px-5 py-3 md:px-8">
         <Link
           href="/"
@@ -19,8 +21,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <Logo decorative />
         </Link>
+        <TextSizeControl />
         <Navigation />
       </header>
+      </div>
       <main
         id="main"
         className="app-main mx-auto w-full max-w-6xl px-5 py-4 md:px-8 md:py-8"

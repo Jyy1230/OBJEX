@@ -1120,3 +1120,175 @@ body { line-height: 1.55; }
     scroll-behavior: auto !important;
   }
 }
+
+/* ===================================================================
+   Principle-driven refinements (experiment branch)
+   Sources: NN/g senior-user research, W3C COGA "Making Content Usable",
+   WCAG 2.2 (2.4.11 Focus Not Obscured), Laws of UX (Jakob, Fitts,
+   proximity), Hoober's thumb-zone research, Microsoft Inclusive Design.
+   =================================================================== */
+
+/* Text size setting: one tap to enlarge the whole interface (inclusive design: "solve for one, extend to many"). */
+html[data-text-size="large"] :is(.app-main, .app-footer) { zoom: 1.15; }
+html[data-text-size="xlarge"] :is(.app-main, .app-footer) { zoom: 1.3; }
+.text-size-control { position: relative; margin-left: auto; }
+.text-size-trigger {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; border-radius: 999px;
+  color: var(--accent); background: transparent;
+}
+.text-size-trigger:hover, .text-size-trigger[aria-expanded="true"] { background: var(--seafoam); }
+.text-size-trigger.is-active { background: var(--seafoam); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.text-size-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 45;
+  width: 248px; padding: 12px; border: 1px solid var(--border); border-radius: 16px;
+  background: var(--surface); box-shadow: 0 12px 32px rgb(32 59 61 / .16);
+}
+.text-size-menu legend { float: left; width: 100%; padding: 4px 8px 8px; font-size: 15px; font-weight: 600; }
+.text-size-option {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 8px;
+  border-radius: 10px; font-size: 16px; cursor: pointer;
+}
+.text-size-option:hover { background: var(--background); }
+.text-size-option:has(input:checked) { background: var(--seafoam); color: var(--accent); font-weight: 600; }
+.text-size-option input { margin: 0; }
+.text-size-sample { display: inline-flex; width: 36px; justify-content: center; font-weight: 600; color: var(--accent); }
+.text-size-standard { font-size: 15px; }
+.text-size-large { font-size: 18px; }
+.text-size-xlarge { font-size: 21px; }
+.text-size-hint { clear: both; padding: 8px 8px 2px; font-size: 14px; color: var(--muted); }
+
+/* Keep focused fields clear of the fixed bottom navigation (WCAG 2.2 SC 2.4.11 Focus Not Obscured). */
+html { scroll-padding-top: 96px; scroll-padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) { html { scroll-padding-bottom: 24px; } }
+
+/* Gestalt proximity: give the Compare title breathing room so the category label groups with its field, not the heading. */
+.clean-comparison > h1 + label { margin-top: 16px; }
+
+/* Section headings: title and its action sit on one optical centre line. */
+.section-heading { align-items: center; }
+.section-heading > .text-action { margin-block: -8px; }
+
+/* Equipment page title row spans the full content width, so + Add aligns with the right edge on desktop. */
+.page-intro:has(.plan-add) { max-width: none; }
+
+/* ---- Popup (native dialog): bottom sheet on phones, centred card on larger screens ---- */
+.sheet-dialog {
+  width: 100%; max-width: 100%; max-height: min(88dvh, 720px);
+  margin: auto 0 0; padding: 0; border: 0;
+  border-radius: 24px 24px 0 0; background: var(--surface); color: var(--foreground);
+  box-shadow: 0 -8px 32px rgb(32 59 61 / .18);
+}
+.sheet-dialog::backdrop { background: rgb(32 59 61 / .45); }
+.sheet-dialog-body { display: flex; flex-direction: column; gap: 16px; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); }
+/* Grab handle signals "this is a sheet" (Jakob's law: familiar from native apps). */
+.sheet-dialog-body::before { content: ""; align-self: center; width: 40px; height: 4px; border-radius: 4px; background: var(--border); }
+.sheet-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-dialog-header h2 { font-size: 21px; font-weight: 600; line-height: 1.3; }
+.sheet-dialog-close { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 48px; height: 48px; margin-right: -8px; border-radius: 999px; color: var(--foreground); }
+.sheet-dialog-close:hover { background: var(--background); }
+.sheet-dialog-description { color: var(--muted); font-size: 15px; }
+.sheet-dialog-footer { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; padding-top: 4px; }
+.sheet-dialog-footer > * { width: 100%; }
+/* Confirmations: Cancel and the destructive action get equal weight in size (colour still marks the risk). */
+.sheet-danger .sheet-dialog-footer { grid-template-columns: 1fr 1fr; }
+@media (min-width: 640px) {
+  .sheet-dialog { width: min(480px, calc(100% - 48px)); margin: auto; border-radius: 20px; box-shadow: 0 16px 48px rgb(32 59 61 / .2); }
+  .sheet-dialog-body { padding: 24px; }
+  .sheet-dialog-body::before { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-dialog[open] { animation: sheet-in 220ms ease-out; }
+  @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+
+/* ---- Equipment filter: one control instead of seven chips (Hick's law), multi-select inside ---- */
+.catalogue-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 0 20px; }
+.filter-trigger {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px;
+  border: 1.5px solid var(--accent); border-radius: 999px;
+  background: var(--surface); color: var(--accent); font-size: 16px; font-weight: 600;
+}
+.filter-trigger.is-active { background: var(--accent); color: #fff; }
+.filter-count { display: inline-flex; min-width: 24px; height: 24px; align-items: center; justify-content: center; padding: 0 6px; border-radius: 999px; background: #fff; color: var(--accent); font-size: 14px; }
+.filter-summary { flex: 1 1 140px; min-width: 0; color: var(--muted); font-size: 15px; }
+.filter-clear { min-height: 48px; }
+.filter-options { display: grid; gap: 4px; }
+.filter-option { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 12px; border-radius: 12px; font-size: 16px; cursor: pointer; }
+.filter-option:hover { background: var(--background); }
+.filter-option:has(input:checked) { background: var(--seafoam); font-weight: 600; color: var(--accent); }
+.filter-option input { width: 22px; height: 22px; margin: 0; }
+.filter-option-name { flex: 1; }
+.filter-option-count { color: var(--muted); font-size: 14px; font-weight: 500; }
+.filter-empty { margin-bottom: 16px; padding: 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); }
+
+/* ---- Reset plan popup ---- */
+.reset-warning { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #FBECEA; color: var(--error); font-weight: 600; }
+.reset-warning svg { flex: none; margin-top: 2px; }
+.reset-lists { display: grid; gap: 16px; }
+.reset-lists h3 { margin-bottom: 6px; font-size: 15px; font-weight: 600; }
+.reset-lists ul { display: grid; gap: 4px; padding-left: 20px; list-style: disc; font-size: 15px; color: var(--foreground); }
+.reset-options { display: grid; gap: 4px; padding-top: 12px; border-top: 1px solid var(--border); }
+.reset-options legend { margin-bottom: 4px; font-size: 15px; font-weight: 600; }
+.reset-option { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; padding-top: 12px; font-size: 15px; }
+.danger-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+  padding: 12px 20px; border-radius: 12px; background: var(--error); color: #fff; font-weight: 600;
+}
+.danger-action:hover { background: #8E3431; }
+.catalogue-toolbar .filter-clear { order: 2; margin-left: auto; }
+.catalogue-toolbar .filter-summary { order: 3; flex-basis: 100%; }
+@media (min-width: 768px) {
+  .app-header .app-navigation { order: 2; margin-left: auto; }
+  .app-header .text-size-control { order: 3; margin-left: 4px; }
+}
+
+/* ===================================================================
+   Visual hierarchy & attention flow (experiment branch)
+   Sources: NN/g five visual design principles (scale, hierarchy,
+   balance, contrast, Gestalt); NN/g layer-cake scanning; Von Restorff
+   isolation effect; Material Design emphasis & tonal elevation.
+   Presentation only. No markup, logic or content changes.
+   =================================================================== */
+
+/* 1. Layer-cake scanning: headings must stand clearly apart from body text. */
+main h1 { letter-spacing: -0.02em; }
+.section-heading h2, .home-section > h2, .how-section > h2 { font-weight: 650; letter-spacing: -0.01em; color: var(--foreground); }
+
+/* 2. Rhythm & Gestalt chunking: clear, consistent space between major home sections. */
+.home-section { margin-top: 40px; }
+.home-section .section-heading { margin-bottom: 16px; }
+
+/* 3. Von Restorff: "Add custom equipment" is the call to action for the Explore section, so it stays a
+      filled primary (distinct from the white "How it works" cards below) with primary-level elevation. */
+.home-custom-equipment { box-shadow: 0 2px 6px rgb(20 125 130 / .25), 0 1px 2px rgb(20 125 130 / .2); }
+
+/* 4. Emphasis through elevation: the primary action floats slightly above its surface. */
+.action-button:not(.secondary):not(:disabled) { box-shadow: 0 2px 6px rgb(32 93 96 / .22), 0 1px 2px rgb(32 93 96 / .18); }
+
+/* 5. Tactile feedback on press, so older users know a tap registered (Nielsen #1). */
+@media (prefers-reduced-motion: no-preference) {
+  .action-button:not(:disabled):active, .secondary:not(:disabled):active,
+  .danger-action:active, .filter-trigger:active, .plan-add:active, .chip:active {
+    transform: scale(0.98);
+  }
+}
+
+/* 6. Scale & focal point on the product page: price is the key decision fact. */
+.supplier-price { font-size: 22px; letter-spacing: -0.01em; }
+
+/* 7. Contrast of importance: AR tips are supporting information, so they get a quieter
+      surface (white card, accent rule) and no longer compete with price and actions. */
+.viewer-guidance { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--seafoam); }
+
+/* 8. Tonal elevation: cards read as one consistent layer above the linen page. */
+.equipment-card, .panel, .calm-equipment-card, .preparation-equipment-card { box-shadow: 0 1px 2px rgb(32 59 61 / .05), 0 4px 14px rgb(32 59 61 / .04); }
+
+/* Sticky header: the text size control (and logo/home link) stay reachable without scrolling back up.
+   The full-width bar carries the background, so nothing shows beside the header on wide screens. */
+.app-header-bar {
+  position: sticky; top: 0; z-index: 30;
+  padding-top: env(safe-area-inset-top);
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
