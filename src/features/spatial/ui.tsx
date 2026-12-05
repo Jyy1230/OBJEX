@@ -27,6 +27,8 @@ export function Field({
   displayLabel,
   disabled = false,
   description,
+  invalid = false,
+  errorId,
 }: {
   label: string;
   value?: string | number;
@@ -38,6 +40,9 @@ export function Field({
   displayLabel?: string;
   disabled?: boolean;
   description?: string;
+  /** Marks the field as needing attention (WCAG 3.3.1) and links it to the message. */
+  invalid?: boolean;
+  errorId?: string;
 }) {
   return (
     <label className="block min-w-0 text-small font-medium">
@@ -56,9 +61,13 @@ export function Field({
           type={type}
           inputMode={type === "number" ? "decimal" : undefined}
           step={type === "number" ? "any" : undefined}
+          enterKeyHint={type === "number" ? "next" : undefined}
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value)}
           required={required}
+          aria-required={required || undefined}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid && errorId ? errorId : undefined}
           disabled={disabled}
           maxLength={maxLength}
         />
@@ -69,6 +78,22 @@ export function Field({
         )}
       </span>
     </label>
+  );
+}
+/** Persistent, inline error beside the fields it refers to (Nielsen #9, WCAG 3.3.1/3.3.3). */
+export function FormError({
+  message,
+  id = "space-form-error",
+}: {
+  message?: string;
+  id?: string;
+}) {
+  if (!message) return null;
+  return (
+    <p id={id} role="alert" className="form-error">
+      <CircleX size={20} aria-hidden="true" />
+      <span>{message}</span>
+    </p>
   );
 }
 export function EquipmentSelect({

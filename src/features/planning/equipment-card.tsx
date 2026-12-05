@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { findEquipment, priceLabel } from "./catalogue";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 export function EquipmentCard({
   item,
   src,
@@ -64,8 +64,9 @@ export function EquipmentCard({
             <h3 className="min-w-0 font-semibold text-small">
               {categoryOnly ? item.category : item.name}
             </h3>
-            <ArrowUpRight
-              size={17}
+            {/* Chevron = go to a page in this app; ↗ is reserved for external supplier links. */}
+            <ChevronRight
+              size={18}
               className="shrink-0 text-accent"
               aria-hidden="true"
             />

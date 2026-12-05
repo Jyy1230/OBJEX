@@ -4,8 +4,10 @@ import { usePlan } from "../spatial/use-plan";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { categoryIcon } from "./category-icon";
+import { equipmentCategories } from "../spatial/types";
 import { EquipmentCard } from "./equipment-card";
-import { ArrowLeftRight, Ruler, Plus } from "lucide-react";
+import { ArrowLeftRight, Ruler, Plus, SlidersHorizontal } from "lucide-react";
+import { SheetDialog } from "@/components/ui/sheet-dialog";
 import { EquipmentThumbnail } from "./equipment-thumbnail";
 import { assetForEquipment, contextPath } from "./assets";
 import { Metrics } from "./visual-ui";
@@ -34,16 +36,32 @@ function confirmedSizes(m: PlanningMeasurements | undefined) {
 
 export function Catalogue() {
   const { plan, ready } = usePlan();
-  const [category, setCategory] = useState("All");
+  const filterOptions = [
+    ...new Set([
+      ...categories,
+      ...Object.values(plan.customEquipment).map((item) => item.category),
+    ]),
+  ];
+  // Empty selection means "all categories"; several can be combined (e.g. Wheelchairs + Walking Aids).
+  const [selected, setSelected] = useState<string[]>([]);
+  const [filterOpen, setFilterOpen] = useState(false);
   useEffect(() => {
     const category = new URLSearchParams(window.location.search).get(
       "category",
     );
-    if (category && [...categories, "Other"].some((c) => c === category)) {
-      const t = setTimeout(() => setCategory(category), 0);
+    if (category && equipmentCategories.some((c) => c === category)) {
+      const t = setTimeout(() => setSelected([category]), 0);
       return () => clearTimeout(t);
     }
   }, []);
+  const matches = (c: string) => selected.length === 0 || selected.includes(c);
+  const shown = equipment.filter((i) => matches(i.category));
+  const totalShown =
+    shown.length +
+    Object.values(plan.customEquipment).filter((item) => matches(item.category))
+      .length;
+  const toggle = (c: string) =>
+    setSelected((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]));
   return (
     <>
       <div className="page-intro flex items-center justify-between gap-3">
@@ -58,52 +76,121 @@ export function Catalogue() {
           Add
         </Link>
       </div>
-      <div className="chip-strip" role="group" aria-label="Equipment category">
-        {[
-          "All",
-          ...categories,
-          ...(Object.values(plan.customEquipment).some(
-            (item) => item.category === "Other",
-          )
-            ? ["Other"]
-            : []),
-        ].map((c) => (
+      <div className="catalogue-toolbar">
+        <button
+          type="button"
+          className={`filter-trigger ${selected.length ? "is-active" : ""}`}
+          aria-haspopup="dialog"
+          onClick={() => setFilterOpen(true)}
+        >
+          <SlidersHorizontal size={20} aria-hidden />
+          Filter
+          {selected.length > 0 && (
+            <span className="filter-count">
+              {selected.length}
+              <span className="sr-only">
+                {selected.length === 1 ? " category" : " categories"} selected
+              </span>
+            </span>
+          )}
+        </button>
+        <p className="filter-summary" role="status">
+          {selected.length === 0
+            ? `All equipment · ${totalShown} items`
+            : `${selected.join(", ")} · ${totalShown} ${totalShown === 1 ? "item" : "items"}`}
+        </p>
+        {selected.length > 0 && (
           <button
-            key={c}
-            className="chip"
-            aria-pressed={category === c}
-            onClick={() => setCategory(c)}
+            type="button"
+            className="text-action filter-clear"
+            onClick={() => setSelected([])}
           >
-            {(() => {
-              const Icon = categoryIcon(c);
-              return <Icon size={17} strokeWidth={1.8} aria-hidden />;
-            })()}
-            {c}
+            Clear<span className="sr-only"> filter</span>
           </button>
-        ))}
+        )}
       </div>
+      <SheetDialog
+        open={filterOpen}
+        onClose={() => setFilterOpen(false)}
+        title="Filter equipment"
+        description="Choose one or more categories."
+        footer={
+          <>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => setSelected([])}
+              disabled={selected.length === 0}
+            >
+              Clear all
+            </button>
+            <button
+              type="button"
+              className={primaryActionClass}
+              onClick={() => setFilterOpen(false)}
+            >
+              Show {totalShown} {totalShown === 1 ? "item" : "items"}
+            </button>
+          </>
+        }
+      >
+        <fieldset className="filter-options">
+          <legend className="sr-only">Equipment categories</legend>
+          {filterOptions.map((c) => {
+            const Icon = categoryIcon(c);
+            const count = [
+              ...equipment,
+              ...Object.values(plan.customEquipment),
+            ].filter((i) => i.category === c).length;
+            return (
+              <label key={c} className="filter-option">
+                <input
+                  type="checkbox"
+                  checked={selected.includes(c)}
+                  onChange={() => toggle(c)}
+                />
+                <Icon size={20} strokeWidth={1.8} aria-hidden />
+                <span className="filter-option-name">{c}</span>
+                <span className="filter-option-count">
+                  {count}
+                  <span className="sr-only"> items</span>
+                </span>
+              </label>
+            );
+          })}
+        </fieldset>
+      </SheetDialog>
       <Discovery />
+      {totalShown === 0 && (
+        <p className="filter-empty">
+          No equipment in{" "}
+          {selected.length === 1 ? "this category" : "these categories"} yet.{" "}
+          <button
+            type="button"
+            className="text-action"
+            onClick={() => setSelected([])}
+          >
+            Show all equipment
+          </button>
+        </p>
+      )}
       <div className="catalogue-grid">
-        {equipment
-          .filter((i) => category === "All" || i.category === category)
-          .map((item) => (
-            <EquipmentCard
-              key={item.id}
-              item={item}
-              src={assetForEquipment(item.id)!.illustration}
-              confirmed={ready && confirmedSizes(plan.measurements[item.id])}
-              modelAvailable={!!assetForEquipment(item.id)?.model}
-            />
-          ))}
+        {shown.map((item) => (
+          <EquipmentCard
+            key={item.id}
+            item={item}
+            src={assetForEquipment(item.id)!.illustration}
+            confirmed={ready && confirmedSizes(plan.measurements[item.id])}
+            modelAvailable={!!assetForEquipment(item.id)?.model}
+          />
+        ))}
       </div>
       {Object.values(plan.customEquipment).length > 0 && (
         <section className="mt-6">
           <h2 className="text-h3 font-semibold">Your custom equipment</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {Object.values(plan.customEquipment)
-              .filter(
-                (item) => category === "All" || item.category === category,
-              )
+              .filter((item) => matches(item.category))
               .map((item) => (
                 <Link
                   className="panel"

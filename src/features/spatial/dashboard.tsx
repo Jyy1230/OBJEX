@@ -4,7 +4,7 @@ import Image from "next/image";
 import {
   Trash2,
   Pencil,
-  Star,
+  Bookmark,
   Plus,
   CheckCircle2,
   XCircle,
@@ -26,6 +26,7 @@ import { ResetPlanAction } from "./reset-plan";
 import { spacePath } from "./workflow";
 import { contextPath } from "../planning/assets";
 import { savedPlanPath } from "./session";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 const dimensions = (width: unknown, length: unknown) =>
   validDimension(width) && validDimension(length)
     ? `${width} × ${length} cm`
@@ -33,6 +34,7 @@ const dimensions = (width: unknown, length: unknown) =>
 export function Dashboard() {
   const { plan, ready, update, warning } = usePlan(),
     q = useSearchParams();
+  const [confirm, confirmDialog] = useConfirm();
   if (!ready) return <p role="status">Loading My Plan…</p>;
   const ids = plan.selected.filter((id) => resolveEquipment(plan, id)),
     statuses = ids.map((id) => savedEquipmentStatus(plan.measurements[id]));
@@ -49,7 +51,7 @@ export function Dashboard() {
       />
     );
   const stats = [
-    { label: "Saved items", value: ids.length, Icon: Star, kind: "saved" },
+    { label: "Saved items", value: ids.length, Icon: Bookmark, kind: "saved" },
     {
       label: "Fit",
       value: statuses.filter((s) => s === "Fits").length,
@@ -71,6 +73,7 @@ export function Dashboard() {
   ];
   return (
     <div className="preparation-workflow simple-plan calm-plan">
+      {confirmDialog}
       <h1 className="text-h1 font-semibold">Your home care plan</h1>
       <section className="plan-overview" aria-labelledby="plan-overview-title">
         <div className="plan-overview-heading">
@@ -169,9 +172,15 @@ export function Dashboard() {
                         className="plan-icon-action plan-trash-action"
                         aria-label={`Remove equipment: ${item.name}`}
                         title="Remove equipment"
-                        onClick={() => {
+                        aria-haspopup="dialog"
+                        onClick={async () => {
                           if (
-                            window.confirm(`Remove ${item.name} from My Plan?`)
+                            await confirm({
+                              title: `Remove ${item.name}?`,
+                              message:
+                                "It will be taken off My Plan. Your other equipment stays as it is.",
+                              confirmLabel: "Remove",
+                            })
                           )
                             update(removeSavedEquipment(plan, id));
                         }}

@@ -8,7 +8,7 @@ import {
   CheckCircle2,
   XCircle,
   Info,
-  Star,
+  Bookmark,
 } from "lucide-react";
 import { Button, primaryActionClass } from "@/components/ui/button";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
@@ -24,7 +24,13 @@ import { useNavigationSection } from "@/components/layout/navigation-context";
 import { removeSavedEquipment } from "./report-scope";
 import { readPlan, resolveEquipment } from "./store";
 import { writeSession } from "./session";
-import { Field, number, useEquipmentId, EquipmentSelect } from "./ui";
+import {
+  Field,
+  FormError,
+  number,
+  useEquipmentId,
+  EquipmentSelect,
+} from "./ui";
 import type { SpatialMeasurements } from "./types";
 import {
   orientationPreview,
@@ -32,6 +38,7 @@ import {
   recordFootprint,
   measurementError,
   spaceSentence,
+  validDimension,
 } from "./footprint";
 import { SpaceProgress } from "./space-progress";
 import { SpatialDiagram } from "./diagrams";
@@ -56,6 +63,7 @@ export function SpaceCheck({
   const [m, setM] = useState<SpatialMeasurements>({}),
     [loaded, setLoaded] = useState(""),
     [error, setError] = useState(""),
+    [formError, setFormError] = useState(""),
     [choosing, setChoosing] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => {
@@ -63,6 +71,7 @@ export function SpaceCheck({
       setLoaded(loadKey);
       setPreview(null);
       setError("");
+      setFormError("");
     }, 0);
     return () => clearTimeout(t);
   }, [id, resume, loadKey]);
@@ -94,9 +103,17 @@ export function SpaceCheck({
     e.preventDefault();
     const problem = measurementError(m, step === "room");
     if (problem) {
-      setError(problem);
+      // Keep the message beside the fields and move focus to the first field to fix.
+      setFormError(problem);
+      const form = e.currentTarget as HTMLFormElement;
+      requestAnimationFrame(() =>
+        form
+          .querySelector<HTMLInputElement>('input[aria-invalid="true"]')
+          ?.focus(),
+      );
       return;
     }
+    setFormError("");
     if (step === "equipment") {
       go("room");
       return;
@@ -116,6 +133,9 @@ export function SpaceCheck({
       plan.selected.includes(id) &&
       saved?.footprintCheck === m.footprintCheck,
     );
+  // After a failed submit, the message tracks the current values and clears once they are valid.
+  const fieldError = formError ? measurementError(m, step === "room") : undefined;
+  const invalid = (v: unknown) => Boolean(fieldError) && !validDimension(v);
   if (!ready || loaded !== loadKey)
     return <p role="status">Loading measurements…</p>;
   if (!item)
@@ -269,7 +289,7 @@ export function SpaceCheck({
               }}
               disabled={!result}
             >
-              <Star
+              <Bookmark
                 size={20}
                 fill={plan.selected.includes(id) ? "currentColor" : "none"}
                 aria-hidden
@@ -324,6 +344,7 @@ export function SpaceCheck({
             className="workflow-step"
             onSubmit={submit}
             id="space-measurements"
+            noValidate
           >
             {step === "equipment" ? (
               <>
@@ -346,6 +367,8 @@ export function SpaceCheck({
                     unit="cm"
                     value={m.width}
                     required
+                    invalid={invalid(m.width)}
+                    errorId="space-form-error"
                     onChange={(v) =>
                       edit({
                         ...m,
@@ -362,6 +385,8 @@ export function SpaceCheck({
                     unit="cm"
                     value={m.depth}
                     required
+                    invalid={invalid(m.depth)}
+                    errorId="space-form-error"
                     onChange={(v) =>
                       edit({
                         ...m,
@@ -372,7 +397,7 @@ export function SpaceCheck({
                     }
                   />
                 </div>
-
+                <FormError message={fieldError} />
                 <Button type="submit">Continue</Button>
               </>
             ) : (
@@ -389,6 +414,8 @@ export function SpaceCheck({
                     unit="cm"
                     value={m.roomWidth}
                     required
+                    invalid={invalid(m.roomWidth)}
+                    errorId="space-form-error"
                     onChange={(v) => edit({ ...m, roomWidth: number(v) })}
                   />
                   <Field
@@ -397,9 +424,12 @@ export function SpaceCheck({
                     unit="cm"
                     value={m.roomDepth}
                     required
+                    invalid={invalid(m.roomDepth)}
+                    errorId="space-form-error"
                     onChange={(v) => edit({ ...m, roomDepth: number(v) })}
                   />
                 </div>
+                <FormError message={fieldError} />
                 <Button type="submit">Check if it fits</Button>
               </>
             )}

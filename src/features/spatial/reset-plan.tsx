@@ -1,11 +1,19 @@
 "use client";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePlan } from "./use-plan";
 import { resetSavedPlan } from "./store";
 import { AI_KEY, AI_EVENT } from "../ai/local";
 import { startFreshSession } from "./session";
+import { SheetDialog } from "@/components/ui/sheet-dialog";
+
+/**
+ * Reset is destructive and cannot be undone, so the explanation, the optional
+ * extras and the final confirmation all live in one focused popup (Nielsen #5
+ * Error prevention, #3 User control: Cancel / Escape / backdrop all back out).
+ * The reset logic itself is unchanged.
+ */
 export function ResetPlanAction() {
   const { plan, ready, update, warning } = usePlan();
   const router = useRouter();
@@ -13,6 +21,29 @@ export function ResetPlanAction() {
     [custom, setCustom] = useState(false),
     [ai, setAI] = useState(false),
     [error, setError] = useState("");
+  function close() {
+    setOpen(false);
+    setCustom(false);
+    setAI(false);
+  }
+  function reset() {
+    if (!update(resetSavedPlan(plan, custom))) return;
+    if (ai) {
+      try {
+        localStorage.removeItem(AI_KEY);
+        window.dispatchEvent(new Event(AI_EVENT));
+      } catch {
+        setError(
+          "The plan was reset, but saved AI notes could not be removed. Please retry.",
+        );
+        close();
+        return;
+      }
+    }
+    close();
+    startFreshSession();
+    router.replace("/my-plan");
+  }
   return (
     <section className="plan-reset-section text-small">
       <button
@@ -20,80 +51,73 @@ export function ResetPlanAction() {
         title="Reset saved plan"
         type="button"
         disabled={!ready}
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
       >
         <RotateCcw size={20} strokeWidth={1.8} aria-hidden />
         Reset saved plan
       </button>
-      {open && (
-        <div className="panel mt-3 space-y-3">
-          <p>
-            This removes saved equipment selections, catalogue measurements,
-            space and doorway checks, comparison criteria, preference and
-            preparation checklist progress. Download your report first if
-            needed.
+      <SheetDialog
+        open={open}
+        onClose={close}
+        tone="danger"
+        title="Reset your saved plan?"
+        description={
+          <p className="reset-warning">
+            <TriangleAlert size={20} aria-hidden />
+            <span>This cannot be undone. Download your report first if you need it.</span>
           </p>
-          <p>
-            Custom equipment definitions and their measurements, and saved AI
-            notes/summaries, are kept unless you select them below. Kept AI
-            summaries may become outdated.
-          </p>
-          <label className="flex min-h-12 items-start gap-3">
+        }
+        footer={
+          <>
+            <button type="button" className="secondary" onClick={close}>
+              Cancel
+            </button>
+            <button type="button" className="danger-action" onClick={reset}>
+              Reset plan
+            </button>
+          </>
+        }
+      >
+        <div className="reset-lists">
+          <div>
+            <h3>Will be removed</h3>
+            <ul>
+              <li>Saved equipment selections</li>
+              <li>Catalogue measurements</li>
+              <li>Space and doorway checks</li>
+              <li>Comparison criteria and preference</li>
+              <li>Preparation checklist progress</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Kept unless you tick below</h3>
+            <ul>
+              <li>Custom equipment and its measurements</li>
+              <li>Saved AI notes and summaries (may become outdated)</li>
+            </ul>
+          </div>
+        </div>
+        <fieldset className="reset-options">
+          <legend>Also delete</legend>
+          <label className="reset-option">
             <input
               type="checkbox"
               checked={custom}
               onChange={(e) => setCustom(e.target.checked)}
             />
-            Also delete saved custom equipment and its measurements
+            Saved custom equipment and its measurements
           </label>
-          <label className="flex min-h-12 items-start gap-3">
+          <label className="reset-option">
             <input
               type="checkbox"
               checked={ai}
               onChange={(e) => setAI(e.target.checked)}
             />
-            Also delete saved AI observations and summaries
+            Saved AI observations and summaries
           </label>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => {
-                if (
-                  !window.confirm(
-                    `Reset your saved planning information? ${custom ? "Custom equipment will also be deleted." : "Custom equipment and its measurements will be kept."} ${ai ? "Saved AI notes and summaries will also be deleted." : "Saved AI notes and summaries will be kept."} This cannot be undone.`,
-                  )
-                )
-                  return;
-                if (!update(resetSavedPlan(plan, custom))) return;
-                if (ai) {
-                  try {
-                    localStorage.removeItem(AI_KEY);
-                    window.dispatchEvent(new Event(AI_EVENT));
-                  } catch {
-                    setError(
-                      "The plan was reset, but saved AI notes could not be removed. Please retry.",
-                    );
-                    return;
-                  }
-                }
-                startFreshSession();
-                router.replace("/my-plan");
-              }}
-            >
-              Confirm reset saved plan
-            </button>
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => setOpen(false)}
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
+        </fieldset>
+      </SheetDialog>
       {(warning || error) && <p role="alert">{warning || error}</p>}
     </section>
   );

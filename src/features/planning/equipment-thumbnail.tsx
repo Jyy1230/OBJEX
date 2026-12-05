@@ -53,7 +53,7 @@ export function EquipmentThumbnail({
           }
         >
           <Box size={22} aria-hidden="true" />
-          <span className="text-[10px] text-center">
+          <span className="text-caption text-center">
             {item || name ? "No image" : "Imported model"}
           </span>
         </div>

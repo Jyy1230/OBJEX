@@ -23,7 +23,7 @@ export default function Home() {
       <section className="home-hero warm-section">
         <div className="hero-copy">
           <h1 className="hero-title">
-            Make room
+            Make room{" "}
             <br />
             for care.
           </h1>
@@ -53,7 +53,7 @@ export default function Home() {
           title="Explore equipment"
           action={
             <Link href="/equipment" className="text-action">
-              View all
+              View all<span className="sr-only"> equipment</span>
               <ArrowRight size={16} aria-hidden />
             </Link>
           }
