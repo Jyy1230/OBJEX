@@ -16,6 +16,7 @@ import { contextPath } from "../planning/assets";
 import { RoomAnalysis } from "../ai/room";
 import { ResultInsights } from "../ai/result-insights";
 import { usePlan } from "./use-plan";
+import { useNavigationSection } from "@/components/layout/navigation-context";
 import { removeSavedEquipment } from "./report-scope";
 import { readPlan, resolveEquipment } from "./store";
 import { writeSession } from "./session";
@@ -44,6 +45,7 @@ export function SpaceCheck({
     [id, choose] = useEquipmentId(plan, initialEquipmentId),
     q = useSearchParams(),
     router = useRouter();
+  const section = useNavigationSection();
   const resume = q.get("resume") === "true",
     loadKey = `${id}:${resume}`;
   const [preview, setPreview] = useState<"original" | "rotated" | null>(null);
@@ -154,7 +156,15 @@ export function SpaceCheck({
           aria-label="Back"
           onClick={() =>
             step === "equipment"
-              ? router.push(contextPath("/equipment", id))
+              ? router.push(
+                  section === "/my-plan"
+                    ? "/my-plan"
+                    : section === "/"
+                      ? "/"
+                      : id.startsWith("user-")
+                        ? contextPath("/equipment", id)
+                        : `/equipment/${id}`,
+                )
               : go(step === "results" ? "room" : "equipment")
           }
         >

@@ -127,3 +127,5 @@ The active journey is Equipment → Room → Results, with automatic two-positio
 The latest UI cleanup keeps sources internally while shortening product specifications and AR guidance. Room AI uses one expandable form; comparison uses compact selectors, five essential rows, a factual outcome and paired layouts at a common scale. Sample assets remain available internally at `/preview?sample=true`, without a user-facing sample entry.
 
 Individual reports now open from each My Plan card, or an explicit equipment selector. Downloads, copy, printing and saved AI summaries are scoped by equipment ID. Results include a temporary Rotate 90° diagram preview and a single contextual AI explanation card; rotation does not change saved checks or 3D/AR models.
+
+Navigation uses Home, Equipment and My Plan only. Visualisation, comparisons and space checks are contextual tasks; the check flow retains Equipment → Room → Results and saves only on explicit action. Task navigation retains its entry section during client navigation and defaults to Equipment for direct links.
