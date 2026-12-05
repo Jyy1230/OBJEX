@@ -1,6 +1,5 @@
 "use client";
 import Image from "next/image";
-import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const motionQuery = "(prefers-reduced-motion: reduce)";
@@ -33,8 +32,6 @@ export function HeroAnimation() {
 
 function LoopingHeroVideo() {
   const ref = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [userPaused, setUserPaused] = useState(false);
   const [hasFrame, setHasFrame] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -48,11 +45,10 @@ function LoopingHeroVideo() {
     video.volume = 0;
     const sync = () => {
       if (disposed) return;
-      if (!visible || document.hidden || userPaused) video.pause();
+      if (!visible || document.hidden) video.pause();
       else
         void video.play().catch(() => {
-          // Safari low-power/data policies can reject autoplay. Keep the poster
-          // and allow the accessible play button to retry in a user gesture.
+          // Autoplay restrictions retain the static poster.
           if (!disposed && video.paused) setHasFrame(false);
         });
     };
@@ -71,65 +67,34 @@ function LoopingHeroVideo() {
       document.removeEventListener("visibilitychange", sync);
       video.pause();
     };
-  }, [failed, userPaused]);
+  }, [failed]);
 
   if (failed) return null;
-  const label = playing ? "Pause hero animation" : "Play hero animation";
   return (
-    <>
-      <video
-        ref={ref}
-        className={`hero-motion-video ${hasFrame ? "has-frame" : ""}`}
-        src="/videos/ruang-hero.mp4"
-        poster="/images/ruang-hero-poster.webp"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="metadata"
-        controls={false}
-        disablePictureInPicture
-        disableRemotePlayback
-        controlsList="nodownload nofullscreen noremoteplayback"
-        aria-hidden="true"
-        tabIndex={-1}
-        onLoadedData={() => setHasFrame(true)}
-        onPlaying={() => {
-          setPlaying(true);
-          setHasFrame(true);
-        }}
-        onPause={() => setPlaying(false)}
-        onError={() => setFailed(true)}
-        onVolumeChange={(event) => {
-          const video = event.currentTarget;
-          if (!video.muted) video.muted = true;
-          if (video.volume !== 0) video.volume = 0;
-        }}
-      />
-      <button
-        type="button"
-        className="hero-media-toggle"
-        aria-label={label}
-        title={label}
-        onClick={() => {
-          const video = ref.current;
-          if (!video) return;
-          if (!video.paused) {
-            setUserPaused(true);
-            video.pause();
-          } else {
-            setUserPaused(false);
-            video.muted = true;
-            void video.play().catch(() => setHasFrame(false));
-          }
-        }}
-      >
-        {playing ? (
-          <Pause size={19} strokeWidth={1.8} aria-hidden />
-        ) : (
-          <Play size={19} strokeWidth={1.8} aria-hidden />
-        )}
-      </button>
-    </>
+    <video
+      ref={ref}
+      className={`hero-motion-video ${hasFrame ? "has-frame" : ""}`}
+      src="/videos/ruang-hero.mp4"
+      poster="/images/ruang-hero-poster.webp"
+      autoPlay
+      loop
+      muted
+      playsInline
+      preload="metadata"
+      controls={false}
+      disablePictureInPicture
+      disableRemotePlayback
+      controlsList="nodownload nofullscreen noremoteplayback"
+      aria-hidden="true"
+      tabIndex={-1}
+      onLoadedData={() => setHasFrame(true)}
+      onPlaying={() => setHasFrame(true)}
+      onError={() => setFailed(true)}
+      onVolumeChange={(event) => {
+        const video = event.currentTarget;
+        if (!video.muted) video.muted = true;
+        if (video.volume !== 0) video.volume = 0;
+      }}
+    />
   );
 }

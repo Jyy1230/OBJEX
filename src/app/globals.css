@@ -1301,6 +1301,3 @@ main h1 { letter-spacing: -0.02em; }
 .hero-motion-video::-webkit-media-controls,
 .hero-motion-video::-webkit-media-controls-start-playback-button,
 .hero-motion-video::-webkit-media-controls-enclosure { display:none !important; }
-.hero-media-toggle { position:absolute; right:12px; bottom:12px; z-index:1; display:flex; align-items:center; justify-content:center; width:44px; min-width:44px; height:44px; min-height:44px; padding:0; border:1px solid rgb(32 93 96 / .2); border-radius:50%; background:rgb(247 245 239 / .94); color:var(--accent); }
-.hero-media-toggle:hover { background:var(--surface); }
-.hero-media-toggle:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }

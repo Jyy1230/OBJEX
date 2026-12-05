@@ -52,19 +52,17 @@ try {
     const v = document.querySelector(".hero-motion-video");
     return v && v.readyState >= 2 && !v.paused && v.currentTime > 0.1;
   });
-  const media = await p
-    .locator("video")
-    .evaluate((v) => ({
-      autoplay: v.autoplay,
-      loop: v.loop,
-      muted: v.muted,
-      volume: v.volume,
-      inline: v.playsInline,
-      controls: v.controls,
-      width: v.videoWidth,
-      height: v.videoHeight,
-      duration: v.duration,
-    }));
+  const media = await p.locator("video").evaluate((v) => ({
+    autoplay: v.autoplay,
+    loop: v.loop,
+    muted: v.muted,
+    volume: v.volume,
+    inline: v.playsInline,
+    controls: v.controls,
+    width: v.videoWidth,
+    height: v.videoHeight,
+    duration: v.duration,
+  }));
   assert.deepEqual(
     [media.autoplay, media.loop, media.muted, media.inline],
     [true, true, true, true],
@@ -78,27 +76,7 @@ try {
     await p.locator("video").evaluate((v) => getComputedStyle(v).objectFit),
     "cover",
   );
-  const frame = await p.locator(".hero-motion-media").boundingBox();
-  await p
-    .getByRole("button", { name: "Pause hero animation", exact: true })
-    .click();
-  await p.waitForFunction(() => document.querySelector("video").paused);
-  const afterPause = await p.locator(".hero-motion-media").boundingBox();
-  assert.equal(afterPause.height, frame.height);
-  const pausedAt = await p.locator("video").evaluate((v) => v.currentTime);
-  await p.waitForTimeout(200);
-  assert.ok(
-    Math.abs(
-      (await p.locator("video").evaluate((v) => v.currentTime)) - pausedAt,
-    ) < 0.03,
-  );
-  await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
-  await p.locator(".hero-motion-media").scrollIntoViewIfNeeded();
-  assert.equal(await p.locator("video").evaluate((v) => v.paused), true);
-  await p
-    .getByRole("button", { name: "Play hero animation", exact: true })
-    .click();
-  await p.waitForFunction(() => !document.querySelector("video").paused);
+  assert.equal(await p.locator(".hero-motion-media button").count(), 0);
   await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await p.waitForFunction(() => document.querySelector("video").paused);
   await p.locator(".hero-motion-media").scrollIntoViewIfNeeded();
@@ -114,7 +92,7 @@ try {
     "1",
   );
   report.checks.push(
-    "Muted inline autoplay, loop wrap with poster never flashed, manual pause/play and persistent user pause, off-screen pause and visible resume.",
+    "Muted inline autoplay, loop wrap with poster never flashed, no playback buttons, off-screen pause and visible resume.",
   );
   for (const size of ["Standard", "Large", "Extra large"]) {
     await p.getByRole("button", { name: /^Text size:/ }).click();
@@ -129,8 +107,7 @@ try {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
-      const target = await p.locator(".hero-media-toggle").boundingBox();
-      assert.ok(target.width >= 44 && target.height >= 44);
+      assert.equal(await p.locator(".hero-motion-media button").count(), 0);
     }
   }
   await p.setViewportSize({ width: 390, height: 844 });
@@ -150,7 +127,7 @@ try {
   });
   await p.screenshot({ path: dir + "/mobile-extra-large.png", fullPage: true });
   report.checks.push(
-    "Reserved 3:2 frame and 44px controls at 320/390/1280 across A/A+/A++; dynamic reduced-motion switches to poster and back.",
+    "Reserved 3:2 frame without playback controls at 320/390/1280 across A/A+/A++; dynamic reduced-motion switches to poster and back.",
   );
   const reduced = await context({ reducedMotion: "reduce" });
   let videoRequests = 0;
