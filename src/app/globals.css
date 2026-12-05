@@ -773,3 +773,22 @@ h1,h2,h3 { overflow-wrap: anywhere; }
 .comparison-card-actions > .action-button, .comparison-card-actions > .secondary {
   width: 100%; min-height: 50px; border-radius: var(--radius-control); font-size: 14px; margin: 0;
 }
+
+/* Plain-language planning controls: native radios preserve keyboard behaviour. */
+.illustrated-choices { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-block:20px; border:0; padding:0; min-width:0; }
+.illustrated-choices legend { font-weight:600; font-size:16px; margin-bottom:12px; }
+.illustrated-choice { position:relative; display:flex; align-items:center; gap:14px; padding:16px; min-height:64px; border:1px solid var(--border); border-radius:var(--radius-card); background:var(--surface); cursor:pointer; min-width:0; }
+.illustrated-choice[data-selected=true] { border-color:var(--accent); background:var(--seafoam); box-shadow:inset 0 0 0 1px var(--accent); }
+.illustrated-choice:has(:focus-visible) { outline:2px solid var(--accent); outline-offset:4px; }
+.illustrated-choice > svg { flex-shrink:0; color:var(--accent); }
+.illustrated-choice > span { min-width:0; }
+.illustrated-choice strong { display:block; font-size:14px; line-height:1.5; }
+.illustrated-choice span span { display:block; font-size:12px; color:var(--muted); line-height:1.5; margin-top:4px; }
+.position-illustration { width:76px; height:56px; }
+.extra-space-cards { display:grid; gap:12px; margin-block:16px; }
+.extra-space-side { display:grid; grid-template-columns:minmax(90px,.75fr) minmax(0,1.25fr); gap:12px; padding:16px; border:1px solid var(--border); border-radius:var(--radius-card); background:var(--surface); min-width:0; align-items:center; }
+.extra-space-side h3 { font-size:16px; font-weight:600; }
+.extra-space-side > label:last-child { grid-column:1/-1; display:grid; gap:8px; font-size:13px; }
+.extra-space-side .field { margin-top:0; }
+.field:disabled { background:#E8EBE7; color:var(--muted); cursor:not-allowed; }
+@media(min-width:768px){ .mode-choices {grid-template-columns:repeat(2,minmax(0,1fr))}.extra-space-cards{grid-template-columns:repeat(2,minmax(0,1fr))} }

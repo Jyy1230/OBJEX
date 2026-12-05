@@ -1,9 +1,12 @@
 "use client";
 import { readSession, writeSession } from "./session";
+import { TransportChoices } from "./planning-choices";
+import { chooseTransport } from "./control-copy";
+import { useSessionState } from "./active-session";
 import { stable } from "../ai/contracts";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { DoorwayWidthDiagram } from "./doorway-diagram";
 import { ArrowLeft } from "lucide-react";
 import { Button, primaryActionClass } from "@/components/ui/button";
@@ -19,6 +22,7 @@ import { DoorMeasurementGuide, MeasurementBars } from "./planning-visuals";
 import { displayCm, spacePath } from "./workflow";
 export function DoorwayCheck() {
   const q = useSearchParams();
+  const router = useRouter();
   const resultView = q.get("view") === "result";
   function goResult(show: boolean) {
     const params = new URLSearchParams(window.location.search);
@@ -32,6 +36,15 @@ export function DoorwayCheck() {
   }
   const { plan, ready, update, saved, warning } = usePlan(),
     [id, choose] = useEquipmentId(plan);
+  const [uncertainty, setUnsure] = useSessionState<boolean | undefined>(
+    `doorway-uncertain:${id}`,
+    undefined,
+  );
+  const unsure =
+    uncertainty ??
+    (q.get("resume") === "true" &&
+      plan.doorways[id]?.configuration === undefined &&
+      plan.doorways[id]?.confirmed === false);
   const [d, setD] = useState<DoorwayInput>({}),
     [loaded, setLoaded] = useState(""),
     [error, setError] = useState(""),
@@ -66,9 +79,39 @@ export function DoorwayCheck() {
   }
   function save(e: React.SubmitEvent) {
     e.preventDefault();
+    if (unsure) {
+      if (
+        (d.doorwayWidth !== undefined &&
+          (!Number.isFinite(d.doorwayWidth) ||
+            d.doorwayWidth <= 0 ||
+            d.doorwayWidth > 10000)) ||
+        (d.extra !== undefined &&
+          (!Number.isFinite(d.extra) || d.extra < 0 || d.extra > 10000))
+      ) {
+        setError(
+          "Enter a valid clear opening greater than 0 and up to 10,000 cm, or leave it blank. Extra space must be from 0 to 10,000 cm.",
+        );
+        return;
+      }
+
+      const optional = { ...plan.optional[id] };
+      delete optional.doorway;
+      if (
+        update({
+          ...plan,
+          selected: plan.selected.includes(id)
+            ? plan.selected
+            : [...plan.selected, id],
+          doorways: { ...plan.doorways, [id]: chooseTransport(d, undefined) },
+          optional: { ...plan.optional, [id]: optional },
+        })
+      )
+        router.push(contextPath("/my-plan", id));
+      return;
+    }
     if (r.state === "Measurements required") {
       setError(
-        "Enter valid widths, choose the actual transport configuration and confirm the measurements.",
+        "Enter valid widths, choose the actual transport arrangement and confirm the measurements.",
       );
       return;
     }
@@ -146,7 +189,7 @@ export function DoorwayCheck() {
               return result.remaining === null ? (
                 <p className="safety-note">
                   Measurements incomplete. Confirm widths and the actual
-                  transport configuration.
+                  transport arrangement.
                 </p>
               ) : (
                 <>
@@ -180,12 +223,12 @@ export function DoorwayCheck() {
                     </p>
                     <span aria-hidden>+</span>
                     <p>
-                      <strong>{input.extra ?? 0} cm</strong>Extra allowance
+                      <strong>{input.extra ?? 0} cm</strong>Extra space
                     </p>
                   </div>
                   <p className="safety-note">
                     Straight-width check only. Review the full route and
-                    transport configuration with your supplier.
+                    transport arrangement with your supplier.
                   </p>
                 </>
               );
@@ -230,55 +273,56 @@ export function DoorwayCheck() {
             <DoorMeasurementGuide width={d.doorwayWidth} />
             <div className="workflow-fields">
               <Field
-                label="Clear doorway width (cm)"
-                displayLabel="Door width"
+                label="Clear doorway opening (cm)"
+                displayLabel="Clear doorway opening"
                 unit="cm"
                 value={d.doorwayWidth}
-                required
+                required={!unsure}
                 onChange={(v) =>
                   edit({ ...d, doorwayWidth: number(v), confirmed: false })
                 }
               />
-              <label>
-                Configuration
-                <select
-                  className="field"
-                  aria-label="Delivery setup"
-                  required
-                  value={d.configuration ?? ""}
-                  onChange={(e) =>
-                    edit({
-                      ...d,
-                      configuration: e.target
-                        .value as DoorwayInput["configuration"],
-                      transportWidth: undefined,
-                      confirmed: false,
-                    })
-                  }
-                >
-                  <option value="">Choose actual configuration</option>
-                  <option value="assembled">Fully assembled</option>
-                  <option value="folded">Folded (confirm with supplier)</option>
-                  <option value="disassembled">
-                    Disassembled (confirm with supplier)
-                  </option>
-                  <option value="custom">Custom configuration</option>
-                </select>
-              </label>
+              <p className="text-caption text-muted">
+                Measure the clear opening the equipment can pass through, not
+                the full door frame.
+              </p>
+              <TransportChoices
+                value={unsure ? "unknown" : d.configuration}
+                onChange={(value) => {
+                  setUnsure(value === "unknown");
+                  edit(
+                    chooseTransport(d, value === "unknown" ? undefined : value),
+                  );
+                }}
+              />
+              {d.configuration === "disassembled" && (
+                <p className="safety-note">
+                  Use the width of the relevant pieces in their actual transport
+                  arrangement. Confirm this with your supplier.
+                </p>
+              )}
+              {unsure && (
+                <p className="safety-note">
+                  You can save this check as unfinished and continue planning.
+                  Confirm the arrangement and its actual width with your
+                  supplier later.
+                </p>
+              )}
               <Field
-                label="Equipment transport width (cm)"
-                displayLabel="Transport width"
+                disabled={unsure}
+                label="Actual width during transport (cm)"
+                displayLabel="Actual width during transport"
                 unit="cm"
                 value={d.transportWidth}
-                required
+                required={!unsure}
                 onChange={(v) =>
                   edit({ ...d, transportWidth: number(v), confirmed: false })
                 }
               />
               <div className="doorway-extra">
                 <Field
-                  label="Optional extra width allowance (cm)"
-                  displayLabel="Extra width"
+                  label="Extra space for handling (optional, cm)"
+                  displayLabel="Extra space for handling (optional)"
                   unit="cm"
                   value={d.extra}
                   onChange={(v) => edit({ ...d, extra: number(v) })}
@@ -291,16 +335,16 @@ export function DoorwayCheck() {
               <label className="workflow-confirm">
                 <input
                   type="checkbox"
+                  disabled={unsure}
                   checked={d.confirmed === true}
                   onChange={(e) => edit({ ...d, confirmed: e.target.checked })}
                 />
                 I confirmed the doorway width and actual transport width for
-                this configuration.
+                this transport arrangement.
               </label>
             </div>
             <p className="safety-note">
-              Width check only. Actual transport configuration must be
-              confirmed.
+              Width check only. Actual transport arrangement must be confirmed.
             </p>
             {error && (
               <p role="alert" className="safety-note text-error">
@@ -313,7 +357,7 @@ export function DoorwayCheck() {
               </p>
             )}
             <Button className="workflow-primary" type="submit">
-              Check & save
+              {unsure ? "Save as unfinished & continue" : "Check & save"}
             </Button>
             {saved > 0 && !warning && !dirty && (
               <p role="status" className="saved-feedback text-success">

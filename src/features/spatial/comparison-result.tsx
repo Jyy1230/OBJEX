@@ -61,7 +61,7 @@ export function ComparisonStatuses({
         }
       />
       <ResultLine
-        label="Access space"
+        label="Extra space around equipment"
         state={
           !s || !s.advanced || !s.reviewed
             ? "unknown"
@@ -75,9 +75,9 @@ export function ComparisonStatuses({
             : !s.advanced
               ? "Not requested"
               : !s.reviewed
-                ? "Review allowances"
+                ? "Review extra space"
                 : s.allowanceFits
-                  ? "Fits selected allowances"
+                  ? "Fits selected extra space"
                   : short
         }
       />

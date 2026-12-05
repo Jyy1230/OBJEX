@@ -130,12 +130,12 @@ export function EquipmentSymbol({ category }: { category: string }) {
 export function AccessDirectionGuide({ category }: { category: string }) {
   return (
     <figure className="access-direction-guide">
-      <span className="access-rear">↑ Rear</span>
+      <span className="access-rear">↑ Back</span>
       <span className="access-left">Left ←</span>
       <EquipmentSymbol category={category} />
       <span className="access-right">→ Right</span>
       <span className="access-front">↓ Front</span>
-      <figcaption>Equipment-relative directions at 0° · Schematic</figcaption>
+      <figcaption>Sides are relative to the equipment · Illustration</figcaption>
     </figure>
   );
 }

@@ -16,7 +16,7 @@ export function SpaceProgress({
       label="Space check steps"
       steps={spaceSteps.map((id, i) => ({
         id,
-        label: ["Equipment", "Room", "Access", "Results"][i],
+        label: ["Equipment", "Room", "Extra space", "Results"][i],
         state: states[i],
       }))}
       onChange={(id) => onChange(id as SpaceStep)}

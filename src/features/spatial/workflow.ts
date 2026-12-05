@@ -50,9 +50,9 @@ export function stepError(
             m.allowances[s].value! > 10000,
         )
       )
-        return "Enter all four allowances from 0 to 10,000 cm, including 0 where none is intended.";
+        return "Enter extra space on all four sides from 0 to 10,000 cm. Enter 0 only where you choose not to include extra space.";
       if (m.allowancesConfirmed !== true)
-        return "Review and confirm all four selected allowances before saving.";
+        return "Review and confirm the extra space on all four sides before saving.";
     }
     if (!safePlanning(m))
       return "Review the equipment, room measurements and orientation before saving.";

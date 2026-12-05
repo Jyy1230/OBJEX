@@ -104,7 +104,7 @@ export function PlanningSummary({
         <div>
           <h2>
             <Ruler size={20} aria-hidden />
-            Access space ·{" "}
+            Extra space around equipment ·{" "}
             {!space
               ? "Measurements needed"
               : !space.advanced
@@ -129,7 +129,7 @@ export function PlanningSummary({
             </>
           )}
           <button className="secondary" onClick={() => onEdit("access")}>
-            Review access space
+            Review extra space around equipment
             <ArrowRight size={16} aria-hidden />
           </button>
         </div>

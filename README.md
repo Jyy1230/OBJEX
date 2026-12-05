@@ -119,3 +119,7 @@ Temporary planning inputs now last only for the current loaded page and client-s
 The targeted [mobile action refinement](docs/MOBILE_ACTION_REFINEMENT.md) standardises comparison, supplier, equipment-detail and preview buttons and clarifies the static Hi3D import guide. Existing data, session, AI, validation and 3D/AR logic remain unchanged. Run `scripts/verify-mobile-actions.mjs` for the focused mobile/desktop browser checks.
 
 [Additional catalogue integration](docs/ADDITIONAL_CATALOGUE.md) adds two Remeds beds, an iElder hoist and LEW-01/02 wheelchairs. Two beds have preserved originals, aligned GLBs, matching USDZs and model-render thumbnails. The hoist model awaits resend; its entry and the wheelchairs remain usable for confirmed measurement-based planning without unrelated sample fallbacks.
+
+### Plain-language space and doorway controls
+
+Space Check uses illustrated Equipment only / Equipment + extra space and Position A / Position B / Try both directions choices. Four equipment-relative side cards retain independent measurements and purpose values. The doorway transport cards include an explicit “I’m not sure yet” action that saves an unfinished check; it never implies completion or not applicable. Stored enums, numeric engines, explicit saves and fresh-session rules remain unchanged. See [control validation](docs/SIMPLE_PLANNING_CONTROLS.md).

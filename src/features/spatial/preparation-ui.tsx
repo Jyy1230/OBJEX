@@ -135,17 +135,17 @@ export function PlanStatusSummary({ plan, id }: { plan: Plan; id: string }) {
       Boolean(s?.footprintFits),
     ],
     [
-      "Access space",
+      "Extra space around equipment",
       plan.optional[id]?.allowances === "na"
         ? "Not applicable by user"
         : !s
           ? "Not assessed"
           : !s.advanced
-            ? "Basic footprint only"
+            ? "Equipment only"
             : !s.reviewed
               ? "Review required"
               : s.allowanceFits
-                ? "Fits selected allowances"
+                ? "Fits selected extra space"
                 : extent,
       Boolean(s?.allowanceFits),
     ],
@@ -169,7 +169,7 @@ export function PlanStatusSummary({ plan, id }: { plan: Plan; id: string }) {
         const unknown =
           label === "Footprint"
             ? !s
-            : label === "Access space"
+            : label === "Extra space around equipment"
               ? plan.optional[id]?.allowances === "na" ||
                 !s?.advanced ||
                 !s.reviewed

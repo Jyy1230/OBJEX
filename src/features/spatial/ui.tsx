@@ -25,6 +25,7 @@ export function Field({
   maxLength = 300,
   unit,
   displayLabel,
+  disabled = false,
 }: {
   label: string;
   value?: string | number;
@@ -34,6 +35,7 @@ export function Field({
   maxLength?: number;
   unit?: string;
   displayLabel?: string;
+  disabled?: boolean;
 }) {
   return (
     <label className="block min-w-0 text-small font-medium">
@@ -48,6 +50,7 @@ export function Field({
           value={value ?? ""}
           onChange={(e) => onChange(e.target.value)}
           required={required}
+          disabled={disabled}
           maxLength={maxLength}
         />
         {unit && (

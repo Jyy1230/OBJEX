@@ -1,3 +1,10 @@
+import {
+  sideText,
+  purposeText,
+  arrangementText,
+  modeText,
+  orientationText,
+} from "./control-copy";
 import { findEquipment, priceLabel } from "../planning/catalogue";
 import { savedAISummaryText } from "../ai/local";
 import type { Plan } from "./types";
@@ -42,7 +49,7 @@ export function summaryText(plan: Plan, createdAt = new Date().toISOString()) {
     `Preferred option: ${data.preferred ?? "Not selected"}`,
     ...(data.scenario
       ? [
-          `Shared comparison room: ${data.scenario.roomWidth ?? "unknown"} × ${data.scenario.roomDepth ?? "unknown"} cm; mode ${data.scenario.mode ?? "basic"}; orientation ${data.scenario.orientation ?? "auto"}. Individual checks below use their separately saved room inputs.`,
+          `Shared comparison room: ${data.scenario.roomWidth ?? "unknown"} × ${data.scenario.roomDepth ?? "unknown"} cm; mode ${modeText(data.scenario.mode)}; orientation ${orientationText(data.scenario.orientation)}. Individual checks below use their separately saved room inputs.`,
         ]
       : []),
     ...data.entries.flatMap((e) => {
@@ -80,17 +87,17 @@ export function summaryText(plan: Plan, createdAt = new Date().toISOString()) {
         `Supplier: ${e.equipment.supplier ?? "Not supplied"}`,
         `Floor (cm): ${m.roomWidth ?? "unknown"} × ${m.roomDepth ?? "unknown"}`,
         `Footprint: ${s ? (s.footprintFits ? "Fits" : "Does not fit") : "Measurements needed"}`,
-        `Allowances: ${e.optional?.allowances === "na" ? "Not applicable by user" : s?.advanced ? (s.reviewed ? (s.allowanceFits ? "Fit" : "Do not fit") : "Review required") : "Basic footprint only"}`,
+        `Extra space: ${e.optional?.allowances === "na" ? "Not applicable by user" : s?.advanced ? (s.reviewed ? (s.allowanceFits ? "Fit" : "Do not fit") : "Review required") : "Equipment only"}`,
         ...(m.allowances
           ? Object.entries(m.allowances).map(
               ([side, a]) =>
-                `${side}: ${a.value ?? "missing"} cm — ${a.purpose}`,
+                `${sideText(side)}: ${a.value ?? "missing"} cm — ${purposeText(a.purpose)}`,
             )
           : []),
         `Required (cm): ${s ? `${s.requiredWidth} × ${s.requiredDepth}` : "Unknown"}; orientation: ${s?.orientation ?? "Unknown"}`,
         `Unused total width/depth (cm): ${s ? `${s.unusedWidth} / ${s.unusedDepth}` : "Unknown"} (not guaranteed per-side clearance)`,
         `Doorway: ${e.optional?.doorway === "na" ? "Not applicable by user" : e.door.state}`,
-        `Doorway inputs (cm): opening ${e.doorway?.doorwayWidth ?? "unknown"}; transport ${e.doorway?.transportWidth ?? "unknown"}; extra ${e.doorway?.extra ?? 0}; configuration ${e.doorway?.configuration ?? "unknown"}; remaining total ${e.door.remaining ?? "unknown"}`,
+        `Doorway inputs (cm): opening ${e.doorway?.doorwayWidth ?? "unknown"}; transport ${e.doorway?.transportWidth ?? "unknown"}; extra ${e.doorway?.extra ?? 0}; transport arrangement ${arrangementText(e.doorway?.configuration)}; remaining total ${e.door.remaining ?? "unknown"}`,
         `Notes: ${e.equipment.notes ?? "None"}`,
         ...e.steps.map(
           (x) =>

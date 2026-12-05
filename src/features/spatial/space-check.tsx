@@ -1,5 +1,7 @@
 "use client";
 import { writeSession, savedPlanPath } from "./session";
+import { ModeChoices, OrientationChoices } from "./planning-choices";
+import { sideLabels, purposeText, orientationText } from "./control-copy";
 import { stable } from "../ai/contracts";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -217,7 +219,7 @@ export function SpaceCheck({
   const titles: Record<SpaceStep, string> = {
     equipment: "Equipment size",
     room: "Room size",
-    access: "Access space",
+    access: "Extra space around equipment",
     results:
       view === "summary"
         ? "Your planning results"
@@ -385,53 +387,30 @@ export function SpaceCheck({
           )}
           {step === "access" && (
             <>
-              <fieldset className="workflow-segment">
-                <legend className="sr-only">Planning mode</legend>
-                {[
-                  ["basic", "Basic"],
-                  ["advanced", "Advanced"],
-                ].map(([value, label]) => (
-                  <label
-                    key={value}
-                    data-selected={(m.mode ?? "basic") === value}
-                  >
-                    <input
-                      className="sr-only"
-                      aria-label={
-                        value === "basic"
-                          ? "Basic Footprint Check"
-                          : "Advanced Space Planning"
-                      }
-                      type="radio"
-                      name="planning-mode"
-                      checked={(m.mode ?? "basic") === value}
-                      onChange={() =>
-                        edit({
-                          ...m,
-                          mode: value as SpatialMeasurements["mode"],
-                          allowances: m.allowances ?? blankAllowances(),
-                        })
-                      }
-                    />
-                    {label}
-                  </label>
-                ))}
-              </fieldset>
+              <ModeChoices
+                value={m.mode}
+                onChange={(mode) =>
+                  edit({
+                    ...m,
+                    mode,
+                    allowances: m.allowances ?? blankAllowances(),
+                  })
+                }
+              />
               {m.mode === "advanced" ? (
                 <>
                   <AccessDirectionGuide category={equipment.category} />
-                  <div className="allowance-table">
-                    <div className="allowance-table-head">
-                      <span>Side</span>
-                      <span>Allowance (cm)</span>
-                      <span>Purpose</span>
-                    </div>
+                  <p className="workflow-description">
+                    Enter the extra space you want on each side for movement,
+                    assistance or daily use.
+                  </p>
+                  <div className="extra-space-cards">
                     {sides.map((side) => (
-                      <div className="allowance-row" key={side}>
-                        <span className="font-semibold capitalize">{side}</span>
+                      <section className="extra-space-side" key={side}>
+                        <h3>{sideLabels[side]}</h3>
                         <Field
-                          label={`${side[0].toUpperCase() + side.slice(1)} allowance (cm)`}
-                          displayLabel=""
+                          label={`${sideLabels[side]} extra space (cm)`}
+                          displayLabel="Extra space"
                           unit="cm"
                           value={m.allowances?.[side]?.value}
                           required
@@ -452,9 +431,9 @@ export function SpaceCheck({
                           }
                         />
                         <label>
-                          <span className="sr-only">{side} purpose</span>
+                          <span>What is this space for?</span>
                           <select
-                            aria-label={`${side} purpose`}
+                            aria-label={`${sideLabels[side]}: What is this space for?`}
                             className="field"
                             value={
                               m.allowances?.[side]?.purpose ??
@@ -475,11 +454,13 @@ export function SpaceCheck({
                             }
                           >
                             {purposes.map((p) => (
-                              <option key={p}>{p}</option>
+                              <option key={p} value={p}>
+                                {purposeText(p)}
+                              </option>
                             ))}
                           </select>
                         </label>
-                      </div>
+                      </section>
                     ))}
                   </div>
                   <label className="workflow-confirm">
@@ -490,38 +471,24 @@ export function SpaceCheck({
                         edit({ ...m, allowancesConfirmed: e.target.checked })
                       }
                     />
-                    I entered and reviewed all four selected allowances.
+                    I reviewed the extra space on all four sides.
                   </label>
                   <p className="text-caption text-muted">
-                    Your own allowances, not recommended minimums. Enter 0 where
-                    none is intended. Sides are relative to equipment at 0°.
+                    These are your planning choices, not verified accessibility
+                    or clinical requirements. A value of 0 means no extra space
+                    is included; it does not establish safe use.
                   </p>
                 </>
               ) : (
                 <p className="workflow-description">
-                  Check the equipment footprint only. Switch to Advanced to add
-                  your own access allowances.
+                  Check the equipment itself. Choose Equipment + extra space if
+                  you want to include space around it.
                 </p>
               )}
-              <label className="workflow-orientation">
-                Orientation
-                <select
-                  aria-label="Orientation"
-                  className="field"
-                  value={m.orientation ?? "auto"}
-                  onChange={(e) =>
-                    edit({
-                      ...m,
-                      orientation: e.target
-                        .value as SpatialMeasurements["orientation"],
-                    })
-                  }
-                >
-                  <option value="auto">Compare both orientations</option>
-                  <option value="original">Original (0°)</option>
-                  <option value="rotated">Clockwise 90°</option>
-                </select>
-              </label>
+              <OrientationChoices
+                value={m.orientation}
+                onChange={(orientation) => edit({ ...m, orientation })}
+              />
               <Disclosure title="Orientation & source details">
                 <p>
                   Clockwise rotation maps front → left, rear → right, right →
@@ -575,12 +542,12 @@ export function SpaceCheck({
                     <Status
                       text={
                         !r.advanced
-                          ? "Access space not requested"
+                          ? "Extra space not included"
                           : !r.reviewed
-                            ? "Review access allowances"
+                            ? "Review extra space"
                             : r.allowanceFits
-                              ? "Selected access space fits"
-                              : "Access space does not fit"
+                              ? "Selected extra space around equipment fits"
+                              : "Extra space does not fit"
                       }
                       tone={
                         !r.advanced || r.allowanceFits ? "success" : "review"
@@ -591,7 +558,7 @@ export function SpaceCheck({
                   <div className="result-required">
                     <div>
                       <p className="text-caption text-muted">
-                        Required · {r.orientation === "rotated" ? "90°" : "0°"}
+                        Required · {orientationText(r.orientation)}
                       </p>
                       <strong>
                         {r.requiredWidth} × {r.requiredDepth} cm
@@ -634,7 +601,7 @@ export function SpaceCheck({
                   <p className="text-caption text-muted">
                     Total unused extents, not manoeuvring clearance.{" "}
                     {r.advanced && !r.reviewed
-                      ? "Required sizes are provisional until allowances are reviewed."
+                      ? "Required sizes are provisional until extra space is reviewed."
                       : ""}
                   </p>
                 </>
@@ -760,7 +727,7 @@ export function SpaceCheck({
           type="submit"
           className="workflow-primary"
         >
-          Continue to access space
+          Continue to extra space
           <ArrowRight size={18} aria-hidden />
         </Button>
       )}
@@ -781,7 +748,7 @@ export function SpaceCheck({
             ? "equipment"
             : step === "access"
               ? "room size"
-              : "access space"}
+              : "extra space around equipment"}
         </button>
       )}
     </div>

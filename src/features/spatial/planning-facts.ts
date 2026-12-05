@@ -1,3 +1,4 @@
+import { sideText } from "./control-copy";
 import { spacePath } from "./workflow";
 import type { Plan, SpatialMeasurements } from "./types";
 import { sides } from "./types";
@@ -127,7 +128,7 @@ export function planningFacts(
       for (const side of sides) {
         const a = m.allowances?.[side]?.value;
         fields[side + "Allowance"] = {
-          label: `${side[0].toUpperCase() + side.slice(1)} selected allowance`,
+          label: `${sideText(side)} extra space`,
           required: !allowanceNA,
           state: allowanceNA
             ? "not-applicable"
@@ -151,7 +152,7 @@ export function planningFacts(
       }
       dimension(
         "doorwayWidth",
-        "Clear doorway width",
+        "Clear doorway opening",
         d?.doorwayWidth,
         !naDoor,
         d?.confirmed === true,
@@ -248,23 +249,23 @@ export function planningFacts(
       if (!allowanceNA && (!s || !s.reviewed))
         add(
           "allowances",
-          "enter and review all four user-selected access allowances.",
+          "enter and review your chosen extra space on all four sides.",
           "/space-fit",
-          "Review selected allowances",
+          "Review selected extra space",
           "missing",
         );
       else if (s && !allowanceNA && s.allowanceFits === false)
         add(
           "allowanceFit",
-          "the selected access allowances do not fit.",
+          "the selected extra space does not fit.",
           "/space-fit",
-          "Review access space",
+          "Review extra space around equipment",
         );
       if (!naDoor && door.remaining !== null) {
         if (door.remaining < 0)
           add(
             "doorway",
-            `the confirmed transport width and extra allowance exceed the doorway by ${Number((-door.remaining).toFixed(2))} cm.`,
+            `the confirmed transport width and extra space for handling exceed the doorway by ${Number((-door.remaining).toFixed(2))} cm.`,
             "/doorway",
             "Review doorway",
           );

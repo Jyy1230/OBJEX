@@ -42,7 +42,7 @@ export function SavedDoorwaySummary({
             {input?.transportWidth} cm
           </p>
           <p className="text-caption text-muted">
-            Extra allowance: {input?.extra ?? 0} cm · Straight-width check only
+            Extra space for handling: {input?.extra ?? 0} cm · Straight-width check only
           </p>
         </>
       ) : (

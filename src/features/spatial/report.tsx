@@ -1,5 +1,11 @@
 "use client";
 import {
+  sideText,
+  purposeText,
+  arrangementText,
+  modeText,
+} from "./control-copy";
+import {
   PreparationProgress,
   PreparationIllustration,
   PlanEquipmentCard,
@@ -130,13 +136,12 @@ export function PreparationReport() {
               <p className="text-small">
                 Room: {data.scenario.roomWidth ?? "Unknown"} ×{" "}
                 {data.scenario.roomDepth ?? "Unknown"} cm ·{" "}
-                {data.scenario.mode ?? "basic"} ·{" "}
+                {modeText(data.scenario.mode)} ·{" "}
                 {data.scenario.orientation ?? "auto"} orientation rule
               </p>
               <p className="text-caption text-muted">
                 Comparison uses these shared criteria. Individual checks below
-                use their separately saved room inputs. Transport widths are
-                never inferred.
+                use their separately saved room inputs. Transport widths are never inferred.
               </p>
               <p>Preferred option: {data.preferred ?? "Not selected"}</p>
             </section>
@@ -216,7 +221,7 @@ export function PreparationReport() {
                             : "Measurements needed",
                         ],
                         [
-                          "Selected allowances",
+                          "Selected extra space",
                           e.optional?.allowances === "na"
                             ? "Not applicable by user"
                             : s?.advanced
@@ -225,7 +230,7 @@ export function PreparationReport() {
                                   ? "Fit"
                                   : "Do not fit"
                                 : "Review required"
-                              : "Basic footprint only",
+                              : "Equipment only",
                         ],
                         [
                           "Required overall size",
@@ -250,21 +255,21 @@ export function PreparationReport() {
                   {m.allowances && (
                     <table className="report-table mt-3 w-full text-small">
                       <caption className="text-left font-semibold">
-                        User-selected equipment-relative allowances (0°)
+                        Your selected extra space around equipment
                       </caption>
                       <thead>
                         <tr>
                           <th>Side</th>
                           <th>Value</th>
-                          <th>Purpose</th>
+                          <th>What is this space for?</th>
                         </tr>
                       </thead>
                       <tbody>
                         {Object.entries(m.allowances).map(([side, a]) => (
                           <tr key={side}>
-                            <th scope="row">{side}</th>
+                            <th scope="row">{sideText(side)}</th>
                             <td>{a.value ?? "Missing"} cm</td>
-                            <td>{a.purpose}</td>
+                            <td>{purposeText(a.purpose)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -289,8 +294,8 @@ export function PreparationReport() {
                     <p className="text-small">
                       Opening: {e.doorway?.doorwayWidth ?? "Unknown"} cm ·
                       Transport: {e.doorway?.transportWidth ?? "Unknown"} cm ·
-                      Extra: {e.doorway?.extra ?? 0} cm · Configuration:{" "}
-                      {e.doorway?.configuration ?? "Not supplied"}
+                      Extra: {e.doorway?.extra ?? 0} cm · Transport arrangement:{" "}
+                      {arrangementText(e.doorway?.configuration)}
                     </p>
                     {e.doorway && <DoorwayDiagram input={e.doorway} />}
                     <p className="text-caption text-muted">

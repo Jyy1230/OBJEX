@@ -1,5 +1,6 @@
 "use client";
 import { readSession, writeSession, savedPlanPath } from "./session";
+import { sideText, purposeText, arrangementText } from "./control-copy";
 import { stable } from "../ai/contracts";
 import { catalogueMeasurements } from "../planning/default-measurements";
 import { ProductInfo, SupplierLink } from "../planning/product-info";
@@ -274,14 +275,14 @@ export function Compare() {
         </h2>
         <p>
           {scenario.mode === "advanced"
-            ? "Advanced · Selected allowances"
-            : "Basic · Footprint only"}
+            ? "Equipment + extra space"
+            : "Equipment only"}
         </p>
         <p>
           {scenario.orientation === "original"
-            ? "Original only"
+            ? "Position A"
             : scenario.orientation === "rotated"
-              ? "Clockwise 90° only"
+              ? "Position B"
               : "Both orientations"}
         </p>
       </div>
@@ -329,8 +330,8 @@ export function Compare() {
       {view === "criteria" ? (
         <form className="workflow-step criteria-editor" onSubmit={save}>
           <p>
-            The same room and allowances apply to both options. Individual plans
-            stay separate.
+            The same room and extra space apply to both options. Individual
+            plans stay separate.
           </p>
           <div className="criteria-fields">
             <Field
@@ -355,7 +356,7 @@ export function Compare() {
             />
           </div>
           <label className="block text-small">
-            Shared planning mode
+            What to check for both options
             <select
               className="field"
               value={scenario.mode ?? "basic"}
@@ -367,12 +368,12 @@ export function Compare() {
                 })
               }
             >
-              <option value="basic">Basic footprint</option>
-              <option value="advanced">With selected allowances</option>
+              <option value="basic">Equipment only</option>
+              <option value="advanced">Equipment + extra space</option>
             </select>
           </label>
           <label className="block text-small">
-            Shared orientation rule
+            Position for both options
             <select
               className="field"
               value={scenario.orientation ?? "auto"}
@@ -384,9 +385,9 @@ export function Compare() {
                 })
               }
             >
-              <option value="auto">Compare both orientations</option>
-              <option value="original">Original only</option>
-              <option value="rotated">Clockwise 90° only</option>
+              <option value="auto">Try both directions</option>
+              <option value="original">Position A</option>
+              <option value="rotated">Position B</option>
             </select>
           </label>
           {scenario.mode === "advanced" && (
@@ -396,8 +397,8 @@ export function Compare() {
                 {sides.map((side) => (
                   <div key={side} className="criteria-allowance">
                     <Field
-                      label={`Shared ${side} allowance (cm)`}
-                      displayLabel={side[0].toUpperCase() + side.slice(1)}
+                      label={`Shared ${sideText(side)} extra space (cm)`}
+                      displayLabel={sideText(side)}
                       unit="cm"
                       value={scenario.allowances?.[side]?.value}
                       required
@@ -419,10 +420,10 @@ export function Compare() {
                       }
                     />
                     <label className="text-caption">
-                      Purpose
+                      What is this space for?
                       <select
                         className="field"
-                        aria-label={`Shared ${side} purpose`}
+                        aria-label={`Shared ${sideText(side)}: What is this space for?`}
                         value={
                           scenario.allowances?.[side]?.purpose ?? purposes[4]
                         }
@@ -441,7 +442,9 @@ export function Compare() {
                         }
                       >
                         {purposes.map((p) => (
-                          <option key={p}>{p}</option>
+                          <option key={p} value={p}>
+                            {purposeText(p)}
+                          </option>
                         ))}
                       </select>
                     </label>
@@ -459,7 +462,7 @@ export function Compare() {
                     })
                   }
                 />
-                I confirmed all four shared allowances.
+                I confirmed extra space on all four sides for both options.
               </label>
             </>
           )}
@@ -474,8 +477,8 @@ export function Compare() {
               }
             />
             <Field
-              label="Shared doorway extra allowance (cm)"
-              displayLabel="Extra allowance"
+              label="Shared doorway extra space for handling (cm)"
+              displayLabel="Extra space for handling"
               unit="cm"
               value={scenario.comparisonDoorwayExtra}
               onChange={(v) =>
@@ -484,7 +487,7 @@ export function Compare() {
             />
             <p>
               Each option needs its actual confirmed transport width and
-              configuration. These are never inferred.
+              arrangement. These are never inferred.
             </p>
           </Disclosure>
           <Button className="workflow-primary" type="submit">
@@ -569,8 +572,8 @@ export function Compare() {
             <p>Source: {row.measurements.source || "Not supplied"}</p>
             <p>Source date: {row.measurements.sourceDate || "Not supplied"}</p>
             <p>
-              Transport configuration:{" "}
-              {row.doorInput?.configuration ?? "Not confirmed"}
+              Transport arrangement:{" "}
+              {arrangementText(row.doorInput?.configuration)}
             </p>
             <p>
               Doorway: {row.doorInput?.doorwayWidth ?? "—"} cm · Transport:{" "}
@@ -594,15 +597,15 @@ export function Compare() {
             <p>{insights.explanation}</p>
             <p>
               {insights.doorwayComparable
-                ? "Same opening and extra allowance for both options."
+                ? "Same opening and extra space for handling for both options."
                 : "Doorway criteria are incomplete or differ; they are not used for ranking."}
             </p>
             <p>
-              Allowance purposes:{" "}
+              Extra-space purposes:{" "}
               {sides
                 .map(
                   (side) =>
-                    `${side}: ${scenario.allowances?.[side]?.purpose ?? "Not entered"}`,
+                    `${sideText(side)}: ${purposeText(scenario.allowances?.[side]?.purpose ?? "Not entered")}`,
                 )
                 .join("; ")}
             </p>
@@ -723,7 +726,7 @@ export function Compare() {
                 <p>{insights.explanation}</p>
                 <p>
                   {insights.doorwayComparable
-                    ? "Same doorway opening and extra allowance."
+                    ? "Same doorway opening and extra space for handling."
                     : "Doorway information is missing or differs, so it is not used for ranking."}
                 </p>
               </Disclosure>
@@ -795,10 +798,10 @@ export function Compare() {
                   </p>
                   <p>
                     Equipment and room sizes must be greater than 0 and at most
-                    10,000 cm. Advanced mode needs all four nonnegative
-                    allowances, up to 10,000 cm, and confirmation. Keep the
-                    actual doorway and extra allowance requirements in the
-                    shared criteria editor.
+                    10,000 cm. Equipment + extra space needs all four
+                    extra space on all four sides from 0 to 10,000 cm, and confirmation.
+                    Keep the actual doorway and extra space for handling
+                    requirements in the shared criteria editor.
                   </p>
                 </details>
               </div>
