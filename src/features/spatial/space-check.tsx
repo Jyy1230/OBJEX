@@ -15,10 +15,7 @@ import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
 import { contextPath } from "../planning/assets";
 import { SupplierAction } from "../planning/supplier-action";
 import { supplierUrlForEquipment } from "../planning/supplier-url";
-import {
-  EquipmentChooser,
-  EquipmentToolNavigation,
-} from "../planning/equipment-tool-controls";
+import { EquipmentChooser } from "../planning/equipment-chooser";
 import { RoomAnalysis } from "../ai/room";
 import { ResultInsights } from "../ai/result-insights";
 import { usePlan } from "./use-plan";
@@ -123,7 +120,6 @@ export function SpaceCheck({
   if (!item)
     return (
       <section className="choose-equipment-empty">
-        <EquipmentToolNavigation active="check" />
         <h1 className="text-h1 font-semibold">
           Choose equipment to check your space
         </h1>

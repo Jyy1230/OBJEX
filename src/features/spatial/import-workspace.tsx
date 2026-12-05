@@ -38,7 +38,9 @@ export function ImportWorkspace({ equipmentId }: { equipmentId?: string }) {
         <ArrowLeft size={17} />
         {item?.name ?? "Equipment"}
       </Link>
-      <h1 className="text-h1 font-semibold">Bring it into view</h1>
+      <h1 className="text-h1 font-semibold">
+        {item ? "Bring it into view" : "Upload a GLB file"}
+      </h1>
       {item ? (
         <div className="selected-equipment-row my-4">
           <EquipmentThumbnail
@@ -52,20 +54,7 @@ export function ImportWorkspace({ equipmentId }: { equipmentId?: string }) {
             <p className="font-semibold">{item.name}</p>
           </div>
         </div>
-      ) : (
-        <p className="my-3 text-small text-muted">
-          Import your GLB for a visual preview at home.
-        </p>
-      )}
-      <p className="my-3 text-caption text-muted">
-        Your GLB stays in this page’s memory. Leaving or reloading requires
-        importing it again; saving equipment does not save the model file.
-      </p>
-      {!item && (
-        <Link href="/equipment?tool=visualise" className="text-action">
-          Choose catalogue or saved equipment instead
-        </Link>
-      )}
+      ) : null}
       <div id="model-import" className="my-4">
         <GlbUpload
           key={item?.id ?? "custom"}
@@ -103,18 +92,22 @@ export function ImportWorkspace({ equipmentId }: { equipmentId?: string }) {
       </section>
       {item && <EquipmentMeasurements id={item.id} />}
       <ARPreparation />
-      <Link
-        href={contextPath("/space-fit", item?.id)}
-        className="secondary w-full mt-4"
-      >
-        Continue to space check →
-      </Link>
-      <Link
-        href={contextPath("/space-fit", item?.id)}
-        className="text-action mx-auto mt-1 justify-center"
-      >
-        Skip for now
-      </Link>
+      {item && (
+        <>
+          <Link
+            href={contextPath("/space-fit", item?.id)}
+            className="secondary w-full mt-4"
+          >
+            Continue to space check →
+          </Link>
+          <Link
+            href={contextPath("/space-fit", item?.id)}
+            className="text-action mx-auto mt-1 justify-center"
+          >
+            Skip for now
+          </Link>
+        </>
+      )}
     </div>
   );
 }

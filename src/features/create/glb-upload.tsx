@@ -5,7 +5,7 @@ import { Box, UploadCloud, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
 import { contextPath } from "@/features/planning/assets";
 import { Disclosure } from "@/features/planning/visual-ui";
-import {usePlan} from "@/features/spatial/use-plan";
+import { usePlan } from "@/features/spatial/use-plan";
 import { ModelViewer } from "@/components/three/model-viewer";
 import { validateGlb, validateGlbFile } from "@/lib/import/validate-glb";
 import { shrinkGlbTextures } from "./shrink-glb-textures";
@@ -22,7 +22,7 @@ export function GlbUpload({
   equipmentId,
   showNext = true,
 }: { equipmentId?: string; showNext?: boolean } = {}) {
-  const {plan}=usePlan();
+  const { plan } = usePlan();
   const [model, setModel] = useState<ImportedModel | null>(null);
   const [message, setMessage] = useState("");
   const [note, setNote] = useState("");
@@ -147,7 +147,11 @@ export function GlbUpload({
             <UploadCloud size={26} className="text-accent" aria-hidden="true" />
           </span>
           <p className="text-small font-semibold">
-            {model ? "Try another model" : "Upload a matching 3D model"}
+            {model
+              ? "Try another model"
+              : equipmentId
+                ? "Upload a matching 3D model"
+                : "Upload a 3D model"}
           </p>
           <p id="glb-help" className="mt-2 text-caption text-muted">
             GLB · Max 50 MB · Device only
@@ -233,7 +237,9 @@ export function GlbUpload({
             </div>
           </div>
           <ModelViewer
-            physicalDimensions={equipmentId?plan.measurements[equipmentId]:undefined}
+            physicalDimensions={
+              equipmentId ? plan.measurements[equipmentId] : undefined
+            }
             key={model.revision}
             file={model.file}
             alt={`Uploaded 3D model: ${model.name}`}

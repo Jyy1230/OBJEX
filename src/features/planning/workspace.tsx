@@ -52,13 +52,6 @@ export function Catalogue() {
       <div className="page-intro">
         <h1 className="text-h1 font-semibold">Equipment</h1>
       </div>
-      <Link
-        className="secondary own-equipment-entry"
-        href="/equipment/custom?new=true"
-      >
-        <Plus size={20} aria-hidden />
-        Add your own equipment
-      </Link>
       <div className="chip-strip" role="group" aria-label="Equipment category">
         {["All", ...categories, "Other"].map((c) => (
           <button
@@ -118,14 +111,18 @@ export function Catalogue() {
           </div>
         </section>
       )}
+      <Link
+        href="/equipment/custom?new=true"
+        className="custom-equipment-fab"
+        aria-label="Add your own equipment"
+        title="Add your own equipment"
+      >
+        <Plus size={26} strokeWidth={1.8} aria-hidden />
+      </Link>
       <div className="catalogue-actions">
         <Link href="/import" className="secondary catalogue-import">
           <Upload size={19} aria-hidden="true" />
           Import 3D Model
-        </Link>
-        <Link href="/equipment/custom" className="secondary">
-          <Plus size={19} aria-hidden="true" />
-          Add custom equipment
         </Link>
       </div>
     </>

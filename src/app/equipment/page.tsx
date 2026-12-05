@@ -1,11 +1,27 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { EquipmentToolPage } from "@/features/planning/equipment-tools";
+import { redirect } from "next/navigation";
+import { Catalogue } from "@/features/planning/workspace";
+import { contextPath } from "@/features/planning/assets";
 export const metadata: Metadata = { title: "Equipment" };
-export default function Page() {
+async function EquipmentContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ tool?: string; equipment?: string }>;
+}) {
+  const query = await searchParams;
+  if (query.tool === "visualise")
+    redirect(contextPath("/import", query.equipment));
+  if (query.tool === "check")
+    redirect(contextPath("/space-fit", query.equipment));
+  return <Catalogue />;
+}
+export default function Page(props: {
+  searchParams: Promise<{ tool?: string; equipment?: string }>;
+}) {
   return (
-    <Suspense fallback={<p role="status">Loading equipment tools…</p>}>
-      <EquipmentToolPage />
+    <Suspense fallback={<p role="status">Loading equipment…</p>}>
+      <EquipmentContent {...props} />
     </Suspense>
   );
 }

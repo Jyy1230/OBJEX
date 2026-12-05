@@ -2,10 +2,15 @@
 
 import Link from "next/link";
 import { useNavigationSection } from "./navigation-context";
-import { House, LayoutGrid, ClipboardList } from "lucide-react";
+import { House, LayoutGrid, ClipboardList, ScanLine } from "lucide-react";
 import { navigation } from "@/config/navigation";
 
-const icons = { home: House, equipment: LayoutGrid, plan: ClipboardList };
+const icons = {
+  home: House,
+  equipment: LayoutGrid,
+  plan: ClipboardList,
+  ar: ScanLine,
+};
 
 export function Navigation() {
   const section = useNavigationSection();

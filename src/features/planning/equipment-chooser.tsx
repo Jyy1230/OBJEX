@@ -1,45 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Compass, Box, Ruler } from "lucide-react";
 import { usePlan } from "../spatial/use-plan";
 import { allEquipment, resolveEquipment } from "../spatial/store";
 import { assetForEquipment, contextPath } from "./assets";
 import { savedPlanPath } from "../spatial/session";
 import { primaryActionClass } from "@/components/ui/button";
-
-export type EquipmentTool = "discover" | "visualise" | "check";
-export function EquipmentToolNavigation({
-  active,
-  equipmentId,
-}: {
-  active: EquipmentTool;
-  equipmentId?: string;
-}) {
-  return (
-    <nav aria-label="Equipment tools" className="equipment-tool-navigation">
-      <ul>
-        {(
-          [
-            ["discover", "Discover", Compass],
-            ["visualise", "Visualise", Box],
-            ["check", "Check", Ruler],
-          ] as const
-        ).map(([tool, label, Icon]) => (
-          <li key={tool}>
-            <Link
-              href={`/equipment?tool=${tool}${equipmentId ? `&equipment=${encodeURIComponent(equipmentId)}` : ""}`}
-              aria-current={active === tool ? "page" : undefined}
-            >
-              <Icon size={20} strokeWidth={1.8} aria-hidden />
-              {label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
 
 export function EquipmentChooser({
   purpose,

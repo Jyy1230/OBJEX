@@ -11,7 +11,7 @@ test("main destinations and equipment detail routes select the matching section"
   assert.equal(navigationSection("/my-plan", "/equipment"), "/my-plan");
   assert.equal(navigationSection("/report", "/equipment"), "/my-plan");
 });
-test("equipment tools stay in Equipment; standalone plan reports remain in My Plan", () => {
+test("AR routes select AR; checks and comparison stay in Equipment", () => {
   for (const path of [
     "/space-fit",
     "/compare",
@@ -19,11 +19,12 @@ test("equipment tools stay in Equipment; standalone plan reports remain in My Pl
     "/preview",
     "/import",
   ]) {
-    assert.equal(navigationSection(path), "/equipment");
+    const expected = ["/import", "/preview"].includes(path) ? "/import" : "/equipment";
+    assert.equal(navigationSection(path), expected);
     for (const origin of ["/", "/equipment", "/my-plan"] as const)
       assert.equal(
         navigationSection(path, origin),
-        path === "/doorway" ? origin : "/equipment",
+        path === "/doorway" ? origin : expected,
       );
   }
 });

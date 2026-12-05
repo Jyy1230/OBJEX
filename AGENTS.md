@@ -110,7 +110,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Rotate 90° is a temporary 2D preview with engine-owned status/dimensions and outside-only overflow. It must not persist preview orientation or change 3D/AR. The explicit save remains the automatic footprint check and is labelled accordingly when the preview differs.
 - Saved-card removal confirms first and changes only selected/preferred membership; preserve other equipment and historical records. Keep AI consent and manual reports without AI.
 
-## Independent Equipment tools
-- Home, Equipment and My Plan remain the only global destinations. Equipment exposes Discover / Visualise / Check as independent secondary tools at `/equipment?tool=...`; never add Plan/Prepare there.
-- Show secondary tabs only on catalogue/tool selectors, including the empty space-check selector. Focused import/viewer/check/comparison/custom forms, reports and My Plan have no secondary tabs. Equipment tools highlight Equipment in the main navigation; saved-check Back preserves explicit resume intent.
-- Keep standalone GLB import and custom creation accessible without catalogue selection. Reuse existing upload/viewer/AR and same-category comparison paths. Imported files are temporary page-memory assets; saving measurements or a product does not persist its GLB. Do not change model processing or imply physical AR verification.
+## Simplified main navigation and independent AR
+- Current navigation is Home / Equipment / AR / My Plan. No Discover, Visualise or Check secondary tabs. AR uses the existing `/import` page directly without equipment selection; contextual imports still accept equipment IDs.
+- Catalogue custom creation uses an icon-only + floating action with accessible label/title, placed above the mobile navigation including safe-area padding. Preserve standalone space-check selection, custom comparisons and saved equipment actions.
+- Legacy Equipment tool URLs resolve gracefully. Reuse existing upload/viewer/AR and calculation paths; imported GLBs remain temporary and are never stored by saving equipment. Do not change model processing or imply physical AR verification.
