@@ -6,6 +6,12 @@
 
 12 active products now have matching GLBs, hosted USDZs, product renders and orthographic top views. The seven latest owner-supplied models are integrated; original files remain separate. BED-002, WC-002 and H-001 are retired from new choices while their saved records remain compatible. Jessy's `2df7fc6` text-size controls, multi-category filters and in-site confirmations are retained. See [current assets, sources, verification and phone test instructions](docs/COMPLETE_CATALOGUE.md). Older phase sections below describe historical scope.
 
+## Room photo insights
+
+The optional room-analysis panel uses compact, editable findings, explicit consent
+and one reviewed Save & continue action. See [room-analysis behaviour and fixture
+checks](docs/ROOM_ANALYSIS.md).
+
 ## Run locally
 
 The homepage uses a local 524 KB looping hero video without playback controls, with

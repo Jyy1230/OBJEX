@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -57,6 +57,7 @@ export function SpaceCheck({
     q = useSearchParams(),
     router = useRouter();
   const section = useNavigationSection();
+  const measurementsForm = useRef<HTMLFormElement>(null);
   const resume = q.get("resume") === "true",
     loadKey = `${id}:${resume}`;
   const [preview, setPreview] = useState<"original" | "rotated" | null>(null);
@@ -134,7 +135,9 @@ export function SpaceCheck({
       saved?.footprintCheck === m.footprintCheck,
     );
   // After a failed submit, the message tracks the current values and clears once they are valid.
-  const fieldError = formError ? measurementError(m, step === "room") : undefined;
+  const fieldError = formError
+    ? measurementError(m, step === "room")
+    : undefined;
   const invalid = (v: unknown) => Boolean(fieldError) && !validDimension(v);
   if (!ready || loaded !== loadKey)
     return <p role="status">Loading measurements…</p>;
@@ -341,6 +344,7 @@ export function SpaceCheck({
             />
           )}
           <form
+            ref={measurementsForm}
             className="workflow-step"
             onSubmit={submit}
             id="space-measurements"
@@ -434,7 +438,16 @@ export function SpaceCheck({
               </>
             )}
           </form>
-          {step === "room" && <RoomAnalysis id={id} />}
+          {step === "room" && (
+            <RoomAnalysis
+              id={id}
+              onContinue={() =>
+                measurementsForm.current
+                  ?.querySelector<HTMLInputElement>("input")
+                  ?.focus()
+              }
+            />
+          )}
         </>
       )}
       {(error || warning) && (

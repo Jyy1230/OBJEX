@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { compactRoomResult } from "./room-insights";
 import { outputs, type AIAction, type AIResults } from "./contracts";
 export class AIValidationError extends Error {
   constructor(public code: "schema" | "output") {
@@ -185,7 +186,7 @@ export function validateAIOutput<K extends AIAction>(
         "Non-visual fit claims were omitted. A room image cannot establish physical dimensions or fit; use measured Space Check and Doorway Check.",
       );
     }
-    return room as AIResults[K];
+    return compactRoomResult(room) as AIResults[K];
   }
   // Lists are concise and de-duplicated; source measurements themselves are left intact.
   const dedupe = (v: unknown): unknown =>

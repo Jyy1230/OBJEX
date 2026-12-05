@@ -8,8 +8,10 @@ export function AIPanel({
   entry = false,
   subtitle,
   icon,
+  className = "",
 }: {
   title: string;
+  className?: string;
   children: React.ReactNode;
   entry?: boolean;
   subtitle?: string;
@@ -17,7 +19,7 @@ export function AIPanel({
 }) {
   return (
     <details
-      className={`panel ai-panel my-5 ${entry ? "ai-discovery-entry" : ""}`}
+      className={`panel ai-panel my-5 ${className} ${entry ? "ai-discovery-entry" : ""}`}
     >
       <summary className="flex min-h-12 cursor-pointer items-center gap-2 text-small font-semibold">
         {icon ?? <Sparkles aria-hidden size={18} />}
