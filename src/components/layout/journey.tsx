@@ -48,7 +48,7 @@ export function Journey() {
     },
     { name: "Check", href: contextPath("/space-fit", id), Icon: Ruler },
     {
-      name: "Prepare",
+      name: "Plan",
       href: contextPath("/my-plan", id),
       Icon: ClipboardCheck,
     },
