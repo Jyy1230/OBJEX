@@ -67,7 +67,7 @@ export default function Home() {
             />
           ))}
         </div>
-        <Link href="/equipment/custom" className="text-action mt-2">
+        <Link href="/equipment/custom" className="home-custom-equipment">
           Add custom equipment
           <ArrowRight size={16} aria-hidden />
         </Link>
