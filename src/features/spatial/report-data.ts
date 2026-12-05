@@ -59,7 +59,7 @@ export function summaryText(plan: Plan, createdAt = new Date().toISOString()) {
           ? [
               `Supplier research date: ${findEquipment(e.id)!.research!.date}`,
               `Indicative price: ${priceLabel(findEquipment(e.id)!)}; not a current quotation`,
-              `Supplier-listed W × D × H (cm): ${findEquipment(e.id)!.research!.dimensions.width} × ${findEquipment(e.id)!.research!.dimensions.depth} × ${findEquipment(e.id)!.research!.dimensions.height ?? "not confirmed"}`,
+              `Supplier-listed W × D × H (cm): ${findEquipment(e.id)!.research!.dimensions.width ?? "not confirmed"} × ${findEquipment(e.id)!.research!.dimensions.depth ?? "not confirmed"} × ${findEquipment(e.id)!.research!.dimensions.height ?? "not confirmed"}`,
               `Listed equipment weight: ${findEquipment(e.id)!.research!.weight}; maximum listed load: ${findEquipment(e.id)!.research!.maxLoadKg} kg`,
               ...findEquipment(e.id)!.research!.features,
               ...findEquipment(e.id)!.research!.notes,

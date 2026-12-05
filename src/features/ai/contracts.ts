@@ -152,6 +152,7 @@ export const planSchema = z.object({
         "Wheelchairs",
         "Walking Aids",
         "Commode Chairs",
+        "Patient Lifts / Hoists",
         "Other",
       ]),
       supplier: z.string().max(200).optional(),
@@ -193,7 +194,9 @@ export const requestSchema = z
     equipmentId: id.optional(),
     discovery: z
       .object({
-        categories: z.array(z.enum(discoveryCategories)).max(5),
+        categories: z
+          .array(z.enum(discoveryCategories))
+          .max(discoveryCategories.length),
         activity: z.string().max(500),
         terms: z.enum(["Not decided", "Rent", "Purchase"]),
         budget: z.number().finite().min(0).max(1000000).optional(),

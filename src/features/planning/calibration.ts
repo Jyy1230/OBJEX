@@ -1,6 +1,8 @@
 export type CatalogueCalibration = {
   dimensions: { x: number; y: number; z: number };
   status: "matched" | "provisional";
+  statusLabel?: string;
+  note?: string;
   units: "metres";
   front: "+Z";
   floorY: number;
@@ -8,6 +10,29 @@ export type CatalogueCalibration = {
   fixedScale: true;
 };
 export const catalogueCalibrations: Record<string, CatalogueCalibration> = {
+  "bed-003": {
+    dimensions: { x: 1, y: 1.0242110185623168, z: 2.07 },
+    status: "matched",
+    statusLabel: "Model footprint matched · pose-specific overall height",
+    note: "Overall model height is about 102.42 cm in this pose. Listed bed height 48–72 cm may refer to the platform, not the model's full external height.",
+    units: "metres",
+    front: "+Z",
+    floorY: 0,
+    deviceVerified: false,
+    fixedScale: true,
+  },
+  "bed-004": {
+    dimensions: { x: 1, y: 0.5869999878406524, z: 2.07 },
+    status: "matched",
+    statusLabel: "Model footprint matched · pose-specific overall height",
+    note: "Overall model height is about 58.70 cm in this low pose. Listed bed height 20–60 cm may refer to the platform, not the model's full external height.",
+    units: "metres",
+    front: "+Z",
+    floorY: 0,
+    deviceVerified: false,
+    fixedScale: true,
+  },
+
   "wc-001": {
     dimensions: { x: 0.66, y: 0.94, z: 1 },
     status: "matched",

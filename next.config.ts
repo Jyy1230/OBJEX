@@ -9,11 +9,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/models/catalogue/v1/:asset.glb",
+        source: "/models/catalogue/:version/:asset.glb",
         headers: [{ key: "Content-Type", value: "model/gltf-binary" }],
       },
       {
-        source: "/models/catalogue/v1/:asset.usdz",
+        source: "/models/catalogue/:version/:asset.usdz",
         headers: [{ key: "Content-Type", value: "model/vnd.usdz+zip" }],
       },
     ];

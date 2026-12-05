@@ -1,0 +1,82 @@
+[
+  {
+    "id": "bed-003",
+    "sourceFile": "remeds-manual-triple-crank-hospital-bed.glb",
+    "sourceSHA256": "04f16fd12230362837754036d0067af3076cd4012a8c3d4c5dd1a6e40a69e8f9",
+    "sha256": "4f055f0dfe6fd420f328f0f4ec5d25080e3e1163bc8f084d9ae8bad6b91a02f2",
+    "sourceBytes": 1343128,
+    "bytes": 1343212,
+    "sourceDimensionsMetres": [
+      2.069999998986721,
+      1.0242110185623168,
+      1
+    ],
+    "dimensionsMetres": [
+      1.0000000000000007,
+      1.0242110185623168,
+      2.0699999989867215
+    ],
+    "boundsMetres": {
+      "min": [
+        -0.5000000000000003,
+        0,
+        -1.0349999994933607
+      ],
+      "max": [
+        0.5000000000000003,
+        1.0242110185623168,
+        1.0349999994933607
+      ]
+    },
+    "units": "metres",
+    "rotationYDegrees": -90,
+    "uniformScale": 1,
+    "animations": 2,
+    "geometryAndMaterialBuffersUnchanged": true,
+    "validation": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "physicalDeviceVerified": false
+  },
+  {
+    "id": "bed-004",
+    "sourceFile": "remeds-ultra-low-electric-hospital-bed.glb",
+    "sourceSHA256": "fe59f2cf243aef29cfc89508489b00ca45c23d6a8076a56246b4234e2ab4c765",
+    "sha256": "ff65e2612f4097df7208ec060abf373f1b473510e6e2103e0e3a2ad28b9ea5f3",
+    "sourceBytes": 1780900,
+    "bytes": 1780948,
+    "sourceDimensionsMetres": [
+      2.0699999975562093,
+      0.5869999878406524,
+      1
+    ],
+    "dimensionsMetres": [
+      1.0000000000000007,
+      0.5869999878406524,
+      2.0699999975562102
+    ],
+    "boundsMetres": {
+      "min": [
+        -0.5000000000000003,
+        0,
+        -1.0349999987781051
+      ],
+      "max": [
+        0.5000000000000003,
+        0.5869999878406524,
+        1.0349999987781051
+      ]
+    },
+    "units": "metres",
+    "rotationYDegrees": -90,
+    "uniformScale": 1,
+    "animations": 3,
+    "geometryAndMaterialBuffersUnchanged": true,
+    "validation": {
+      "errors": 0,
+      "warnings": 0
+    },
+    "physicalDeviceVerified": false
+  }
+]

@@ -21,9 +21,9 @@ import {
 import { restoreSpaceDraft } from "../src/features/spatial/workflow";
 import { assessPlanning, compareSpatial } from "../src/features/spatial/engine";
 import { buildContext } from "../src/lib/ai/context";
-test("six real products retain source/date/pricing uncertainty and supplied-model mapping", () => {
-  assert.equal(equipment.length, 6);
-  assert.equal(new Set(equipment.map((x) => x.id)).size, 6);
+test("expanded catalogue retains source/date/pricing uncertainty and supplied-model mapping", () => {
+  assert.equal(equipment.length, 11);
+  assert.equal(new Set(equipment.map((x) => x.id)).size, 11);
   assert.match(priceLabel(findEquipment("bed-001")!), /RM150\/month rental/);
   assert.match(
     priceLabel(findEquipment("cc-001")!),
@@ -149,7 +149,7 @@ test("real products compare against confirmed measurements and discovery exclude
   });
   assert.deepEqual(
     context.catalogue?.map((x) => x.id),
-    ["wc-001", "wc-002"],
+    ["wc-001", "wc-002", "lew-01", "lew-02"],
   );
   assert.equal(context.catalogue?.[0].research?.price.amount, 599);
 });

@@ -32,6 +32,7 @@ export const equipmentCategories = [
   "Wheelchairs",
   "Walking Aids",
   "Commode Chairs",
+  "Patient Lifts / Hoists",
   "Other",
 ] as const;
 export type Category = (typeof equipmentCategories)[number];

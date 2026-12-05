@@ -11,7 +11,7 @@ test("equipment context survives each planning URL and rejects untrusted/malform
  assert.equal(contextPath("/import","unknown"),"/import");
 });
 test("every configured illustration exists; unmatched equipment never substitutes the chair",()=>{
- for(const item of equipment){const asset=assetForEquipment(item.id)!;assert.ok(existsSync(`public${asset.illustration}`));if(["wc-001","wf-001","cc-001"].includes(item.id)){assert.ok(asset.model);assert.ok(existsSync(`public${asset.model.src}`));assert.notEqual(asset.model.src,chairSample.src);}else assert.equal(asset.model,null);}
+ for(const item of equipment){const asset=assetForEquipment(item.id)!;assert.ok(existsSync(`public${asset.illustration}`));if(["wc-001","wf-001","cc-001","bed-003","bed-004"].includes(item.id)){assert.ok(asset.model);assert.ok(existsSync(`public${asset.model.src}`));assert.notEqual(asset.model.src,chairSample.src);}else assert.equal(asset.model,null);}
  assert.equal(assetForEquipment("custom"),undefined);assert.ok(existsSync(`public${chairSample.src}`));
 });
 test("drawing uses chosen physical measurements, orientation and allowance without changing results",()=>{

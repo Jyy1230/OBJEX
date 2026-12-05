@@ -41,12 +41,22 @@ export function ProductInfo({
       {!compact && (
         <>
           <p className="text-small">
-            Supplier-listed footprint: {r.dimensions.width} ×{" "}
-            {r.dimensions.depth} cm{r.provisional ? " · provisional" : ""}
+            Supplier-listed footprint:{" "}
+            {r.dimensions.width !== undefined &&
+            r.dimensions.depth !== undefined
+              ? `${r.dimensions.width} × ${r.dimensions.depth} cm`
+              : "not confirmed"}
+            {r.provisional ? " · provisional" : ""}
             {r.dimensions.height !== undefined
               ? ` · Height ${r.dimensions.height} cm`
               : ""}
           </p>
+          {r.adjustableHeight && (
+            <p className="text-caption">
+              {r.adjustableHeight.label}: {r.adjustableHeight.min}–
+              {r.adjustableHeight.max} cm.
+            </p>
+          )}
           {r.heightNote && (
             <p className="text-caption text-warning">{r.heightNote}</p>
           )}
@@ -66,9 +76,11 @@ export function ProductInfo({
             </p>
           ))}
           <p className="text-caption">
-            {model ? "Hi3D-generated model" : "3D model coming soon"}
+            {model
+              ? "Hi3D-generated model"
+              : (item.modelNotice ?? "3D model coming soon")}
             {c
-              ? ` · ${c.status === "matched" ? "Model dimensions matched" : "Approximate model preview · dimensions require confirmation"} · Fixed-scale preview`
+              ? ` · ${c.statusLabel ?? (c.status === "matched" ? "Model dimensions matched" : "Approximate model preview · dimensions require confirmation")} · Fixed-scale preview`
               : ""}
           </p>
         </>

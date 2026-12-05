@@ -2,6 +2,11 @@ import type { Category } from "../spatial/types";
 export type EquipmentId =
   | "bed-001"
   | "bed-002"
+  | "bed-003"
+  | "bed-004"
+  | "h-001"
+  | "lew-01"
+  | "lew-02"
   | "wc-001"
   | "wc-002"
   | "wf-001"
@@ -14,7 +19,8 @@ export type ProductResearch = {
   supplier: string;
   source: string;
   date: string;
-  dimensions: { width: number; depth: number; height?: number };
+  dimensions: { width?: number; depth?: number; height?: number };
+  adjustableHeight?: { min: number; max: number; label: string };
   heightNote?: string;
   provisional?: boolean;
   maxLoadKg: number;
@@ -35,6 +41,7 @@ export type CatalogueItem = {
   category: Category;
   image: string;
   description: string;
+  modelNotice?: string;
   research?: ProductResearch;
 };
 const date = "2026-12-04";
@@ -184,6 +191,162 @@ export const equipment: readonly CatalogueItem[] = [
       notes: [
         "Promotional price requires a current supplier quotation.",
         "Packaging is not the equipment’s transport width.",
+      ],
+    },
+  },
+
+  {
+    id: "bed-003",
+    name: "Remeds Manual Triple Crank Hospital Bed",
+    category: "Hospital Beds",
+    image: "bed",
+    description:
+      "Manual triple-crank hospital bed with a researched 100 × 207 cm footprint. Confirm the actual bed configuration and access space.",
+    research: {
+      supplier: "Remeds",
+      source: "https://www.remeds.co/medical-equipment-rental-program",
+      date,
+      dimensions: { width: 100, depth: 207 },
+      adjustableHeight: {
+        min: 48,
+        max: 72,
+        label:
+          "Listed adjustable height (platform datum requires confirmation)",
+      },
+      heightNote:
+        "Listed adjustable height 48–72 cm may describe the bed platform, not full external height. The model's overall geometry height is separate.",
+      maxLoadKg: 130,
+      weight: "Not listed",
+      price: { amount: 200, kind: "monthly-rental" },
+      features: ["Manual triple-crank adjustment"],
+      notes: [
+        "Alternative researched rental package: RM450 for 3 months; confirm current quotation.",
+        "Bed rental excludes mattress.",
+        "Overall physical height and transport configuration require supplier confirmation.",
+      ],
+    },
+  },
+  {
+    id: "bed-004",
+    name: "Remeds Ultra-Low 3-Functions Electric Hospital Bed",
+    category: "Hospital Beds",
+    image: "bed",
+    description:
+      "Ultra-low electric hospital bed with a researched 100 × 207 cm footprint. Listed height adjustment is not a confirmed overall external height.",
+    research: {
+      supplier: "Remeds",
+      source: "https://www.remeds.co/medical-equipment-rental-program",
+      date,
+      dimensions: { width: 100, depth: 207 },
+      adjustableHeight: {
+        min: 20,
+        max: 60,
+        label:
+          "Listed adjustable height (platform datum requires confirmation)",
+      },
+      heightNote:
+        "Listed adjustable height 20–60 cm may describe the bed platform, not full external height. The low model pose is one visual configuration.",
+      maxLoadKg: 130,
+      weight: "Not listed",
+      price: { amount: 320, kind: "monthly-rental" },
+      features: [
+        "Electric bed with three functions",
+        "Ultra-low configuration",
+      ],
+      notes: [
+        "Alternative researched rental package: RM800 for 3 months; confirm current quotation.",
+        "Bed rental excludes mattress.",
+        "Overall physical height and transport configuration require supplier confirmation.",
+      ],
+    },
+  },
+  {
+    id: "h-001",
+    modelNotice: "3D/AR preview unavailable",
+    name: "iElder Electric Patient Lift Hoist with Sling",
+    category: "Patient Lifts / Hoists",
+    image: "hoist",
+    description:
+      "Electric patient lift hoist with sling, model ALFM009 / 800/10011DY. Discuss the actual equipment configuration, operational space and suitability with the supplier and care team.",
+    research: {
+      supplier: "iElder Asia",
+      source: "https://ielder.asia/products/electric-patient-lift-with-sling",
+      date,
+      dimensions: { width: 62.5, depth: 119 },
+      adjustableHeight: {
+        min: 108,
+        max: 187,
+        label: "Supplier-listed adjustable height",
+      },
+      heightNote:
+        "Adjustable height is listed as 108–187 cm; a single fixed overall height is not confirmed.",
+      maxLoadKg: 200,
+      weight: "Not listed",
+      price: { amount: 3500, kind: "purchase" },
+      features: [
+        "Electric patient lift",
+        "Sling included in researched product name",
+        "Model ALFM009 / 800/10011DY",
+      ],
+      notes: [
+        "A prepared matching 3D/AR model is currently unavailable. Use confirmed physical dimensions for planning.",
+        "Preliminary model proportions differ from supplier dimensions; physical scale is unverified. Do not use model geometry to decide fit.",
+        "Operational, sling and caregiver clearance are not included in the rectangular footprint. Confirm the actual configuration.",
+      ],
+    },
+  },
+  {
+    id: "lew-01",
+    modelNotice: "3D/AR preview unavailable",
+    name: "LEW-01 Electric Wheelchair",
+    category: "Wheelchairs",
+    image: "wheelchair",
+    description:
+      "Electric wheelchair researched from Wellcare Medical. Physical dimensions and actual transport configuration must be obtained before spatial assessment.",
+    research: {
+      supplier: "Wellcare Medical",
+      source: "https://wellcaremedical.com.my/rental/",
+      date,
+      dimensions: {},
+      maxLoadKg: 100,
+      weight:
+        "19 kg shown in the reference illustration; requires confirmation",
+      price: { amount: 280, kind: "monthly-rental" },
+      features: [
+        "Electric wheelchair",
+        "Foldable as illustrated; configuration and folded dimensions require confirmation",
+      ],
+      notes: [
+        "Width, depth and height are not supplied in Section 5.0; enter confirmed physical dimensions before checking fit.",
+        "No GLB supplied; 3D/AR preview unavailable.",
+        "Illustrated battery and travel claims are not independently verified; confirm with the supplier.",
+      ],
+    },
+  },
+  {
+    id: "lew-02",
+    modelNotice: "3D/AR preview unavailable",
+    name: "LEW-02 Electric Wheelchair",
+    category: "Wheelchairs",
+    image: "wheelchair",
+    description:
+      "Electric wheelchair researched from Wellcare Medical. Physical dimensions and actual transport configuration must be obtained before spatial assessment.",
+    research: {
+      supplier: "Wellcare Medical",
+      source: "https://wellcaremedical.com.my/rental/",
+      date,
+      dimensions: {},
+      maxLoadKg: 100,
+      weight: "Not listed",
+      price: { amount: 280, kind: "monthly-rental" },
+      features: [
+        "Electric wheelchair",
+        "Foldable as illustrated; configuration and folded dimensions require confirmation",
+      ],
+      notes: [
+        "Width, depth and height are not supplied in Section 5.0; enter confirmed physical dimensions before checking fit.",
+        "No GLB supplied; 3D/AR preview unavailable.",
+        "Regulatory claims in the reference illustration are not independently verified; confirm with the supplier.",
       ],
     },
   },

@@ -85,6 +85,11 @@ export function EquipmentCard({
                   User-confirmed dimensions
                 </p>
               )}
+              {!modelAvailable && findEquipment(item.id)?.modelNotice && (
+                <p className="mt-2 text-caption text-muted">
+                  {findEquipment(item.id)!.modelNotice}
+                </p>
+              )}
               {modelAvailable && (
                 <p className="mt-2 text-caption text-success">
                   Matching 3D model available

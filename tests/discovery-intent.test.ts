@@ -23,7 +23,7 @@ test("room conflicts and category conflicts stop before any AI credits are spent
 });
 test("provider sees only requested wheelchair candidates and structured constraints; unrelated and duplicate IDs are filtered", async () => {
   const run = createAIService(async (_a,_i,context) => {
-    assert.deepEqual(context.catalogue?.map(c=>c.id), ["wc-001","wc-002"]);
+    assert.deepEqual(context.catalogue?.map(c=>c.id), ["wc-001","wc-002","lew-01","lew-02"]);
     assert.ok("budgetRM" in context && context.budgetRM === 200);
     assert.ok("terms" in context && context.terms === "Rent");
     assert.ok("room" in context && context.room === "Bedroom");

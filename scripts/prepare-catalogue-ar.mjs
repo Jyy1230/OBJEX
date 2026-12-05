@@ -19,7 +19,9 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({ viewport: { width: 600, height: 700 } });
   await p.route("**/api/**", (r) => r.abort());
-  for (const id of ["wc-001", "wf-001", "cc-001"]) {
+  for (const id of (process.env.RUANG_AR_IDS ?? "wc-001,wf-001,cc-001").split(
+    ",",
+  )) {
     await p.goto(base + "/preview?equipment=" + id);
     await p.waitForFunction(
       () => document.querySelector("model-viewer")?.loaded,

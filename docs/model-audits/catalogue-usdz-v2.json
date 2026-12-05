@@ -1,0 +1,36 @@
+[
+  {
+    "id": "bed-003",
+    "sha256": "b28d39bacb720d7bbb6e354eb8a284649a4cbb3e60e6b40825d51e24691f5c49",
+    "bytes": 3889020,
+    "dimensionsMetres": [
+      1.0000000000000007,
+      1.0242109887599944,
+      2.0699999989867215
+    ],
+    "floorY": 0,
+    "referencedGeometryFiles": 160,
+    "materialDefinitions": 12,
+    "metresPerUnit": 1,
+    "upAxis": "Y",
+    "staticDefaultPose": true,
+    "physicalDeviceVerified": false
+  },
+  {
+    "id": "bed-004",
+    "sha256": "a07d72fdb011a4f533e1616efe77b1f669c24fa2be99524d5ce2b54086baf995",
+    "bytes": 5205718,
+    "dimensionsMetres": [
+      1.0000000000000007,
+      0.5869999878406524,
+      2.0699999975562102
+    ],
+    "floorY": 0,
+    "referencedGeometryFiles": 157,
+    "materialDefinitions": 17,
+    "metresPerUnit": 1,
+    "upAxis": "Y",
+    "staticDefaultPose": true,
+    "physicalDeviceVerified": false
+  }
+]

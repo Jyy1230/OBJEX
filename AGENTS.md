@@ -69,6 +69,10 @@ The current user request governs implementation. Phase 4 pivots the existing app
 - Preserve original GLB bytes, audited metre-scale geometry and static USDZ equivalents. Verify hashes, geometry/floor/materials, MIME/ranges and native launch flags. Native AR and physical scale remain pending until tested on supported devices.
 - Embedded research photos lack confirmed usage permission; deploy labelled model renders/category placeholders. See docs/REAL_CATALOGUE_AND_AR.md.
 
+## Additional catalogue assets
+- BED-003/004 use v2 rigidly aligned GLBs and static default-pose USDZs; originals and web animation tracks are preserved. Their overall model heights are distinct from supplier platform-height ranges. LEW-01/02 dimensions remain unknown; H-001 model processing is deferred until the owner resends the oversized file. Preserve existing six products, v1 assets, UI and saved/session logic.
+- Add Patient Lifts / Hoists through existing category/schema/context paths only. Use focused new-product/asset checks and one production build; no paid providers or broad regression reruns. See docs/ADDITIONAL_CATALOGUE.md.
+
 ## Fresh planning sessions
 - Current request supersedes persistent draft restoration: use page-lifetime in-memory drafts, never localStorage/sessionStorage for unsaved planning inputs. Reload and Start planning reset temporary state; client navigation retains current work, isolated by equipment.
 - Saved My Plan and explicit AI records remain durable. Saved measurements/criteria restore only through explicit Resume/Edit intent (`resume=true`), never the first selected equipment fallback. Preserve supplier defaults and unchecked confirmation on fresh checks.

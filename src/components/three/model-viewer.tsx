@@ -532,9 +532,11 @@ function ViewerSession({
           <p className="font-semibold">
             {dimensionMatch === false
               ? "Model dimensions mismatch"
-              : calibration!.status === "matched"
-                ? "Model dimensions matched"
-                : "Approximate model preview · dimensions require confirmation"}{" "}
+              : calibration!.statusLabel
+                ? calibration!.statusLabel
+                : calibration!.status === "matched"
+                  ? "Model dimensions matched"
+                  : "Approximate model preview · dimensions require confirmation"}{" "}
             · Fixed-scale preview
           </p>
           <p>
@@ -547,6 +549,7 @@ function ViewerSession({
             where supported. The model maintains its configured size; camera
             zoom only changes your view.
           </p>
+          {calibration!.note && <p>{calibration!.note}</p>}
           {calibration!.status === "provisional" && (
             <p>
               Walking-frame height is an 88 cm model configuration, not a

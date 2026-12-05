@@ -30,20 +30,24 @@ export type EquipmentAsset = {
 export const equipmentAssets: Record<EquipmentId, EquipmentAsset> =
   Object.fromEntries(
     [...equipment, ...legacyEquipment].map((item) => {
-      const supplied = ["wc-001", "wf-001", "cc-001"].includes(item.id);
+      const v2 = ["bed-003", "bed-004"].includes(item.id);
+      const supplied = v2 || ["wc-001", "wf-001", "cc-001"].includes(item.id);
+      const version = v2 ? "v2" : "v1";
       return [
         item.id,
         {
           equipmentId: item.id,
           illustration: supplied
             ? `/images/products/${item.id}.webp`
-            : `/images/clay-${item.image}.webp`,
+            : item.image === "hoist"
+              ? "/images/hoist-category.svg"
+              : `/images/clay-${item.image}.webp`,
           verificationStatus: "unverified",
           preparationStatus: supplied ? "prepared" : "not-provided",
           model: supplied
             ? {
-                src: `/models/catalogue/v1/${item.id}.glb`,
-                usdz: `/models/catalogue/v1/${item.id}.usdz`,
+                src: `/models/catalogue/${version}/${item.id}.glb`,
+                usdz: `/models/catalogue/${version}/${item.id}.usdz`,
                 alt: `${item.name}, Hi3D-generated model`,
                 source: "User-supplied Hi3D export",
                 licence:

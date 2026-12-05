@@ -22,3 +22,5 @@ New `clay-family.webp` is a standalone caregiver/elderly parent illustration; `c
 ## Researched catalogue model posters
 
 `products/wc-001.webp`, `products/wf-001.webp` and `products/cc-001.webp` are lightweight 480px static renders captured from their exact user-supplied Hi3D GLB assets using the existing Google model-viewer. They are labelled "Hi3D model render", not supplier photographs or independent physical verification. Embedded research-document images 1–4 were matched to BED-001/WC-001/WF-001/CC-001 but are not deployed: the document says image usage permissions remain unconfirmed. Products lacking supplied models use explicitly labelled category illustrations. Existing clay assets remain on Home/category/supporting UI.
+
+Additional catalogue: `products/bed-003.webp` and `bed-004.webp` are renders of the corresponding owner-supplied bed models after rigid axis alignment; see `docs/ADDITIONAL_CATALOGUE.md`. `hoist-category.svg` is an original generic line illustration, not the iElder product or its unavailable model. No new supplier photographs are published.
