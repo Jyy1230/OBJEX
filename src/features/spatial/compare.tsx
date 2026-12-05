@@ -19,7 +19,6 @@ import { footprint, validDimension } from "./footprint";
 import { SpatialDiagram, DiagramLegend } from "./diagrams";
 import { readSession, writeSession } from "./session";
 import { comparisonEntry, type ComparisonDraft } from "./comparison-entry";
-import { PlanningAI } from "../ai/planning";
 export function Compare() {
   const resultRef = useRef<HTMLElement>(null);
   const [picker, setPicker] = useState<number | null>(null),
@@ -452,19 +451,7 @@ export function Compare() {
           >
             Edit comparison
           </button>
-          <PlanningAI
-            plan={{
-              ...plan,
-              measurements: {
-                ...plan.measurements,
-                [left]: ms[0],
-                [right]: ms[1],
-              },
-            }}
-            id={left}
-            comparisonIds={ids}
-            m={ms[0]}
-          />
+          {/* Comparison AI is unmounted for the demo; its implementation remains in ai/planning.tsx. */}
         </section>
       )}
     </div>

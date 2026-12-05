@@ -149,3 +149,7 @@ Result diagrams and saved equipment cards provide supplier access when the catal
 Equipment Details uses a confirmed-removal Star toggle backed by the existing saved-plan key. Saving an unchecked item retains catalogue measurements without generating a fit; My Plan partitions saved items into Fits, Does not fit and Not checked using current check signatures. Detail pages hide duplicate model-dimension UI while the viewer retains all internal calibration/scaling data; standalone imports keep their existing geometry measurements.
 
 Comparison opens in the source product’s category and keeps drafts scoped to that product. Results retain Edit comparison and a single bottom “Explain this comparison with AI” entry with explicit consent; obsolete preferred-option, custom-creation and My Plan page actions are removed. Existing saved preferences are not changed.
+
+For the current demo, the two-product comparison results omit the optional AI
+explanation entry point. The underlying `PlanningAI` implementation remains
+available; room analysis and space-check insights are unchanged.
