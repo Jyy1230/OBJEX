@@ -143,9 +143,34 @@ try {
     .getByRole("button", { name: "Delete photo", exact: true })
     .click();
   assert.equal(await panel.getByRole("img").count(), 0);
-  const camera = panel.locator('input[aria-label="Take room photo"]');
-  assert.equal(await camera.getAttribute("capture"), "environment");
-  await camera.setInputFiles(file);
+  assert.equal(await panel.locator("input[capture]").count(), 0);
+  assert.equal(
+    await panel
+      .getByRole("button", { name: "Take photo", exact: true })
+      .count(),
+    0,
+  );
+  assert.equal(
+    await panel
+      .getByRole("button", { name: "Skip AI for now", exact: true })
+      .count(),
+    0,
+  );
+  const uploadButton = panel.getByRole("button", {
+    name: "Upload photo",
+    exact: true,
+  });
+  await uploadButton.evaluate(
+    (e) =>
+      new Promise((resolve) => {
+        const check = () =>
+          getComputedStyle(e).backgroundColor === "rgb(32, 93, 96)"
+            ? resolve(true)
+            : requestAnimationFrame(check);
+        check();
+      }),
+  );
+  await upload.setInputFiles(file);
   await panel
     .getByRole("img", { name: "Selected room photo preview" })
     .waitFor();
@@ -164,7 +189,7 @@ try {
   assert.equal(calls, 1);
   assert.equal(await panel.locator("details").count(), 0);
   assert.equal(await panel.locator("textarea").count(), 0);
-  assert.equal(await panel.locator(".room-insight-row").count(), 3);
+  assert.equal(await panel.locator(".room-check-list li").count(), 3);
   assert.equal(await panel.locator(".room-measure-row").count(), 3);
   assert.equal(
     await panel.locator(".room-finding p").textContent(),
@@ -179,24 +204,18 @@ try {
     name: "I've reviewed these observations.",
     exact: true,
   });
-  await check.check();
-  await panel.getByRole("button", { name: "Edit Floor", exact: true }).click();
-  const edit = panel.getByRole("textbox", {
-    name: "Edit observation",
-    exact: true,
-  });
-  const revised =
-    "Floor: I will measure the area beside the cabinet before placing equipment.";
-  await edit.fill(revised);
-  assert.ok(await save.isDisabled());
-  await panel.getByRole("button", { name: "Done", exact: true }).click();
-  assert.ok(!(await check.isChecked()));
-  await check.check();
-  await panel
-    .getByRole("button", { name: "Remove Route", exact: true })
-    .click();
-  assert.ok(!(await check.isChecked()));
-  assert.equal(await panel.locator(".room-insight-row").count(), 2);
+  assert.equal(
+    await panel.locator(".room-check-list button,.room-check-list h4").count(),
+    0,
+  );
+  assert.deepEqual(
+    await panel.locator(".room-check-list li").allTextContents(),
+    [
+      "Furniture appears near the intended area.",
+      "A route may be obstructed.",
+      "A cabinet appears beside the intended area.",
+    ],
+  );
   const before = await p.evaluate(() => localStorage.getItem("ruang:ai:v1"));
   await panel
     .getByRole("button", { name: "Continue without saving", exact: true })
@@ -229,24 +248,50 @@ try {
           .evaluate((e) => getComputedStyle(e).fontSize),
         "24px",
       );
-      for (const box of await panel
-        .locator(".room-icon")
+      const boxes = await panel
+        .locator(".room-result-actions button")
         .evaluateAll((nodes) =>
-          nodes.map((e) => ({ width: e.offsetWidth, height: e.offsetHeight })),
-        ))
-        assert.ok(box.width >= 44 && box.height >= 44);
+          nodes.map((e) => ({
+            w: e.offsetWidth,
+            h: e.offsetHeight,
+            x: e.offsetLeft,
+            radius: getComputedStyle(e).borderRadius,
+            clipped: e.scrollWidth > e.clientWidth,
+          })),
+        );
+      assert.equal(boxes.length, 3);
+      assert.ok(
+        boxes.every(
+          (b) =>
+            b.w === boxes[0].w &&
+            b.h === boxes[0].h &&
+            b.x === boxes[0].x &&
+            b.h >= 48 &&
+            b.radius === "12px" &&
+            !b.clipped,
+        ),
+      );
+      assert.equal(
+        await panel
+          .locator(".room-result-actions")
+          .evaluate((e) => getComputedStyle(e).rowGap),
+        "12px",
+      );
+      assert.equal(
+        await panel
+          .locator("summary")
+          .evaluate((e) => getComputedStyle(e).fontSize),
+        "15px",
+      );
+      assert.equal(
+        await panel
+          .locator("summary")
+          .evaluate((e) => getComputedStyle(e).fontWeight),
+        "600",
+      );
     }
   }
   await p.setViewportSize({ width: 390, height: 844 });
-  await panel.getByRole("button", { name: "Edit Floor", exact: true }).click();
-  await edit.fill(
-    "Floor: " + "Review the area beside fixed furniture. ".repeat(9),
-  );
-  assert.ok(
-    await edit.evaluate((e) => e.scrollHeight <= e.clientHeight + 2),
-    "Editor should grow instead of scrolling",
-  );
-  await panel.getByRole("button", { name: "Cancel", exact: true }).click();
   await panel.screenshot({ path: dir + "/insights-mobile-xlarge.png" });
   await check.check();
   const planBefore = await p.evaluate(() =>
@@ -278,7 +323,8 @@ try {
     JSON.parse(localStorage.getItem("ruang:ai:v1")),
   );
   assert.deepEqual(stored.observations["wf-001"].items, [
-    revised,
+    "Floor: Furniture appears near the intended area.",
+    "Route: A route may be obstructed.",
     "Cabinet: A cabinet appears beside the intended area.",
   ]);
   assert.deepEqual(stored.observations["wc-001"].items, [
@@ -300,15 +346,20 @@ try {
     .getByRole("button", { name: "Change photo or room type", exact: true })
     .click();
   assert.ok(!(await panel.getByRole("checkbox").isChecked()));
-  await panel
-    .getByRole("button", { name: "Skip AI for now", exact: true })
-    .click();
+  await panel.locator("summary").click();
+  assert.equal(await panel.getAttribute("open"), null);
+  assert.equal(
+    await p
+      .getByRole("spinbutton", { name: "Room width (cm)", exact: true })
+      .inputValue(),
+    "240",
+  );
   assert.equal(calls, 1, "No automatic retry or additional AI call");
   assert.deepEqual(report.errors, []);
   report.checks.push(
-    "Upload validation, upload/camera inputs, preview/change/delete, explicit external consent, single mocked analysis, capped insights and no default editors.",
-    "Editing/removing resets review; auto-growing editor; skip and continue without saving; confirmed save preserves other notes, measurements and photo privacy.",
-    "A/A+/A++ at 320/390/1280 without overflow; readable heading and 44px icon targets. No live AI requests.",
+    "Upload validation, upload-only controls, preview/change/delete, explicit external consent, single mocked analysis, capped insights and no default editors.",
+    "Compact read-only bullets; manual flow and continue without saving; confirmed save preserves other notes, measurements and photo privacy.",
+    "A/A+/A++ at 320/390/1280 without overflow; smaller semibold heading and equal aligned full-width buttons. No live AI requests.",
   );
   await writeFile(
     dir + "/report.json",

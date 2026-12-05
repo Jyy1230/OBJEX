@@ -4,11 +4,10 @@ import {
   Upload,
   Trash2,
   Pencil,
-  Eye,
   Ruler,
   ArrowRight,
 } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useSessionState } from "../spatial/active-session";
 import { useAI, useAIState } from "./use-ai";
@@ -108,13 +107,6 @@ export function RoomAnalysis({
             >
               {ai.busy ? "Analysing room…" : "Analyse room"}
             </Button>
-            <button
-              className="room-text-action"
-              type="button"
-              onClick={continuePlanning}
-            >
-              Skip AI for now
-            </button>
           </>
         )}
         {ai.busy && <p role="status">Looking at your room…</p>}
@@ -128,6 +120,10 @@ export function RoomAnalysis({
             key={ai.requestKey.current}
             data={ai.data}
             onContinue={continuePlanning}
+            onChangePhoto={() => {
+              ai.clear();
+              setConsent(false);
+            }}
             onSave={(items) =>
               local.save({
                 ...local.state,
@@ -138,18 +134,6 @@ export function RoomAnalysis({
               })
             }
           />
-        )}
-        {ai.data && (
-          <button
-            type="button"
-            className="room-text-action"
-            onClick={() => {
-              ai.clear();
-              setConsent(false);
-            }}
-          >
-            Change photo or room type
-          </button>
         )}
         {local.warning && <p role="alert">{local.warning}</p>}
         <p className="room-secondary room-limit">
@@ -172,8 +156,7 @@ function RoomPhoto({
   onChange: (value: string) => void;
   disabled: boolean;
 }) {
-  const upload = useRef<HTMLInputElement>(null),
-    camera = useRef<HTMLInputElement>(null);
+  const upload = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   async function choose(file?: File) {
@@ -199,19 +182,6 @@ function RoomPhoto({
         aria-label="Upload room photo"
         type="file"
         accept="image/jpeg,image/png,image/webp"
-        disabled={unavailable}
-        onChange={(e) => {
-          void choose(e.target.files?.[0]);
-          e.target.value = "";
-        }}
-      />
-      <input
-        ref={camera}
-        hidden
-        aria-label="Take room photo"
-        type="file"
-        accept="image/*"
-        capture="environment"
         disabled={unavailable}
         onChange={(e) => {
           void choose(e.target.files?.[0]);
@@ -256,22 +226,13 @@ function RoomPhoto({
           <h3>Add a room photo</h3>
           <div className="room-upload-actions">
             <Button
-              variant="secondary"
+              className="room-primary"
               type="button"
               disabled={unavailable}
               onClick={() => upload.current?.click()}
             >
               <Upload size={20} aria-hidden />
               Upload photo
-            </Button>
-            <Button
-              variant="secondary"
-              type="button"
-              disabled={unavailable}
-              onClick={() => camera.current?.click()}
-            >
-              <Camera size={20} aria-hidden />
-              Take photo
             </Button>
           </div>
           <p className="room-secondary">JPEG, PNG or WebP · Up to 10 MB</p>
@@ -291,21 +252,16 @@ function RoomReview({
   data,
   onSave,
   onContinue,
+  onChangePhoto,
 }: {
+  onChangePhoto: () => void;
   data: AIResults["analyse-room"];
   onSave: (items: string[]) => boolean;
   onContinue: () => void;
 }) {
   const concise = compactRoomResult(data);
-  const [items, setItems] = useState(() =>
-    [...concise.concerns, ...concise.observations].map((text, id) => ({
-      id,
-      text,
-    })),
-  );
+  const items = [...concise.concerns, ...concise.observations].slice(0, 3);
   const [confirmed, setConfirmed] = useState(false);
-  const [editing, setEditing] = useState<number | null>(null);
-  const [draft, setDraft] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
@@ -322,84 +278,10 @@ function RoomReview({
       {!!items.length && (
         <section>
           <h3>Things to check</h3>
-          <ul className="room-insight-list">
-            {items.map((item) => {
-              const { title, description } = roomInsightParts(item.text);
-              return (
-                <li key={item.id} className="room-insight-row">
-                  <Eye size={21} aria-hidden />
-                  {editing === item.id ? (
-                    <div className="room-edit">
-                      <label className="room-field-label">
-                        Edit observation
-                        <ObservationEditor value={draft} onChange={setDraft} />
-                      </label>
-                      <div className="room-edit-actions">
-                        <Button
-                          variant="secondary"
-                          type="button"
-                          disabled={!draft.trim()}
-                          onClick={() => {
-                            setItems(
-                              items.map((x) =>
-                                x.id === item.id
-                                  ? { ...x, text: draft.trim() }
-                                  : x,
-                              ),
-                            );
-                            setEditing(null);
-                            setConfirmed(false);
-                          }}
-                        >
-                          Done
-                        </Button>
-                        <button
-                          type="button"
-                          className="room-text-action"
-                          onClick={() => setEditing(null)}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="room-insight-copy">
-                        <h4>{title}</h4>
-                        <p>{description}</p>
-                      </div>
-                      <div className="room-row-actions">
-                        <button
-                          className="room-icon"
-                          type="button"
-                          aria-label={`Edit ${title}`}
-                          title={`Edit ${title}`}
-                          onClick={() => {
-                            setEditing(item.id);
-                            setDraft(item.text);
-                          }}
-                        >
-                          <Pencil size={19} aria-hidden />
-                        </button>
-                        <button
-                          className="room-icon"
-                          type="button"
-                          aria-label={`Remove ${title}`}
-                          title={`Remove ${title}`}
-                          onClick={() => {
-                            setItems(items.filter((x) => x.id !== item.id));
-                            setConfirmed(false);
-                            heading.current?.focus();
-                          }}
-                        >
-                          <Trash2 size={19} aria-hidden />
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </li>
-              );
-            })}
+          <ul className="room-check-list">
+            {items.map((text, i) => (
+              <li key={i}>{roomInsightParts(text).description}</li>
+            ))}
           </ul>
         </section>
       )}
@@ -443,45 +325,34 @@ function RoomReview({
         />
         <span>I&apos;ve reviewed these observations.</span>
       </label>
-      <Button
-        className="room-primary"
-        type="button"
-        disabled={!confirmed || editing !== null}
-        onClick={() => {
-          if (onSave(items.map((x) => x.text))) onContinue();
-        }}
-      >
-        Save &amp; continue
-      </Button>
-      <button className="room-text-action" type="button" onClick={onContinue}>
-        Continue without saving
-      </button>
+      <div className="room-result-actions">
+        <Button
+          className="room-result-button"
+          type="button"
+          disabled={!confirmed}
+          onClick={() => {
+            if (onSave(items)) onContinue();
+          }}
+        >
+          Save &amp; continue
+        </Button>
+        <Button
+          className="room-result-button"
+          variant="secondary"
+          type="button"
+          onClick={onContinue}
+        >
+          Continue without saving
+        </Button>
+        <Button
+          className="room-result-button"
+          variant="secondary"
+          type="button"
+          onClick={onChangePhoto}
+        >
+          Change photo or room type
+        </Button>
+      </div>
     </div>
-  );
-}
-function ObservationEditor({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  useLayoutEffect(() => {
-    if (ref.current) {
-      ref.current.style.height = "auto";
-      ref.current.style.height = `${ref.current.scrollHeight}px`;
-    }
-  }, [value]);
-  return (
-    <textarea
-      ref={ref}
-      autoFocus
-      className="field room-observation-editor"
-      maxLength={450}
-      rows={2}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-    />
   );
 }

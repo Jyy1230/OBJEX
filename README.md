@@ -8,7 +8,7 @@
 
 ## Room photo insights
 
-The optional room-analysis panel uses compact, editable findings, explicit consent
+The optional room-analysis panel uses compact bullet-point findings, explicit consent
 and one reviewed Save & continue action. See [room-analysis behaviour and fixture
 checks](docs/ROOM_ANALYSIS.md).
 
