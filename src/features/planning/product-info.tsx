@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { findEquipment, priceLabel } from "./catalogue";
 import { assetForEquipment } from "./assets";
@@ -5,9 +6,11 @@ import { catalogueCalibrations } from "./calibration";
 export function ProductInfo({
   id,
   compact = false,
+  supplierAction = true,
 }: {
   id: string;
   compact?: boolean;
+  supplierAction?: boolean;
 }) {
   const item = findEquipment(id),
     r = item?.research;
@@ -30,8 +33,8 @@ export function ProductInfo({
     c = catalogueCalibrations[id];
   return (
     <div className="product-info space-y-2">
-      <p className="text-small font-semibold">{r.supplier}</p>
-      <p className="text-small font-semibold text-accent">{priceLabel(item)}</p>
+      <p className="supplier-name">{r.supplier}</p>
+      <p className="supplier-price">{priceLabel(item)}</p>
       <p className="text-caption text-muted">
         Indicative research price · 4 December 2026 · Confirm current quotation.
       </p>
@@ -70,14 +73,23 @@ export function ProductInfo({
           </p>
         </>
       )}
-      <a
-        className="text-action"
-        href={r.source}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        View supplier <span className="sr-only">for {item.name}</span>↗
-      </a>
+      {supplierAction && <SupplierLink id={id} />}
     </div>
+  );
+}
+/** One external supplier action for details, comparison and AI discovery. */
+export function SupplierLink({ id }: { id: string }) {
+  const item = findEquipment(id);
+  if (!item?.research) return null;
+  return (
+    <a
+      className="secondary supplier-link"
+      href={item.research.source}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      View supplier <span className="sr-only">for {item.name}</span>
+      <ArrowUpRight size={18} aria-hidden="true" />
+    </a>
   );
 }

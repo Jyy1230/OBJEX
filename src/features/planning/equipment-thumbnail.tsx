@@ -8,11 +8,13 @@ export function EquipmentThumbnail({
   className = "h-20 w-20",
   image,
   name,
+  sizes = "100px",
 }: {
   id: string;
   className?: string;
   image?: string;
   name?: string;
+  sizes?: string;
 }) {
   const item = equipmentContext(id),
     asset = assetForEquipment(id);
@@ -25,7 +27,7 @@ export function EquipmentThumbnail({
       {source && failedSrc !== source ? (
         <Image
           fill
-          sizes="100px"
+          sizes={sizes}
           src={source}
           unoptimized={source.startsWith("data:")}
           alt={

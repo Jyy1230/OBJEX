@@ -3,7 +3,8 @@ import { findEquipment } from "@/features/planning/catalogue";
 import { catalogueCalibrations } from "@/features/planning/calibration";
 import { contextPath } from "@/features/planning/assets";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { primaryActionClass } from "@/components/ui/button";
+import { ArrowLeft, ArrowRight, Upload } from "lucide-react";
 import { EquipmentMeasurements } from "@/features/planning/workspace";
 import { ProductInfo } from "@/features/planning/product-info";
 import { GeneratedPreview } from "./generated-preview";
@@ -99,15 +100,19 @@ export function PreviewPage({
           <EquipmentMeasurements id={equipmentId} />
         </Disclosure>
       )}
-      <div className="action-row mt-5 flex flex-wrap gap-3">
-        <Link href={contextPath("/import", equipmentId)} className="secondary">
+      <div className="preview-actions">
+        <Link
+          href={contextPath("/import", equipmentId)}
+          className={primaryActionClass}
+        >
+          <Upload size={18} aria-hidden="true" />
           Import your model
         </Link>
         <Link
           href={contextPath("/space-fit", equipmentId)}
           className="secondary"
         >
-          Check your space →
+          Check your space <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
       {!task && !model && (

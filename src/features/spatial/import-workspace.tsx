@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowLeft, Box, Download, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Box, Download, Upload } from "lucide-react";
 import { GlbUpload } from "../create/glb-upload";
 import { ARPreparation } from "../planning/ar-preparation";
 import { EquipmentMeasurements } from "../planning/workspace";
@@ -65,18 +65,34 @@ export function ImportWorkspace({ equipmentId }: { equipmentId?: string }) {
           showNext={false}
         />
       </div>
-      <ol className="import-process my-4">
-        {[
-          { Icon: Box, text: "Generate on Hi3D" },
-          { Icon: Download, text: "Download GLB" },
-          { Icon: Upload, text: "Import" },
-        ].map(({ Icon, text }) => (
-          <li key={text}>
-            <Icon size={21} aria-hidden />
-            <span>{text}</span>
-          </li>
-        ))}
-      </ol>
+      <section className="import-guide" aria-labelledby="import-guide-title">
+        <h2 id="import-guide-title" className="text-small font-semibold">
+          How to import
+        </h2>
+        <ol className="import-process">
+          {[
+            { Icon: Box, text: "Generate on Hi3D" },
+            { Icon: Download, text: "Download GLB" },
+            { Icon: Upload, text: "Import to RUANG" },
+          ].map(({ Icon, text }, index) => (
+            <li key={text}>
+              <span className="import-step-number">
+                <span className="sr-only">Step </span>
+                {index + 1}
+              </span>
+              <Icon size={21} aria-hidden="true" />
+              <span>{text}</span>
+              {index < 2 && (
+                <ArrowRight
+                  className="import-step-connector"
+                  size={14}
+                  aria-hidden="true"
+                />
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
       {item && <EquipmentMeasurements id={item.id} />}
       <ARPreparation />
       <Link

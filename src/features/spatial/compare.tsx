@@ -2,7 +2,7 @@
 import { readSession, writeSession, savedPlanPath } from "./session";
 import { stable } from "../ai/contracts";
 import { catalogueMeasurements } from "../planning/default-measurements";
-import { ProductInfo } from "../planning/product-info";
+import { ProductInfo, SupplierLink } from "../planning/product-info";
 import { PlanningAI } from "../ai/planning";
 import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -181,6 +181,7 @@ export function Compare() {
       <article
         key={index}
         className="comparison-choice"
+        data-option={index}
         data-testid="compare-option-card"
       >
         <span className={`option-tag option-${index}`}>
@@ -193,18 +194,21 @@ export function Compare() {
                 id={item.id}
                 image={item.referenceImage}
                 name={item.name}
-                className="h-24 w-24"
+                className="comparison-choice-image"
+                sizes="(min-width:768px) 360px, 85vw"
               />
               <div>
                 <h2>{item.name}</h2>
-                <ProductInfo id={item.id} compact />
-                <button
-                  className="text-action"
-                  onClick={() => setChoosing(choosing === index ? null : index)}
-                >
-                  Change equipment
-                </button>
+                <ProductInfo id={item.id} compact supplierAction={false} />
               </div>
+            </div>
+            <div className="comparison-card-actions">
+              <Button
+                onClick={() => setChoosing(choosing === index ? null : index)}
+              >
+                Change equipment
+              </Button>
+              <SupplierLink id={item.id} />
             </div>
           </>
         ) : (
@@ -223,11 +227,7 @@ export function Compare() {
               Select equipment
             </button>
             <Link
-              className={
-                available.some((x) => x.id !== other)
-                  ? "text-action"
-                  : "secondary"
-              }
+              className="text-action"
               href={`/equipment/custom?new=true&category=${encodeURIComponent(category)}`}
             >
               <Plus size={18} aria-hidden />
@@ -266,10 +266,11 @@ export function Compare() {
       <div className="comparison-room-icon">
         <RoomSizeGuide />
       </div>
-      <div>
+      <div className="comparison-room-summary">
         <h2>
-          Same room · {scenario.roomWidth ?? "—"} × {scenario.roomDepth ?? "—"}{" "}
-          cm
+          {scenario.roomWidth && scenario.roomDepth
+            ? `Same room · ${scenario.roomWidth} × ${scenario.roomDepth} cm`
+            : "Room dimensions needed"}
         </h2>
         <p>
           {scenario.mode === "advanced"
@@ -284,12 +285,14 @@ export function Compare() {
               : "Both orientations"}
         </p>
       </div>
-      {stable(scenario) !== stable(plan.scenario) && (
-        <p className="text-caption">
-          Shared criteria draft · individual plans unchanged
-        </p>
-      )}
-      <button className="text-action" onClick={() => go("criteria")}>
+      <div className="comparison-shared-copy">
+        <p>Both options use the same criteria.</p>
+        <p>Individual plans stay unchanged.</p>
+        {stable(scenario) !== stable(plan.scenario) && (
+          <p className="text-caption">Shared criteria draft</p>
+        )}
+      </div>
+      <button className="secondary" onClick={() => go("criteria")}>
         <Pencil size={17} aria-hidden />
         Edit shared criteria
       </button>
@@ -662,6 +665,7 @@ export function Compare() {
                     <article
                       key={item.id}
                       className="comparison-option comparison-choice"
+                      data-option={index}
                       data-testid="compare-option-card"
                       data-preferred={plan.preferred === item.id}
                     >
@@ -766,31 +770,53 @@ export function Compare() {
             {selection(1)}
           </div>
           {summary}
-          {selectionValid && (
-            <Link
-              className="text-action"
-              href={`/equipment/custom?new=true&category=${encodeURIComponent(category)}`}
+          <div className="comparison-bottom-actions">
+            {selectionValid && (
+              <Link
+                className="text-action comparison-custom-action"
+                href={`/equipment/custom?new=true&category=${encodeURIComponent(category)}`}
+              >
+                <Plus size={17} aria-hidden="true" />
+                Add custom equipment
+              </Link>
+            )}
+            {!canCompare && (
+              <div className="comparison-validation" id="comparison-validation">
+                <p className="text-small text-muted">
+                  {!selectionValid
+                    ? "Choose two different options in this category."
+                    : "Enter valid equipment and room dimensions in cm."}
+                </p>
+                <details className="text-caption text-muted">
+                  <summary>Full validation requirements</summary>
+                  <p>
+                    {criteriaError ||
+                      "Confirm valid equipment measurements and shared room criteria."}
+                  </p>
+                  <p>
+                    Equipment and room sizes must be greater than 0 and at most
+                    10,000 cm. Advanced mode needs all four nonnegative
+                    allowances, up to 10,000 cm, and confirmation. Keep the
+                    actual doorway and extra allowance requirements in the
+                    shared criteria editor.
+                  </p>
+                </details>
+              </div>
+            )}
+            <Button
+              className="workflow-primary"
+              disabled={!canCompare}
+              aria-describedby={
+                !canCompare ? "comparison-validation" : undefined
+              }
+              onClick={() => go("results")}
             >
-              Add custom equipment
+              Compare options
+            </Button>
+            <Link className="secondary" href="/my-plan">
+              Review My Plan
             </Link>
-          )}
-          <Button
-            className="workflow-primary"
-            disabled={!canCompare}
-            onClick={() => go("results")}
-          >
-            Compare options
-          </Button>
-          {!canCompare && (
-            <p className="text-small text-muted">
-              {!selectionValid
-                ? "Choose two different options in this category."
-                : criteriaError}
-            </p>
-          )}
-          <Link className="secondary" href="/my-plan">
-            Review My Plan
-          </Link>
+          </div>
         </>
       )}
       {error && (

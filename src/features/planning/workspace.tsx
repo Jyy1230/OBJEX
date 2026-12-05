@@ -11,6 +11,7 @@ import {
   Upload,
   Plus,
   ClipboardList,
+  DoorOpen,
 } from "lucide-react";
 import { EquipmentThumbnail } from "./equipment-thumbnail";
 import { assetForEquipment, contextPath } from "./assets";
@@ -141,16 +142,17 @@ export function EquipmentActions({ id }: { id: string }) {
   const selected = plan.selected.includes(id);
   return (
     <div className="detail-actions mt-5">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="detail-main-actions">
         <Link
           href={`/space-fit?equipment=${id}`}
-          className="plan-equipment-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-accent px-3 text-small font-semibold text-white"
+          className="action-button plan-equipment-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-control bg-accent px-3 text-small font-semibold text-white"
         >
           <Ruler size={16} />
           Plan with this equipment
         </Link>
         <Button
-          className="!bg-[#E9EFE8] !px-3 !text-accent"
+          variant="secondary"
+          className="detail-add-plan"
           disabled={!ready || selected}
           onClick={() =>
             update({
@@ -167,19 +169,16 @@ export function EquipmentActions({ id }: { id: string }) {
           {selected ? "In My Plan" : "Add to My Plan"}
         </Button>
       </div>
-      <Link
-        href={`/compare?equipment=${id}`}
-        className="mt-2 inline-flex min-h-11 items-center gap-2 text-small text-accent"
-      >
-        <ArrowLeftRight size={16} />
-        Compare options
-      </Link>
-      <Link
-        href={contextPath("/doorway", id)}
-        className="ml-3 inline-flex min-h-11 items-center text-small text-accent"
-      >
-        Check doorway
-      </Link>
+      <div className="detail-secondary-actions">
+        <Link href={`/compare?equipment=${id}`} className="secondary">
+          <ArrowLeftRight size={17} aria-hidden="true" />
+          <span>Compare options</span>
+        </Link>
+        <Link href={contextPath("/doorway", id)} className="secondary">
+          <DoorOpen size={17} aria-hidden="true" />
+          <span>Check doorway</span>
+        </Link>
+      </div>
       {saved > 0 && !warning && (
         <p
           key={saved}

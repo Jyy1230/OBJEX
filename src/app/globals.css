@@ -695,3 +695,81 @@ h1,h2,h3 { overflow-wrap: anywhere; }
 .preparation-status-list [data-state=unknown] > svg { color:var(--muted); }
 .preparation-status-list [data-state=short] > svg { color:var(--error); }
 .preparation-workflow h1:focus { outline:none; }
+
+/* Focused mobile action hierarchy; reuse RUANG control and colour tokens. */
+.action-button, .secondary {
+  min-height: var(--control-height);
+  border-radius: var(--radius-control);
+  padding: 12px 20px;
+  line-height: 1.4;
+  text-align: center;
+  font-weight: 600;
+  max-width: 100%;
+}
+.action-button:not(.secondary) { border: 1px solid transparent; }
+.action-button svg, .secondary svg { flex-shrink: 0; }
+.action-button:disabled, .secondary:disabled {
+  background: #E1E3DE;
+  color: #626D68;
+  border-color: transparent;
+  cursor: not-allowed;
+  opacity: 1;
+}
+.action-button:disabled:hover, .secondary:disabled:hover { opacity: 1; }
+.secondary:not(:disabled):hover { background: rgb(32 93 96 / .05); }
+.product-info { min-width: 0; overflow-wrap: anywhere; }
+.supplier-name { font-size: 14px; line-height: 1.5; font-weight: 600; }
+.supplier-price { color: var(--accent); font-size: 18px; line-height: 1.4; font-weight: 650; }
+.product-info .supplier-link { margin-block: 12px 4px; }
+.supplier-link { text-decoration: none; }
+.detail-main-actions, .preview-actions, .comparison-card-actions, .comparison-bottom-actions {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 16px;
+}
+.detail-main-actions > *, .preview-actions > *, .comparison-card-actions > *, .comparison-bottom-actions > .action-button, .comparison-bottom-actions > .secondary {
+  width: 100%;
+  min-height: 50px;
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  margin: 0;
+}
+.detail-add-plan:not(:disabled) { background: var(--seafoam); color: var(--accent); }
+.detail-secondary-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 16px; }
+.detail-secondary-actions .secondary { min-width: 0; min-height: 50px; padding: 12px 8px; gap: 6px; }
+.detail-secondary-actions span { min-width: 0; }
+.preview-actions { margin-block: 24px; }
+.comparison-workflow .comparison-choice { padding: 20px; }
+.comparison-choice[data-option="0"] { background: #FBFDFC; }
+.comparison-choice[data-option="1"] { background: #FAF6EF; }
+.comparison-choice-heading { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; margin-top: 16px; align-items: start; }
+.comparison-choice-image { width: 100%; height: 176px; background: transparent; }
+.comparison-choice-image img, .comparison-result-image img { object-fit: contain; }
+.comparison-choice-heading h2 { margin-bottom: 12px; }
+.comparison-card-actions { margin-top: 20px; }
+.comparison-workflow .comparison-shared { grid-template-columns: 84px minmax(0,1fr); padding: 20px; gap: 16px; }
+.comparison-shared-copy { grid-column: 1/-1; }
+.comparison-shared .comparison-shared-copy p { margin-top: 0; line-height: 1.6; }
+.comparison-shared .comparison-shared-copy p:last-child:not(:first-child) { margin-top: 4px; }
+.comparison-shared > .secondary { width: 100%; margin-top: 0; }
+.comparison-bottom-actions { margin-block: 24px; }
+.comparison-bottom-actions .comparison-custom-action { justify-self: center; }
+.comparison-validation { display: grid; gap: 8px; line-height: 1.6; }
+.comparison-validation summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+.comparison-validation details p { margin-top: 8px; }
+.comparison-workflow > .secondary { width: 100%; }
+.import-guide { margin-block: 24px; padding: 16px; background: #E8F1ED; border-radius: var(--radius-card); }
+.import-guide h2 { margin-bottom: 16px; }
+.import-guide .import-process { gap: 16px; padding: 0; background: transparent; border-radius: 0; }
+.import-guide .import-process li { position: relative; gap: 8px; color: var(--foreground); cursor: default; line-height: 1.5; }
+.import-step-number { display: flex; width: 24px; height: 24px; border-radius: 50%; background: var(--seafoam); color: var(--accent); align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+.import-step-connector { position: absolute; right: -15px; top: 33px; color: var(--muted); }
+@media (max-width:374px) {
+  .detail-secondary-actions .secondary { font-size: 13px; }
+  .comparison-workflow .comparison-shared { grid-template-columns: 72px minmax(0,1fr); padding: 16px; gap: 12px; }
+  .comparison-workflow .comparison-choice { padding: 16px; }
+}
+.comparison-workflow .secondary, .comparison-workflow .workflow-primary { border-radius: var(--radius-control); }
+.comparison-card-actions > .action-button, .comparison-card-actions > .secondary {
+  width: 100%; min-height: 50px; border-radius: var(--radius-control); font-size: 14px; margin: 0;
+}
