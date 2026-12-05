@@ -459,53 +459,57 @@ function ViewerSession({
       </div>
       <div className="viewer-toolbar">
         <p className="text-caption text-muted">
-          Drag to rotate · Pinch to zoom
+          Drag to rotate · Pinch to zoom · Or use the buttons
         </p>
-        <div className="viewer-controls" aria-label="Camera controls">
+        <div
+          className="viewer-controls"
+          role="group"
+          aria-label="Camera controls"
+        >
           <button
             type="button"
             className={controlClass + " !flex-col !gap-1 !px-2"}
-            aria-label="Zoom in"
             title="Zoom in"
             disabled={!ready}
             onClick={() => viewer.current?.zoom(1)}
           >
-            <ZoomIn size={18} />
-            <span aria-hidden="true">Zoom +</span>
+            <ZoomIn size={20} aria-hidden="true" />
+            <span>Zoom in</span>
           </button>
           <button
             type="button"
             className={controlClass + " !flex-col !gap-1 !px-2"}
-            aria-label="Zoom out"
             title="Zoom out"
             disabled={!ready}
             onClick={() => viewer.current?.zoom(-1)}
           >
-            <ZoomOut size={18} />
-            <span aria-hidden="true">Zoom −</span>
+            <ZoomOut size={20} aria-hidden="true" />
+            <span>Zoom out</span>
           </button>
           <button
             type="button"
             className={controlClass + " !flex-col !gap-1 !px-2"}
-            aria-label="Reset view"
             title="Reset view"
             disabled={!ready}
             onClick={resetCamera}
           >
-            <RotateCcw size={18} />
-            <span aria-hidden="true">Reset</span>
+            <RotateCcw size={20} aria-hidden="true" />
+            <span>Reset</span>
           </button>
           <button
             type="button"
             className={controlClass + " !flex-col !gap-1 !px-2"}
-            aria-label={`Auto-rotate ${autoRotate ? "on" : "off"}`}
             title={`Auto-rotate ${autoRotate ? "on" : "off"}`}
             disabled={!ready}
             aria-pressed={autoRotate}
             onClick={toggleRotation}
           >
-            {autoRotate ? <Pause size={18} /> : <Play size={18} />}
-            <span aria-hidden="true">{autoRotate ? "Pause" : "Rotate"}</span>
+            {autoRotate ? (
+              <Pause size={20} aria-hidden="true" />
+            ) : (
+              <Play size={20} aria-hidden="true" />
+            )}
+            <span>Auto-rotate</span>
           </button>
         </div>
       </div>

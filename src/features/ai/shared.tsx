@@ -45,7 +45,8 @@ export function Privacy({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="privacy-consent flex min-h-11 items-start gap-3 text-caption text-muted">
+    <>
+    <label className="privacy-consent flex min-h-11 items-start gap-3 text-small">
       <input
         type="checkbox"
         checked={checked}
@@ -62,6 +63,13 @@ export function Privacy({
         </>
       )}
     </label>
+    {!checked && (
+      // Explain why the AI button below is unavailable instead of leaving a silent disabled state.
+      <p className="consent-hint">
+        Tick the box above to use AI. You can always continue without it.
+      </p>
+    )}
+    </>
   );
 }
 export function AIState({

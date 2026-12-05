@@ -45,11 +45,13 @@ export function EquipmentDetailHeader({
           }}
         >
           <Star
-            size={25}
+            size={22}
             strokeWidth={1.8}
             fill={selected ? "currentColor" : "none"}
             aria-hidden
           />
+          {/* Visible text: icon-only stars rely on recall (Nielsen #6). */}
+          <span aria-hidden="true">{selected ? "Saved" : "Save"}</span>
         </button>
       </div>
       {notice && (
