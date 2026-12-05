@@ -65,9 +65,13 @@ export default function Home() {
                 key={item.id}
                 item={item}
                 src={
-                  legacyEquipment.includes(item)
-                    ? assetForEquipment(item.id)!.illustration
-                    : "/images/step-ar.webp"
+                  category === "Comfort & Wellness"
+                    ? "/images/comfort-wellness.webp"
+                    : category === "Home & Living"
+                      ? "/images/home-living.webp"
+                      : legacyEquipment.includes(item)
+                        ? assetForEquipment(item.id)!.illustration
+                        : "/images/step-ar.webp"
                 }
                 categoryOnly
               />
