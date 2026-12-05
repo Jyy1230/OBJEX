@@ -20,8 +20,8 @@ import { buildContext } from "../src/lib/ai/context";
 import { inferCategories } from "../src/features/ai/discovery-intent";
 const ids = ["bed-003", "bed-004", "h-001", "lew-01", "lew-02"];
 test("five sourced additions retain all six existing IDs and label purchase/rental/unknown data", () => {
-  assert.equal(equipment.length, 11);
-  assert.equal(new Set(equipment.map((x) => x.id)).size, 11);
+  assert.equal(equipment.length, 12);
+  assert.equal(new Set(equipment.map((x) => x.id)).size, 12);
   for (const id of [
     "bed-001",
     "bed-002",
@@ -37,14 +37,14 @@ test("five sourced additions retain all six existing IDs and label purchase/rent
   assert.match(priceLabel(findEquipment("h-001")!), /RM3,500 purchase/);
   for (const id of ids) {
     const r = findEquipment(id)!.research!;
-    assert.equal(r.date, "2026-12-04");
+    assert.match(r.date, /^2026-12-0[45]$/);
     assert.match(r.source, /^https:\/\//);
     assert.equal(catalogueMeasurements(id).confirmed, false);
   }
   for (const id of ["lew-01", "lew-02"]) {
-    assert.deepEqual(findEquipment(id)!.research!.dimensions, {});
-    assert.equal(catalogueMeasurements(id).width, undefined);
-    assert.equal(assetForEquipment(id)?.model, null);
+    assert.ok(findEquipment(id)!.research!.dimensions.width! > 0);
+    assert.ok(catalogueMeasurements(id).width! > 0);
+    assert.ok(assetForEquipment(id)?.model?.src.endsWith(".glb"));
   }
   assert.equal(assetForEquipment("h-001")?.model, null);
   assert.equal(findEquipment("h-001")?.category, "Patient Lifts / Hoists");
@@ -71,7 +71,10 @@ test("platform and adjustable heights never become confirmed overall heights; sa
   plan.selected = ["wheelchair"];
   plan.measurements.wheelchair = { width: 72, depth: 110, confirmed: true };
   assert.equal(migratePlan(plan).measurements.wheelchair.width, 72);
-  assert.ok(allEquipment(plan).some((x) => x.id === "h-001"));
+  assert.equal(
+    allEquipment(plan).some((x) => x.id === "h-001"),
+    false,
+  );
 });
 test("new bed and hoist measurements enter the unchanged planning/comparison calculations only after confirmation", () => {
   const bed = catalogueMeasurements("bed-003"),
@@ -125,7 +128,7 @@ test("hoist discovery and all five actual products use the existing AI context w
   }) as { catalogue: { id: string }[] };
   assert.deepEqual(
     context.catalogue.map((x) => x.id),
-    ["h-001"],
+    [],
   );
   const all = buildContext("discover-equipment", {
     plan: emptyPlan(),
@@ -133,7 +136,11 @@ test("hoist discovery and all five actual products use the existing AI context w
     consent: true,
     session: "test-session",
   }) as { catalogue: { id: string }[] };
-  assert.ok(ids.every((id) => all.catalogue.some((x) => x.id === id)));
+  assert.ok(
+    ids
+      .filter((id) => id !== "h-001")
+      .every((id) => all.catalogue.some((x) => x.id === id)),
+  );
 });
 test("prepared bed mappings match audited floor-aligned metre assets and preserve originals/animations", () => {
   const audits = JSON.parse(

@@ -2,6 +2,10 @@
 
 **Make room for care.** An AR home care readiness planner for Malaysian families and caregivers, built on the existing Next.js / TypeScript / Tailwind / model-viewer foundation.
 
+## Current catalogue
+
+12 active products now have matching GLBs, hosted USDZs, product renders and orthographic top views. The seven latest owner-supplied models are integrated; original files remain separate. BED-002, WC-002 and H-001 are retired from new choices while their saved records remain compatible. Jessy's `2df7fc6` text-size controls, multi-category filters and in-site confirmations are retained. See [current assets, sources, verification and phone test instructions](docs/COMPLETE_CATALOGUE.md). Older phase sections below describe historical scope.
+
 ## Run locally
 
 Use Node 22+ and npm. From the repository root:

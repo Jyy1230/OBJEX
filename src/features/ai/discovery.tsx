@@ -3,7 +3,7 @@ import { useSessionState } from "../spatial/active-session";
 import Link from "next/link";
 import { usePlan } from "../spatial/use-plan";
 import { ProductInfo } from "../planning/product-info";
-import { allEquipment } from "../spatial/store";
+import { selectableEquipment } from "../spatial/store";
 import { discoveryPlan } from "./contracts";
 import {
   discoveryCategories,
@@ -128,7 +128,9 @@ export function Discovery() {
           <div className="mt-2 flex flex-wrap gap-2">
             {discoveryCategories
               .filter((category) =>
-                allEquipment(plan).some((item) => item.category === category),
+                selectableEquipment(plan).some(
+                  (item) => item.category === category,
+                ),
               )
               .map((category) => (
                 <button
@@ -250,7 +252,7 @@ export function Discovery() {
           )}
           <div className="grid gap-3 sm:grid-cols-2">
             {ai.data.recommendations.map((r, i) => {
-              const item = allEquipment(plan).find(
+              const item = selectableEquipment(plan).find(
                 (x) => x.id === r.equipmentId,
               );
               if (

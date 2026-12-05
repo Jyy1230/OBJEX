@@ -22,15 +22,15 @@ import { restoreSpaceDraft } from "../src/features/spatial/workflow";
 import { assessPlanning, compareSpatial } from "../src/features/spatial/engine";
 import { buildContext } from "../src/lib/ai/context";
 test("expanded catalogue retains source/date/pricing uncertainty and supplied-model mapping", () => {
-  assert.equal(equipment.length, 11);
-  assert.equal(new Set(equipment.map((x) => x.id)).size, 11);
+  assert.equal(equipment.length, 12);
+  assert.equal(new Set(equipment.map((x) => x.id)).size, 12);
   assert.match(priceLabel(findEquipment("bed-001")!), /RM150\/month rental/);
   assert.match(
     priceLabel(findEquipment("cc-001")!),
     /RM1,500 purchase.*promotional/,
   );
   for (const item of equipment) {
-    assert.equal(item.research?.date, "2026-12-04");
+    assert.match(item.research!.date, /^2026-12-0[45]$/);
     assert.match(item.research!.source, /^https:\/\//);
   }
   assert.equal(catalogueMeasurements("wf-001").height, undefined);
@@ -149,7 +149,7 @@ test("real products compare against confirmed measurements and discovery exclude
   });
   assert.deepEqual(
     context.catalogue?.map((x) => x.id),
-    ["wc-001", "wc-002", "lew-01", "lew-02"],
+    ["wc-001", "lew-01", "lew-02"],
   );
   assert.equal(context.catalogue?.[0].research?.price.amount, 599);
 });

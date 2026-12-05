@@ -1,0 +1,65 @@
+[
+  {
+    "id": "mc-001",
+    "meshCount": 1,
+    "textureCount": 2,
+    "floorY": 0.0,
+    "alignedUncompressed": true,
+    "binaryCrate": true,
+    "metresPerUnit": 1
+  },
+  {
+    "id": "lew-02",
+    "meshCount": 1,
+    "textureCount": 2,
+    "floorY": 5.858576196393628e-08,
+    "alignedUncompressed": true,
+    "binaryCrate": true,
+    "metresPerUnit": 1
+  },
+  {
+    "id": "pl-001",
+    "meshCount": 3,
+    "textureCount": 2,
+    "floorY": 0.0,
+    "alignedUncompressed": true,
+    "binaryCrate": true,
+    "metresPerUnit": 1
+  },
+  {
+    "id": "cc-002",
+    "meshCount": 1,
+    "textureCount": 2,
+    "floorY": 0.0,
+    "alignedUncompressed": true,
+    "binaryCrate": true,
+    "metresPerUnit": 1
+  },
+  {
+    "id": "lew-01",
+    "meshCount": 1,
+    "textureCount": 2,
+    "floorY": 2.8256234685386517e-08,
+    "alignedUncompressed": true,
+    "binaryCrate": true,
+    "metresPerUnit": 1
+  },
+  {
+    "id": "wa-002",
+    "meshCount": 2,
+    "textureCount": 2,
+    "floorY": 0.0,
+    "alignedUncompressed": true,
+    "binaryCrate": true,
+    "metresPerUnit": 1
+  },
+  {
+    "id": "bed-001",
+    "meshCount": 1,
+    "textureCount": 2,
+    "floorY": 0.0,
+    "alignedUncompressed": true,
+    "binaryCrate": true,
+    "metresPerUnit": 1
+  }
+]

@@ -23,15 +23,43 @@
         "normalMap": false
       }
     ],
-    "usdzBytes": 28245874
+    "usdzBytes": 28245874,
+    "mobileTextures": [
+      {
+        "bufferView": 4,
+        "source": [
+          2048,
+          2048
+        ],
+        "loaded": [
+          2048,
+          2048
+        ],
+        "bytes": 1101110
+      },
+      {
+        "bufferView": 5,
+        "source": [
+          2048,
+          2048
+        ],
+        "loaded": [
+          2048,
+          2048
+        ],
+        "bytes": 851252
+      }
+    ],
+    "resizedImages": 0,
+    "geometryAndAnimationViewsPreserved": true
   },
   {
     "id": "lew-01",
     "original": "wellcare-powered-wheelchair_1.glb",
     "originalBytes": 6314812,
-    "preparedBytes": 6314812,
+    "preparedBytes": 4084432,
     "originalSha256": "ee789614fed319e56eef92c19dbcbd3df98ae31fd2fab129caebe3fa419bc3da",
-    "preparedSha256": "ee789614fed319e56eef92c19dbcbd3df98ae31fd2fab129caebe3fa419bc3da",
+    "preparedSha256": "3a1a5a8f967199e0c4d9193e98416b5387498ff8ad9f2547f36d6135ce174b54",
     "validationErrors": 0,
     "validationWarnings": 0,
     "adjustment": "None; supplied dimensions and transforms preserved",
@@ -49,15 +77,43 @@
         "normalMap": false
       }
     ],
-    "usdzBytes": 14451044
+    "usdzBytes": 14451044,
+    "mobileTextures": [
+      {
+        "bufferView": 2,
+        "source": [
+          8192,
+          8192
+        ],
+        "loaded": [
+          2048,
+          2048
+        ],
+        "bytes": 814614
+      },
+      {
+        "bufferView": 3,
+        "source": [
+          8192,
+          8192
+        ],
+        "loaded": [
+          2048,
+          2048
+        ],
+        "bytes": 942116
+      }
+    ],
+    "resizedImages": 2,
+    "geometryAndAnimationViewsPreserved": true
   },
   {
     "id": "lew-02",
     "original": "wellcare-wheelchair_2.glb",
     "originalBytes": 5198720,
-    "preparedBytes": 5198720,
+    "preparedBytes": 2963412,
     "originalSha256": "0eebecbb5cccff41df6a02c2f6439e694e0a58d48fd3221b4d204a5e2175c77c",
-    "preparedSha256": "0eebecbb5cccff41df6a02c2f6439e694e0a58d48fd3221b4d204a5e2175c77c",
+    "preparedSha256": "b5aff8e44e61d9b6adfe1dc568b234ebeb6f3a51b1721fba9ffe5c33db34b02c",
     "validationErrors": 0,
     "validationWarnings": 0,
     "adjustment": "None; supplied dimensions and transforms preserved",
@@ -75,15 +131,43 @@
         "normalMap": false
       }
     ],
-    "usdzBytes": 11261578
+    "usdzBytes": 11261578,
+    "mobileTextures": [
+      {
+        "bufferView": 2,
+        "source": [
+          8192,
+          8192
+        ],
+        "loaded": [
+          2048,
+          2048
+        ],
+        "bytes": 773604
+      },
+      {
+        "bufferView": 3,
+        "source": [
+          8192,
+          8192
+        ],
+        "loaded": [
+          2048,
+          2048
+        ],
+        "bytes": 974835
+      }
+    ],
+    "resizedImages": 2,
+    "geometryAndAnimationViewsPreserved": true
   },
   {
     "id": "wa-002",
     "original": "aapharmacy-movease-quad-cane_1.glb",
     "originalBytes": 3063196,
-    "preparedBytes": 3063196,
+    "preparedBytes": 1376672,
     "originalSha256": "f48ed7c46c6aaa49ffd5b0bd5623adfcfc0417b4d969e2918638e090f1eef8ea",
-    "preparedSha256": "f48ed7c46c6aaa49ffd5b0bd5623adfcfc0417b4d969e2918638e090f1eef8ea",
+    "preparedSha256": "aa93122cb432979918412c98ba16becd6418a1caf5eedfb96b2b4552efc6a67f",
     "validationErrors": 0,
     "validationWarnings": 0,
     "adjustment": "None; supplied dimensions and transforms preserved",
@@ -108,15 +192,43 @@
         "normalMap": false
       }
     ],
-    "usdzBytes": 4923814
+    "usdzBytes": 4923814,
+    "mobileTextures": [
+      {
+        "bufferView": 2,
+        "source": [
+          8192,
+          8192
+        ],
+        "loaded": [
+          2048,
+          2048
+        ],
+        "bytes": 466696
+      },
+      {
+        "bufferView": 3,
+        "source": [
+          8192,
+          8192
+        ],
+        "loaded": [
+          2048,
+          2048
+        ],
+        "bytes": 528920
+      }
+    ],
+    "resizedImages": 2,
+    "geometryAndAnimationViewsPreserved": true
   },
   {
     "id": "cc-002",
     "original": "bion-commode-chair_1.glb",
     "originalBytes": 4473988,
-    "preparedBytes": 4473988,
+    "preparedBytes": 2223384,
     "originalSha256": "e35efc3ffa3b966d0eb7b32513e627fc05632044bbb7384649697f2b76e39942",
-    "preparedSha256": "e35efc3ffa3b966d0eb7b32513e627fc05632044bbb7384649697f2b76e39942",
+    "preparedSha256": "79f7adfe27961dce92bbef1b758ed6aff2a82ea5f802ec518260016c4f4b5963",
     "validationErrors": 0,
     "validationWarnings": 0,
     "adjustment": "None; supplied dimensions and transforms preserved",
@@ -134,15 +246,43 @@
         "normalMap": false
       }
     ],
-    "usdzBytes": 8490803
+    "usdzBytes": 8490803,
+    "mobileTextures": [
+      {
+        "bufferView": 2,
+        "source": [
+          8192,
+          8192
+        ],
+        "loaded": [
+          2048,
+          2048
+        ],
+        "bytes": 678258
+      },
+      {
+        "bufferView": 3,
+        "source": [
+          8192,
+          8192
+        ],
+        "loaded": [
+          2048,
+          2048
+        ],
+        "bytes": 980616
+      }
+    ],
+    "resizedImages": 2,
+    "geometryAndAnimationViewsPreserved": true
   },
   {
     "id": "mc-001",
     "original": "hi3d-cuckoo-bespoke-massage-lounger_2.glb",
     "originalBytes": 22339052,
-    "preparedBytes": 22339168,
+    "preparedBytes": 19660912,
     "originalSha256": "d069587bd00df9a7ac1fab0cfb65aa3830aa0583dbfe1e01bd7daf4f30325bb2",
-    "preparedSha256": "94928fd2a810702d25803cc029baa6d37115d3558d2d3543df866672112021cd",
+    "preparedSha256": "5e6b7499806863597281e70b11160327661f5d038bbf11978d4591cf9a0bf48a",
     "validationErrors": 0,
     "validationWarnings": 0,
     "adjustment": "Rigid Y +0.5299891233444214m grounding only; no scaling",
@@ -160,7 +300,35 @@
         "normalMap": false
       }
     ],
-    "usdzBytes": 58647216
+    "usdzBytes": 58647216,
+    "mobileTextures": [
+      {
+        "bufferView": 4,
+        "source": [
+          8192,
+          8192
+        ],
+        "loaded": [
+          2048,
+          2048
+        ],
+        "bytes": 1152695
+      },
+      {
+        "bufferView": 5,
+        "source": [
+          8192,
+          8192
+        ],
+        "loaded": [
+          2048,
+          2048
+        ],
+        "bytes": 1060594
+      }
+    ],
+    "resizedImages": 2,
+    "geometryAndAnimationViewsPreserved": true
   },
   {
     "id": "pl-001",
@@ -196,6 +364,34 @@
         "normalMap": false
       }
     ],
-    "usdzBytes": 3307335
+    "usdzBytes": 3307335,
+    "mobileTextures": [
+      {
+        "bufferView": 4,
+        "source": [
+          1024,
+          1024
+        ],
+        "loaded": [
+          1024,
+          1024
+        ],
+        "bytes": 273355
+      },
+      {
+        "bufferView": 12,
+        "source": [
+          512,
+          512
+        ],
+        "loaded": [
+          512,
+          512
+        ],
+        "bytes": 79161
+      }
+    ],
+    "resizedImages": 0,
+    "geometryAndAnimationViewsPreserved": true
   }
 ]

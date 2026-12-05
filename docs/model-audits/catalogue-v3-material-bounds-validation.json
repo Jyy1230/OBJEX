@@ -1,0 +1,44 @@
+[
+  {
+    "id": "bed-001",
+    "GLB_USDZ_bounds_match": true,
+    "mesh_count": 1,
+    "all_meshes_have_surface_materials": true
+  },
+  {
+    "id": "lew-01",
+    "GLB_USDZ_bounds_match": true,
+    "mesh_count": 1,
+    "all_meshes_have_surface_materials": true
+  },
+  {
+    "id": "lew-02",
+    "GLB_USDZ_bounds_match": true,
+    "mesh_count": 1,
+    "all_meshes_have_surface_materials": true
+  },
+  {
+    "id": "wa-002",
+    "GLB_USDZ_bounds_match": true,
+    "mesh_count": 2,
+    "all_meshes_have_surface_materials": true
+  },
+  {
+    "id": "cc-002",
+    "GLB_USDZ_bounds_match": true,
+    "mesh_count": 1,
+    "all_meshes_have_surface_materials": true
+  },
+  {
+    "id": "mc-001",
+    "GLB_USDZ_bounds_match": true,
+    "mesh_count": 1,
+    "all_meshes_have_surface_materials": true
+  },
+  {
+    "id": "pl-001",
+    "GLB_USDZ_bounds_match": true,
+    "mesh_count": 3,
+    "all_meshes_have_surface_materials": true
+  }
+]

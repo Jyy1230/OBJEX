@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePlan } from "../spatial/use-plan";
-import { allEquipment, resolveEquipment } from "../spatial/store";
+import { selectableEquipment, resolveEquipment } from "../spatial/store";
 import { assetForEquipment, contextPath } from "./assets";
 import { savedPlanPath } from "../spatial/session";
 import { primaryActionClass } from "@/components/ui/button";
@@ -19,7 +19,7 @@ export function EquipmentChooser({
   const { plan, ready } = usePlan();
   const [id, setId] = useState(initialId);
   if (!ready) return <p role="status">Loading equipment…</p>;
-  const items = allEquipment(plan),
+  const items = selectableEquipment(plan),
     item = resolveEquipment(plan, id);
   const destination =
     purpose === "check"

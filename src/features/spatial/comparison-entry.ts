@@ -1,4 +1,4 @@
-import { allEquipment, resolveEquipment } from "./store";
+import { selectableEquipment, resolveEquipment } from "./store";
 import type { Plan, SpatialMeasurements } from "./types";
 export type ComparisonDraft = {
   category: string;
@@ -15,7 +15,9 @@ export function comparisonEntry(
 ) {
   const item = resolveEquipment(plan, id);
   const category = item?.category ?? draft?.category ?? "Hospital Beds";
-  const options = allEquipment(plan).filter((i) => i.category === category);
+  const options = selectableEquipment(plan).filter(
+    (i) => i.category === category,
+  );
   const compatible = draft?.category === category;
   const has = (value: string | undefined) =>
     options.some((i) => i.id === value);

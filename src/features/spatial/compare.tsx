@@ -8,7 +8,7 @@ import {
   spaceAssessment,
 } from "./comparison-presentation";
 import { usePlan } from "./use-plan";
-import { allEquipment, resolveEquipment } from "./store";
+import { selectableEquipment, resolveEquipment } from "./store";
 import { catalogueMeasurements } from "../planning/default-measurements";
 import { findEquipment, priceLabel } from "../planning/catalogue";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
@@ -86,7 +86,9 @@ export function Compare() {
   }, [loadedId, id, category, left, right, room, sizes]);
   if (!ready || loadedId !== id)
     return <p role="status">Loading comparison…</p>;
-  const options = allEquipment(plan).filter((x) => x.category === category);
+  const options = selectableEquipment(plan).filter(
+    (x) => x.category === category,
+  );
   const ids = [left, right],
     items = ids.map((x) => resolveEquipment(plan, x));
   const ms = ids.map((x) => ({
@@ -166,7 +168,7 @@ export function Compare() {
             >
               {equipmentCategories
                 .filter((c) =>
-                  allEquipment(plan).some((item) => item.category === c),
+                  selectableEquipment(plan).some((item) => item.category === c),
                 )
                 .map((c) => (
                   <option key={c}>{c}</option>

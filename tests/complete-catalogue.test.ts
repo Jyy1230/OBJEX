@@ -15,7 +15,7 @@ import { catalogueMeasurements } from "../src/features/planning/default-measurem
 import {
   emptyPlan,
   migratePlan,
-  allEquipment,
+  selectableEquipment,
 } from "../src/features/spatial/store";
 import { footprint } from "../src/features/spatial/footprint";
 import { buildContext } from "../src/lib/ai/context";
@@ -76,10 +76,39 @@ test("all seven supplied originals are preserved and derivatives retain geometry
     assert.equal(a.validationErrors, 0);
     assert.ok(Math.abs(a.floorY) < 1e-6);
     assert.ok(a.materials.some((m: { colorMap: boolean }) => m.colorMap));
-    const bin = (b: Buffer) => b.subarray(20 + b.readUInt32LE(12));
-    assert.ok(bin(source).equals(bin(prepared)));
-    assert.ok(a.preparedBytes >= a.originalBytes);
-    if (a.id !== "mc-001") assert.ok(source.equals(prepared));
+    const unpack = (b: Buffer) => {
+      const n = b.readUInt32LE(12);
+      return {
+        j: JSON.parse(b.subarray(20, 20 + n).toString()),
+        bin: b.subarray(28 + n),
+      };
+    };
+    const old = unpack(source),
+      next = unpack(prepared),
+      images = new Set(
+        old.j.images.map((i: { bufferView: number }) => i.bufferView),
+      );
+    for (let i = 0; i < old.j.bufferViews.length; i++)
+      if (!images.has(i)) {
+        const ov = old.j.bufferViews[i],
+          nv = next.j.bufferViews[i];
+        assert.ok(
+          old.bin
+            .subarray(ov.byteOffset ?? 0, (ov.byteOffset ?? 0) + ov.byteLength)
+            .equals(
+              next.bin.subarray(
+                nv.byteOffset ?? 0,
+                (nv.byteOffset ?? 0) + nv.byteLength,
+              ),
+            ),
+        );
+      }
+    assert.deepEqual(next.j.animations, old.j.animations);
+    assert.ok(
+      a.mobileTextures.every(
+        (t: { loaded: number[] }) => Math.max(...t.loaded) <= 2048,
+      ),
+    );
     assert.ok(a.dimensionsMetres.y > 0);
   }
   assert.equal(
@@ -103,11 +132,13 @@ test("retirement removes new choices and AI candidates without deleting historic
   for (const id of ["bed-002", "wc-002", "h-001"]) {
     assert.ok(findEquipment(id));
     assert.ok(retiredEquipment.some((i) => i.id === id));
-    assert.ok(!allEquipment(p).some((i) => i.id === id));
+    assert.ok(!selectableEquipment(p).some((i) => i.id === id));
   }
   const context = buildContext("discover-equipment", {
     plan: p,
     text: "Equipment",
+    consent: true,
+    session: "catalogue-fixture",
   });
   assert.ok(!JSON.stringify(context).includes("Foxwheel"));
   assert.ok(!JSON.stringify(context).includes("ALFM009"));

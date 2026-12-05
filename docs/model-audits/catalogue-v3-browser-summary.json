@@ -1,0 +1,168 @@
+{
+  "models": [
+    {
+      "id": "bed-001",
+      "src": "http://127.0.0.1:3000/models/catalogue/v3/bed-001.glb",
+      "iosSrc": "/models/catalogue/v3/bed-001.usdz",
+      "modes": "webxr scene-viewer quick-look",
+      "scale": "fixed",
+      "dimensions": {
+        "x": 0.9599999785423279,
+        "y": 1.2899197340011597,
+        "z": 2.049999952316284
+      },
+      "materials": 1
+    },
+    {
+      "id": "wc-001",
+      "src": "http://127.0.0.1:3000/models/catalogue/v1/wc-001.glb",
+      "iosSrc": "/models/catalogue/v1/wc-001.usdz",
+      "modes": "webxr scene-viewer quick-look",
+      "scale": "fixed",
+      "dimensions": {
+        "x": 0.6600000262260437,
+        "y": 0.9399999976158142,
+        "z": 1
+      },
+      "materials": 1
+    },
+    {
+      "id": "wf-001",
+      "src": "http://127.0.0.1:3000/models/catalogue/v1/wf-001.glb",
+      "iosSrc": "/models/catalogue/v1/wf-001.usdz",
+      "modes": "webxr scene-viewer quick-look",
+      "scale": "fixed",
+      "dimensions": {
+        "x": 0.5799999833106995,
+        "y": 0.8799999952377909,
+        "z": 0.5299999713897705
+      },
+      "materials": 1
+    },
+    {
+      "id": "cc-001",
+      "src": "http://127.0.0.1:3000/models/catalogue/v1/cc-001.glb",
+      "iosSrc": "/models/catalogue/v1/cc-001.usdz",
+      "modes": "webxr scene-viewer quick-look",
+      "scale": "fixed",
+      "dimensions": {
+        "x": 0.4699999988079071,
+        "y": 0.9399999979324639,
+        "z": 0.699999988079071
+      },
+      "materials": 1
+    },
+    {
+      "id": "bed-003",
+      "src": "http://127.0.0.1:3000/models/catalogue/v2/bed-003.glb",
+      "iosSrc": "/models/catalogue/v2/bed-003.usdz",
+      "modes": "webxr scene-viewer quick-look",
+      "scale": "fixed",
+      "dimensions": {
+        "x": 1.0000000000000007,
+        "y": 1.0242110185623168,
+        "z": 2.0699999989867215
+      },
+      "materials": 12
+    },
+    {
+      "id": "bed-004",
+      "src": "http://127.0.0.1:3000/models/catalogue/v2/bed-004.glb",
+      "iosSrc": "/models/catalogue/v2/bed-004.usdz",
+      "modes": "webxr scene-viewer quick-look",
+      "scale": "fixed",
+      "dimensions": {
+        "x": 1.0000000000000007,
+        "y": 0.5869999878406524,
+        "z": 2.0699999975562102
+      },
+      "materials": 17
+    },
+    {
+      "id": "lew-01",
+      "src": "http://127.0.0.1:3000/models/catalogue/v3/lew-01.glb",
+      "iosSrc": "/models/catalogue/v3/lew-01.usdz",
+      "modes": "webxr scene-viewer quick-look",
+      "scale": "fixed",
+      "dimensions": {
+        "x": 0.6111908617682944,
+        "y": 0.9124256351036713,
+        "z": 0.9481998931500821
+      },
+      "materials": 1
+    },
+    {
+      "id": "lew-02",
+      "src": "http://127.0.0.1:3000/models/catalogue/v3/lew-02.glb",
+      "iosSrc": "/models/catalogue/v3/lew-02.usdz",
+      "modes": "webxr scene-viewer quick-look",
+      "scale": "fixed",
+      "dimensions": {
+        "x": 0.7297293115884829,
+        "y": 0.9829138041052043,
+        "z": 0.9517121990012307
+      },
+      "materials": 1
+    },
+    {
+      "id": "wa-002",
+      "src": "http://127.0.0.1:3000/models/catalogue/v3/wa-002.glb",
+      "iosSrc": "/models/catalogue/v3/wa-002.usdz",
+      "modes": "webxr scene-viewer quick-look",
+      "scale": "auto",
+      "dimensions": {
+        "x": 0.296211859206305,
+        "y": 0.71,
+        "z": 0.2864889793421447
+      },
+      "materials": 2
+    },
+    {
+      "id": "cc-002",
+      "src": "http://127.0.0.1:3000/models/catalogue/v3/cc-002.glb",
+      "iosSrc": "/models/catalogue/v3/cc-002.usdz",
+      "modes": "webxr scene-viewer quick-look",
+      "scale": "fixed",
+      "dimensions": {
+        "x": 0.550000011920929,
+        "y": 0.8899999856948853,
+        "z": 0.550000011920929
+      },
+      "materials": 1
+    },
+    {
+      "id": "mc-001",
+      "src": "http://127.0.0.1:3000/models/catalogue/v3/mc-001.glb",
+      "iosSrc": "/models/catalogue/v3/mc-001.usdz",
+      "modes": "webxr scene-viewer quick-look",
+      "scale": "fixed",
+      "dimensions": {
+        "x": 0.6499999761581421,
+        "y": 1.0600000023841858,
+        "z": 1.2000000476837158
+      },
+      "materials": 1
+    },
+    {
+      "id": "pl-001",
+      "src": "http://127.0.0.1:3000/models/catalogue/v3/pl-001.glb",
+      "iosSrc": "/models/catalogue/v3/pl-001.usdz",
+      "modes": "webxr scene-viewer quick-look",
+      "scale": "auto",
+      "dimensions": {
+        "x": 0.13022735714912415,
+        "y": 0.20000000298023224,
+        "z": 0.18577148765325546
+      },
+      "materials": 3
+    }
+  ],
+  "checks": [
+    "12 active catalogue models, no catalogue GLB preloads, retired cards hidden, multi-category filter and persistent A++ text-size controls passed.",
+    "All 12 product viewers loaded the matching models/materials; hosted GLB/USDZ MIME and byte ranges, fixed/approximate AR flags and supplier URLs passed.",
+    "Bookmark/confirmation, fit save and overview, per-item reports/AI entry, unknown plant footprint, custom creation/comparison, historical records and independent GLB upload passed."
+  ],
+  "pageErrors": [],
+  "apiRequests": [],
+  "physicalDeviceVerified": false
+}

@@ -36,7 +36,7 @@ export function buildContext(action: AIAction, input: AIInput) {
     return {
       catalogue: catalogue.filter(
         (item) =>
-          (Boolean(findEquipment(item.id)?.research) ||
+          (equipment.some((active) => active.id === item.id) ||
             item.id.startsWith("user-")) &&
           (!categories.length ||
             categories.some((category) => item.category === category)),

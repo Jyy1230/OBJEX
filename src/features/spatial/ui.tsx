@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, AlertTriangle, CircleX } from "lucide-react";
 import type { Plan, SpatialMeasurements } from "./types";
-import { validId, resolveEquipment, allEquipment } from "./store";
+import { validId, resolveEquipment, selectableEquipment } from "./store";
 import { contextPath } from "../planning/assets";
 export function useEquipmentId(_plan: Plan, initial?: string) {
   const q = useSearchParams().get("equipment") ?? initial ?? "";
@@ -116,7 +116,7 @@ export function EquipmentSelect({
       >
         {[
           ...new Set([
-            ...allEquipment(plan).map((item) => item.id),
+            ...selectableEquipment(plan).map((item) => item.id),
             ...(resolveEquipment(plan, id) ? [id] : []),
           ]),
           ...(id === "custom" ? ["custom"] : []),

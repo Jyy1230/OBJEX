@@ -136,7 +136,7 @@ test("AI facts and report preserve new check scope and sources through the publi
   assert.equal(facts.missing.length, 0);
   assert.match(summaryText(plan), /20 cm remaining in width/);
   assert.equal(actions.length, 6);
-  assert.equal(Object.keys(renders).length, 5);
+  assert.equal(Object.keys(renders).length, 12);
   for (const render of Object.values(renders)) {
     assert.ok(render.src.endsWith(".webp"));
     assert.ok(render.width > 0 && render.depth > 0);

@@ -123,3 +123,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Comparison entry and action simplification
 - An explicit source product determines initial comparison category; incompatible draft selections cannot override it. Guard draft writes until the matching equipment context has loaded. Manual category changes remain supported within the task.
 - No Choose Option A/B, Add custom equipment or Review My Plan controls on comparison. Preserve existing stored preferences/data; comparison no longer writes a preferred choice. Keep one clearly named AI comparison panel at the page bottom without the redundant outer disclosure; retain consent, provider controls and deterministic results.
+
+## Complete model-backed catalogue (supersedes earlier asset availability notes)
+- Active predefined catalogue contains 12 matched products. BED-002/WC-002/H-001 are retired but remain resolvable through findEquipment and saved records. selectableEquipment is the source for new choices; allEquipment also retains historical saved entries. No sample/clay product substitutes.
+- v3 originals remain immutable. Derivatives preserve all geometry and animation buffer-view bytes; only MC-001 has a rigid grounding translation and five 8192px texture pairs have mobile 2048px copies. Existing v1/v2 assets are unchanged. Never re-scale the preconfigured new models again.
+- Cane and plant overall physical footprints remain unknown. Plant listed pot dimensions are separate metadata and never auto-fill a fit check. These two catalogue AR previews are approximate and uniformly scalable; other configured catalogue assets retain fixed-scale policy without claiming device verification.
+- Preserve Jessy's 2df7fc6 text-size controls, multi-select filter sheet, confirmations, focus handling and accessibility styling. Add categories/icons to the filter sheet, not a competing chip bar. No paid provider calls during asset processing/tests.
+- See docs/COMPLETE_CATALOGUE.md for source mappings, offline preparation, baseline test limitations and physical-device AR tests.

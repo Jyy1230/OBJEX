@@ -61,7 +61,6 @@ export type CatalogueItem = {
   modelNotice?: string;
   research?: ProductResearch;
 };
-const date = "2026-12-04";
 const researchedEquipment: readonly CatalogueItem[] = [
   {
     id: "bed-001",

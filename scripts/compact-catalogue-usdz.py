@@ -1,7 +1,7 @@
 """Offline lossless USD crate packaging; preserves mesh/material/texture content and metre units."""
 from pathlib import Path
-import json, tempfile, zipfile, struct, hashlib
-from pxr import Usd, UsdGeom, UsdUtils, Sdf
+import json, tempfile, zipfile, struct
+from pxr import Usd, UsdGeom, Sdf
 root=Path('public/models/catalogue/v3');report=[]
 for path in sorted(root.glob('*.usdz')):
  before=path.stat().st_size
