@@ -17,7 +17,8 @@ export function ReportActions({
   equipmentId?: string;
 }) {
   const [notice, setNotice] = useState(""),
-    [fallback, setFallback] = useState("");
+    [fallback, setFallback] = useState(""),
+    [preparingPrint, setPreparingPrint] = useState(false);
   const id =
     equipmentId ?? (plan.selected.length === 1 ? plan.selected[0] : undefined);
   const scoped = equipmentReportPlan(plan, id);
@@ -59,6 +60,24 @@ export function ReportActions({
     setTimeout(() => URL.revokeObjectURL(url), 30000);
     setNotice("Summary download requested.");
   }
+  async function printReport() {
+    if (preparingPrint) return;
+    setPreparingPrint(true);
+    try {
+      await document.fonts.ready;
+      await Promise.all(
+        Array.from(
+          document.querySelectorAll<HTMLImageElement>(
+            ".equipment-print-report img",
+          ),
+          (image) => image.decode().catch(() => undefined),
+        ),
+      );
+      window.print();
+    } finally {
+      setPreparingPrint(false);
+    }
+  }
   if (!scoped || !item) return null;
   return (
     <div className="preparation-export print-hidden">
@@ -75,7 +94,11 @@ export function ReportActions({
         Copy summary
       </Button>
       {print && (
-        <button className="secondary w-full" onClick={() => window.print()}>
+        <button
+          className="secondary w-full"
+          disabled={preparingPrint}
+          onClick={() => void printReport()}
+        >
           Print / Save as PDF
         </button>
       )}

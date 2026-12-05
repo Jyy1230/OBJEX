@@ -8,6 +8,7 @@ import { resolveEquipment } from "./store";
 import { usePlan } from "./use-plan";
 import { reportData, REPORT_LIMITATION } from "./report-data";
 import { ReportActions } from "./report-actions";
+import { EquipmentPrintReport } from "./equipment-print-report";
 import { Logo } from "@/components/brand/logo";
 import { EquipmentThumbnail } from "../planning/equipment-thumbnail";
 import { ProductInfo } from "../planning/product-info";
@@ -148,6 +149,16 @@ export function PreparationReport() {
           )}
         <p>{REPORT_LIMITATION}</p>
       </article>
+      <EquipmentPrintReport
+        data={data}
+        summary={
+          id &&
+          local.state.summaries?.[id]?.fingerprint ===
+            equipmentFingerprint(fullPlan, local.state, id)
+            ? local.state.summaries[id].data
+            : undefined
+        }
+      />
       <ReportActions key={id} plan={plan} equipmentId={id} print />
       <details className="print-hidden">
         <summary>Optional AI preparation summary</summary>

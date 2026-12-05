@@ -1364,3 +1364,45 @@ main h1 { letter-spacing: -0.02em; }
 .discovery-submit { width:100%; font-size:16px; }
 .discovery-submit svg { flex:none; }
 .equipment-discovery .ai-result-card h3 { font-size:18px; font-weight:600; }
+
+/* Dedicated individual-report document. Screen UI and accessibility zoom stay intact. */
+.equipment-print-report { display:none; }
+@page ruang-equipment { size:A4; margin:16mm; }
+@media print {
+  body:has(.equipment-print-report) { background:#fff!important; margin:0!important; padding:0!important; }
+  body:has(.equipment-print-report) :is(.app-header-bar,.app-header,.app-footer,.skip-link,nav,.print-hidden,.preparation-report) { display:none!important; }
+  body:has(.equipment-print-report) :is(.app-main,.preparation-workflow) { display:block!important; position:static!important; width:auto!important; max-width:none!important; min-height:0!important; height:auto!important; margin:0!important; padding:0!important; zoom:1!important; overflow:visible!important; }
+  body:has(.equipment-print-report) :is(button,input,select,textarea,[role="button"]) { display:none!important; }
+  .equipment-print-report { display:block!important; page:ruang-equipment; position:static!important; width:100%; max-width:none; margin:0; padding:0; background:#fff; color:#203B3D; font:10pt/1.4 "Inter",sans-serif; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  .equipment-print-report * { box-sizing:border-box; min-width:0; max-width:100%; position:static; overflow:visible; box-shadow:none!important; text-shadow:none!important; }
+  .equipment-print-report :is(h1,h2,p,dl,dt,dd,figure,ul) { margin:0; }
+  .equipment-print-report h1 { font-size:20pt; font-weight:600; line-height:1.2; color:#205D60; margin-top:2mm; overflow-wrap:anywhere; }
+  .equipment-print-report h2 { font-size:11pt; font-weight:600; color:#205D60; margin-bottom:2mm; break-after:avoid; }
+  .print-report-header { padding-bottom:4mm; border-bottom:1pt solid #205D60; break-inside:avoid; break-after:avoid; }
+  .print-report-brand { display:flex; align-items:center; justify-content:space-between; gap:8mm; margin-bottom:3mm; }
+  .print-report-brand img { width:36mm; height:auto; }
+  .print-report-brand p,.print-report-kicker { font-size:8pt; color:#4A5F5D; }
+  .print-report-section { padding-block:2.5mm; border-bottom:.5pt solid #D5DFDA; break-inside:avoid; }
+  .print-equipment-profile { display:flex; align-items:center; gap:5mm; }
+  .print-equipment-profile > img { width:26mm; height:20mm; object-fit:contain; flex:none; border-radius:2mm; }
+  .print-equipment-profile p + p { margin-top:1.5mm; }
+  .print-fit-status { display:inline-block; border-radius:2mm; padding:.5mm 2mm; font-weight:600; }
+  .print-measurements { width:100%; border-collapse:collapse; table-layout:fixed; }
+  .print-measurements :is(th,td) { text-align:left; padding:1mm 0; vertical-align:top; overflow-wrap:anywhere; }
+  .print-measurements th { width:58%; font-weight:500; }
+  .equipment-print-report .print-report-note { font-size:8pt; color:#4A5F5D; margin-top:1.5mm; overflow-wrap:anywhere; }
+  .print-fit-layout { display:grid; grid-template-columns:minmax(0,1fr) 64mm; align-items:center; gap:5mm; }
+  .equipment-print-report .simple-spatial-diagram { padding:0; margin:0; border:0; border-radius:0; background:transparent; break-inside:avoid; }
+  .equipment-print-report .simple-spatial-diagram > svg { display:block; width:64mm; height:51mm; }
+  .equipment-print-report .diagram-legend { font-size:8pt; gap:3mm; margin-top:1mm; }
+  .print-supplier-details > div { display:grid; grid-template-columns:35mm minmax(0,1fr); gap:3mm; padding-block:1mm; }
+  .print-supplier-details dt { font-weight:500; }
+  .equipment-print-report a { color:#205D60; text-decoration:underline; overflow-wrap:anywhere; word-break:break-word; }
+  .print-saved-ai-summary { break-inside:auto; }
+  .print-saved-ai-summary ul { padding-left:5mm; }
+  .print-saved-ai-summary li { break-inside:avoid; }
+  .print-report-ending { break-inside:avoid; }
+  .print-report-footer { padding-top:3mm; font-size:8pt; color:#4A5F5D; break-before:avoid; break-inside:avoid; }
+  .print-report-footer p + p { margin-top:2mm; }
+  .equipment-print-report :is(p,li) { orphans:3; widows:3; overflow-wrap:anywhere; }
+}

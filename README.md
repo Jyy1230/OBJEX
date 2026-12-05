@@ -6,6 +6,11 @@
 
 12 active products now have matching GLBs, hosted USDZs, product renders and orthographic top views. The seven latest owner-supplied models are integrated; original files remain separate. BED-002, WC-002 and H-001 are retired from new choices while their saved records remain compatible. Jessy's `2df7fc6` text-size controls, multi-category filters and in-site confirmations are retained. See [current assets, sources, verification and phone test instructions](docs/COMPLETE_CATALOGUE.md). Older phase sections below describe historical scope.
 
+## Individual PDF reports
+
+Individual reports use a dedicated A4 print document with one logo, ordinary supplier
+links and no website controls. See [print behaviour and actual PDF checks](docs/PRINT_REPORTS.md).
+
 ## Equipment discovery
 
 Find equipment with AI uses one needs field, compact examples and optional budget
