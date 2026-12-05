@@ -190,6 +190,25 @@ try {
   assert.equal(await panel.locator("details").count(), 0);
   assert.equal(await panel.locator("textarea").count(), 0);
   assert.equal(await panel.locator(".room-check-list li").count(), 3);
+  const furniture = panel.getByRole("heading", {
+    name: "Furniture nearby",
+    exact: true,
+  });
+  assert.equal(await furniture.count(), 1);
+  assert.equal(await furniture.locator("svg").count(), 1);
+  const mainY = (await panel.locator(".room-finding").boundingBox()).y;
+  const checkY = (
+    await panel
+      .getByRole("heading", { name: "Things to check", exact: true })
+      .boundingBox()
+  ).y;
+  const measureY = (
+    await panel
+      .getByRole("heading", { name: "Where to measure", exact: true })
+      .boundingBox()
+  ).y;
+  assert.ok(mainY < checkY && checkY < measureY);
+
   assert.equal(await panel.locator(".room-measure-row").count(), 3);
   assert.equal(
     await panel.locator(".room-finding p").textContent(),

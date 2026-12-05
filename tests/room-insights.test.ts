@@ -92,3 +92,23 @@ test("room-only instructions ask for concise equipment-focused checks without in
   assert.match(instructions["analyse-room"], /ONE practical next-step/);
   assert.match(instructions["analyse-room"], /No numerical measurements/);
 });
+
+test("nearby furniture observations survive when generic concerns fill the response budget", () => {
+  const result = validateAIOutput("analyse-room", {
+    ...room,
+    concerns: [
+      "Route: A route may be obstructed.",
+      "Photo: The far corner appears unclear.",
+      "Floor: Review the intended area in person.",
+    ],
+    observations: [
+      "Side table: A side table appears beside the intended bed position.",
+      "Room divider: Check the space beside the visible room divider.",
+    ],
+  });
+  assert.equal(result.concerns.length + result.observations.length, 3);
+  assert.equal(result.observations.length, 2);
+  assert.match(result.observations[0], /side table/);
+  assert.match(result.observations[1], /room divider/);
+  assert.deepEqual(compactRoomResult(result), result);
+});

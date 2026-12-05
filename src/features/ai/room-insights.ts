@@ -38,19 +38,38 @@ export function compactRoomResult(
   room: AIResults["analyse-room"],
 ): AIResults["analyse-room"] {
   const seen = new Set<string>();
-  let count = 0;
-  const checks = (items: string[]) =>
-    items.map(compactItem).filter((text) => {
-      const key = roomInsightParts(text)
-        .description.toLowerCase()
-        .replace(/[.!?]+$/, "");
-      if (!key || seen.has(key) || count >= 3) return false;
-      seen.add(key);
-      count++;
-      return true;
-    });
-  const concerns = checks(room.concerns);
-  const observations = checks(room.observations);
+  const candidates = (["concerns", "observations"] as const).flatMap((field) =>
+    room[field]
+      .map(compactItem)
+      .map((text) => ({ field, text }))
+      .filter(({ text }) => {
+        const key = roomInsightParts(text)
+          .description.toLowerCase()
+          .replace(/[.!?]+$/, "");
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }),
+  );
+  // Keep relevant furniture from being crowded out by generic concerns.
+  const nearbyFurniture = (text: string) =>
+    /\b(?:furniture|cabinet|table|bed|chair|sofa|couch|wardrobe|dresser|desk|shelf|shelves|divider|stool|bench|ottoman|recliner)\b/i.test(
+      text,
+    );
+  const selected = new Set(
+    [...candidates]
+      .sort(
+        (a, b) =>
+          Number(nearbyFurniture(b.text)) - Number(nearbyFurniture(a.text)),
+      )
+      .slice(0, 3),
+  );
+  const concerns = candidates
+    .filter((item) => item.field === "concerns" && selected.has(item))
+    .map((item) => item.text);
+  const observations = candidates
+    .filter((item) => item.field === "observations" && selected.has(item))
+    .map((item) => item.text);
   return {
     ...room,
     description: sentence(room.description),

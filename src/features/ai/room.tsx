@@ -4,6 +4,7 @@ import {
   Upload,
   Trash2,
   Pencil,
+  Eye,
   Ruler,
   ArrowRight,
 } from "lucide-react";
@@ -275,16 +276,24 @@ function RoomReview({
         <strong>Main finding</strong>
         <p>{concise.description}</p>
       </div>
-      {!!items.length && (
-        <section>
-          <h3>Things to check</h3>
+      <section>
+        <h3>Things to check</h3>
+        <h4 className="room-furniture-heading">
+          <Eye size={20} aria-hidden />
+          Furniture nearby
+        </h4>
+        {items.length ? (
           <ul className="room-check-list">
             {items.map((text, i) => (
               <li key={i}>{roomInsightParts(text).description}</li>
             ))}
           </ul>
-        </section>
-      )}
+        ) : (
+          <p className="room-secondary">
+            No furniture observations are available from this photo.
+          </p>
+        )}
+      </section>
       {!!concise.measure.length && (
         <section>
           <h3>Where to measure</h3>

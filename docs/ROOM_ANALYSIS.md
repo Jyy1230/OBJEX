@@ -13,7 +13,9 @@ room-specific prose compaction, so truncation cannot hide an invented measuremen
 or safety guarantee. No retries or extra model requests have been introduced.
 
 Results use seafoam/beige highlights and up to three compact observation bullets
-without repeated titles or individual edit/delete controls. The accordion keeps
+under a single eye-icon “Furniture nearby” subheading, without repeated titles
+or individual edit/delete controls. Nearby furniture findings take priority over
+generic concerns when applying the three-item response limit. The accordion keeps
 its original 15 px semibold title and existing accessibility scaling. Three
 full-width, equal-height result buttons use a 12 px gap. Save & continue saves only explicitly
 reviewed observation strings through the existing AI notes store, then closes the
